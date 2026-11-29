@@ -535,6 +535,12 @@ site-footer {
   transition: background-color 0.15s ease;
 }
 
+/* Log out  */
+.account__item--danger span {
+  font-weight: 600;
+} 
+
+
 .account__item svg {
   flex: none;
   color: var(--color-brown);
