@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/home.css' %}">
+</head>
+<body class="home">
+  <!-- One Home page for visitor, customer and designer.
+       Header / footer follow the current user (js/layout.js).
+       Test: home.html?role=visitor | ?role=customer | ?role=designer -->
+  <site-header active="home" overlay search></site-header>
+
+  <main>
+    <!--Hero  -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__inner">
+        <div class="hero__card">
+          <h1 class="hero__title" id="hero-title">Where Spaces Find<br>Their Beauty</h1>
+          <p class="hero__text">From timeless furniture pieces to personalized interior design consultations, find everything you need to create a space you'll love</p>
+          <div class="hero__actions">
+            <a class="btn btn--light" href="{% url 'shop' %}">Shop Now</a>
+            <a class="btn btn--outline" href="{% url 'consultation' %}">Get Consultation</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Our Services-->
+    <section class="services" aria-labelledby="services-title">
+      <h2 class="section-title" id="services-title">Our Services</h2>
+      <div class="services__grid">
+        <a class="service-card" href="{% url 'shop' %}">
+          <img src="{% static 'assets/images/home/Homepage service 1.jpeg' %}" alt="">
+          <h3 class="service-card__label">Furniture Shopping</h3>
+        </a>
+        <a class="service-card service-card--small-label" href="{% url 'consultation' %}">
+          <img src="{% static 'assets/images/home/service-online-design.jpg' %}" alt="">
+          <h3 class="service-card__label">Online Interior design services</h3>
+        </a>
+        <a class="service-card" href="/become-designer/" data-needs-login>
+          <img src="{% static 'assets/images/home/service-join-designer.jpg' %}" alt="">
+          <h3 class="service-card__label">Join as a Designer</h3>
+        </a>
+        <a class="service-card" href="{% url 'contact' %}">
+          <img src="{% static 'assets/images/home/Homepage service 4.jpeg' %}" alt="">
+          <h3 class="service-card__label">Customer Support</h3>
+        </a>
+      </div>
+    </section>
+
+    <!--  Rooms Categories (filled by js/home.js)  -->
+    <section class="rooms" id="rooms" aria-labelledby="rooms-title">
+      <h2 class="section-title" id="rooms-title">Rooms Categories</h2>
+      <div data-slot></div>
+    </section>
+
+    <!--  Best Products on sales (filled by js/home.js)  -->
+    <section class="products" id="products" aria-labelledby="products-title">
+      <h2 class="section-title" id="products-title">Best Products on sales</h2>
+      <div data-slot></div>
+    </section>
+
+    <!-- Interior Design Services  -->
+    <section class="design-banner" aria-labelledby="design-title">
+      <div class="design-banner__inner">
+        <div class="design-banner__content">
+          <h2 class="design-banner__title" id="design-title">Interior Design Services</h2>
+          <p class="design-banner__text">Get Online Consultation with a professional interior designer, or join our platform and share your work with clients.</p>
+          <div class="design-banner__actions">
+            <a class="btn btn--light" href="/designers/">Find a Designer</a>
+            <a class="btn btn--outline" href="/become-designer/" data-hide-for="designer" data-needs-login>Become a Designer</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <site-footer></site-footer>
+
+  {% include 'nestro/partials/nestro_config.html' %}
+
+  <script src="{% static 'js/layout.js' %}?v=3"></script>
+  <script src="{% static 'js/home.js' %}"></script>
+ 
+</body>
+</html>

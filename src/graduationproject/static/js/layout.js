@@ -61,7 +61,7 @@
   }
   var COUNTS = {
     cart: cartCount(),
-    messages: typeof CFG.messagesCount === "number" ? CFG.messagesCount : 2
+    messages: typeof CFG.messagesCount === "number" ? CFG.messagesCount :0
   };
 
   /*  2. ICONS (inline SVG, white on the dark header)  */
@@ -539,7 +539,12 @@
     return safe.slice(0, i) + "<mark>" + safe.slice(i, i + w.length) + "</mark>" + safe.slice(i + w.length);
   }
 
+  /* Product page: in Django it exists only when nestro_config.html sends links.product.
+     Until then a product result opens the Shop search for that product. */
+  var HAS_PRODUCT_PAGE = !!LINKS.product || !window.NESTRO_CONFIG;
+
   function resultLink(r) {
+    if (r.kind === "product" && !HAS_PRODUCT_PAGE) return SHOP + "?q=" + encodeURIComponent(r.title);
     if (r.href) return r.href;
     if (r.type === "category") return SHOP + "?room=" + encodeURIComponent(r.slug || r.id);
     return productLink(r.id);
@@ -573,7 +578,7 @@
       var price = (card.querySelector(".product-card__price ins") || {}).textContent || "";
       var img = card.querySelector("img");
       var btn = card.querySelector(".product-card__btn");
-      items.push({ title: title, subtitle: cat + (price ? " · " + price : ""),
+      items.push({ kind: "product", title: title, subtitle: cat + (price ? " · " + price : ""),
                    image: img ? img.getAttribute("src") : "", href: btn ? btn.getAttribute("href") : "",
                    words: title + " " + cat + arabicWords(title + " " + cat) });
     });

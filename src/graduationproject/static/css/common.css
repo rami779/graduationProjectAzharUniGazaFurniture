@@ -135,53 +135,77 @@ site-footer {
   white-space: nowrap;
 }
 
-/* Toast messages */
+/* Toast messages — Figma "Frame 4–7" (white card, red bar, close button) */
 .toast {
   position: fixed;
   left: 50%;
   top: 20px;
   z-index: 100;
   display: flex;
-  align-items: flex-start;
-  gap: 13px;
-  height: 69px;
-  padding: 21px 30px 0 24px;
-  background: var(--color-error-bg);
-  border-radius: var(--radius-toast);
-  color: var(--color-error);
+  align-items: center;
+  gap: 28px;
+  min-width: 517px;
+  max-width: calc(100vw - 24px);
+  min-height: 69px;
+  padding: 10px 30px 10px 30px;
+  background: var(--color-white);
+  border-left: 9px solid #d0272f;
+  border-radius: 0 6px 6px 0;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+  color: var(--color-black);
   font-family: var(--font-poppins);
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 22.5px;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
   white-space: nowrap;
   transform: translate(-50%, 0);
-  animation: toast-in 0.2s ease-out;
+  animation: toast-in 0.25s ease-out;
 }
 
-.toast__icon {
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
+/* round pink icon with the red ✕ (built by common.js) */
+.toast__badge {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fdd5d5;
+  color: #d0272f;
+  display: grid;
+  place-items: center;
 }
 
+.toast__badge svg {
+  width: 26px;
+  height: 26px;
+}
+
+.toast > span:not(.toast__badge) {
+  flex: 1;
+}
+
+.toast__close {
+  flex: 0 0 auto;
+  margin-left: 24px;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--color-black);
+  transition: opacity 0.2s ease;
+}
+
+.toast__close:hover {
+  opacity: 0.6;
+}
+
+.toast__close svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* long message on two lines (registration failure) */
 .toast--wrap {
-  width: 559px;
-  align-items: center;
-  gap: 39px;
-  padding: 0 48px 0 24px;
+  width: 745px;
   white-space: normal;
-}
-
-.toast--wrap > span {
-  max-width: 420px;
-}
-
-.toast--google-signup {
-  gap: 31.7px;
-}
-
-.toast--google-signup > span {
-  margin-top: 2px;
 }
 
 @keyframes toast-in {
@@ -191,19 +215,26 @@ site-footer {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .toast,
   .toast--wrap {
+    min-width: 0;
     width: calc(100% - 24px);
-    height: auto;
-    min-height: 69px;
-    padding-bottom: 16px;
+    gap: 16px;
+    padding: 12px 14px 12px 16px;
+    font-size: 15px;
+    line-height: 22px;
     white-space: normal;
   }
 
-  .toast--wrap {
-    gap: 16px;
-    padding: 12px 16px 12px 24px;
+  .toast__badge {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .toast__close {
+    margin-left: 4px;
   }
 }
 
@@ -226,9 +257,9 @@ site-footer {
 .site-header__inner {
   position: relative;
   max-width: var(--page-width);
-  height: 134px;                 
+  height: 111px;              /* كانت 134px */
   margin: 0 auto;
-  padding: 41px 23px 38px 32px; 
+  padding: 0 23px 0 32px;     /* كانت 41px 23px 38px 32px */
   display: flex;
   align-items: center;
 }
@@ -360,8 +391,9 @@ site-footer {
   height: 19px;
   padding: 0 5px;
   border-radius: 10px;
-  background: var(--color-brown);
-  color: var(--color-white);
+  background: var(--color-white);
+  color: var(--color-brown);
+  border: 1.5px solid var(--color-brown);
   font-size: 12px;
   font-weight: 600;
   line-height: 19px;
@@ -502,12 +534,6 @@ site-footer {
   white-space: nowrap;
   transition: background-color 0.15s ease;
 }
-
-/* Log out  */
-.account__item--danger span {
-  font-weight: 600;
-} 
-
 
 .account__item svg {
   flex: none;

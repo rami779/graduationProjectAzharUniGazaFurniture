@@ -1,0 +1,692 @@
+/*Nestro Home — Home page (visitor / customer / designer) */
+.home {
+  overflow-x: hidden;
+}
+
+.section-title {
+  margin: 0;
+  color: var(--color-brown);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 52px;
+  text-align: center;
+}
+
+/*  Hero  */
+.hero {
+  position: relative;
+  height: 854px;
+  background: #3b3128 url("../assets/images/home/hero.jpg") left top / cover no-repeat;
+}
+
+.hero__inner {
+  position: relative;
+  max-width: var(--page-width);
+  height: 100%;
+  margin: 0 auto;
+}
+
+.hero__card {
+  position: absolute;
+  left: 77px;
+  top: 195px;
+  width: 542px;
+  height: 458px;
+  padding: 70px 30px 0 45px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(112, 92, 72, 0.22);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: var(--color-white);
+}
+
+.hero__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 52px;
+  line-height: 62px;
+}
+
+.hero__text {
+  width: 455px;
+  margin: 37px 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 26px;
+}
+
+.hero__actions {
+  display: flex;
+  gap: 27px;
+  margin: 36px 0 0 10px;
+}
+
+/* buttons  */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 57px;
+  border-radius: 29px;
+  font-family: var(--font-poppins);
+  font-weight: 600;
+  font-size: 20px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn--light {
+  background: var(--color-white);
+  color: var(--color-brown);
+}
+
+.btn--light:hover {
+  background: #f4e6db;
+}
+
+.btn--outline {
+  border: 2px solid var(--color-white);
+  color: var(--color-white);
+}
+
+.btn--outline:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.hero__actions .btn--light {
+  width: 196px;
+}
+
+.hero__actions .btn--outline {
+  width: 234px;
+}
+
+/*  Our Services  */
+.services {
+  padding-top: 81px;
+}
+
+.services__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 532px));
+  justify-content: center;
+  column-gap: 137px;
+  row-gap: 95px;
+  margin-top: 96px;
+  padding: 0 24px;
+}
+
+.service-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 532 / 499;
+  border-radius: 10px;
+  overflow: hidden;
+  color: var(--color-white);
+}
+
+.service-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.service-card:hover img {
+  transform: scale(1.04);
+}
+
+.service-card__label {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 44px;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 36px;
+  line-height: 46px;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+}
+
+.service-card--small-label .service-card__label {
+  font-size: 32px;
+  bottom: 40px;
+}
+
+/*  Rooms Categories  */
+.rooms {
+  padding-top: 184px;
+}
+
+.rooms__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 400px));
+  justify-content: center;
+  column-gap: 42px;
+  row-gap: 83px;
+  margin-top: 59px;
+  padding: 0 24px;
+}
+
+.room-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 0;
+  color: var(--color-white);
+  transition: border-radius 0.25s ease, box-shadow 0.25s ease;
+}
+
+.room-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.room-card__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 26px;
+  background: rgba(70, 58, 48, 0.42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: border-radius 0.25s ease, background-color 0.25s ease;
+}
+
+.room-card__name {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 26px;
+}
+
+/* Arrow → appears on hover / keyboard focus ( Customer Homepage) */
+.room-card__arrow {
+  display: flex;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.room-card__arrow svg {
+  width: 24px;
+  height: 24px;
+}
+
+.room-card:hover,
+.room-card:focus-visible {
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.room-card:hover .room-card__bar,
+.room-card:focus-visible .room-card__bar {
+  background: rgba(70, 58, 48, 0.55);
+}
+
+.room-card:hover .room-card__arrow,
+.room-card:focus-visible .room-card__arrow {
+  opacity: 1;
+  transform: none;
+}
+
+.more-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: max-content;
+  margin: 87px auto 0;
+  color: var(--color-brown);
+  font-family: var(--font-poppins);
+  font-weight: 500;
+  font-size: 20px;
+}
+
+.more-link__circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-brown);
+  color: var(--color-white);
+  transition: transform 0.2s ease;
+}
+
+.more-link__circle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.more-link:hover .more-link__circle {
+  transform: translateX(4px);
+}
+
+/*  Best Products on sales */
+.products {
+  padding-top: 136px;
+}
+
+.products .section-title {
+  font-size: 36px;
+  line-height: 46px;
+}
+
+.products__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 397px));
+  justify-content: center;
+  column-gap: 56px;
+  row-gap: 96px;
+  margin-top: 45px;
+  padding: 0 24px;
+}
+
+.product-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 631px;
+  padding: 8px 8px 0;
+  border-radius: 6px;
+  background: var(--color-white);
+  box-shadow: var(--shadow-card);
+}
+
+.product-card__media {
+  position: relative;
+  height: 324px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.product-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-card__badge {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  padding: 0 14px;
+  height: 23px;
+  border-radius: 12px;
+  background: var(--color-green-stock);
+  color: var(--color-white);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 23px;
+}
+
+.product-card__badge--out {
+  background: #9b9b9b;
+}
+
+.product-card__body {
+  padding: 30px 18px 0 19px;
+}
+
+.product-card__title {
+  margin: 0 0 0 8px;
+  color: var(--color-brown);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.product-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 9px 0 0 8px;
+}
+
+.product-card__category {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.product-card__rating {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-light);
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.2px;
+}
+
+.product-card__rating svg {
+  color: var(--color-star);
+}
+
+.product-card__row {
+  display: flex;
+  align-items: center;
+  margin-top: 32px;
+}
+
+.product-card__price {
+  flex: none;
+  width: 169px;           
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 27px;
+}
+
+.product-card__price del {
+  padding: 0 6px 0 8px;
+  color: var(--color-brown-dark);
+  text-decoration: none;
+  /* red strike line that runs past the text, like the design */
+  background: linear-gradient(var(--color-red), var(--color-red)) 0 55% / 100% 2px no-repeat;
+}
+
+.product-card__price ins {
+  color: var(--color-red);
+  text-decoration: none;
+}
+
+.product-card__colors {
+  display: flex;
+  gap: 11px;
+}
+
+.product-card__colors--3 {
+  margin-left: 15px;
+}
+
+.product-card__colors li {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+.product-card__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 166px;
+  height: 50px;
+  margin: 45px auto 0;
+  border-radius: 25px;
+  background: var(--color-green);
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 500;
+  transition: opacity 0.2s ease;
+}
+
+.product-card__btn:hover {
+  opacity: 0.9;
+}
+
+/*  Empty state (no products / no categories yet)  */
+.empty-row {
+  display: flex;
+  align-items: center;
+  max-width: 1272px;
+  min-height: 143px;
+  margin: 53px auto 0;
+  padding: 0 40px 0 60px;
+  background: var(--color-white);
+  box-shadow: var(--shadow-box);
+}
+
+.empty-row__icon {
+  flex: none;
+  color: var(--color-brown);
+}
+
+.empty-row__text {
+  width: 495px;             
+  margin: 0 0 0 39px;
+  color: var(--color-brown);
+  font-size: 20px;
+  line-height: 30px;
+}
+
+.empty-row__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 205px;
+  height: 52px;
+  border-radius: 15px;
+  background: var(--color-brown);
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.empty-row__btn:hover {
+  background: var(--color-brown-hover);
+}
+
+
+.is-empty + .design-banner {
+  margin-top: 257px;
+}
+
+/*  Interior Design Services banner  */
+.design-banner {
+  position: relative;
+  height: 866px;
+  margin-top: 139px;
+  background: #3a322a url("../assets/images/home/design-services-banner.jpg") center / cover no-repeat;
+  color: var(--color-white);
+}
+
+.design-banner__inner {
+  position: relative;
+  max-width: var(--page-width);
+  height: 100%;
+  margin: 0 auto;
+}
+
+.design-banner__content {
+  position: absolute;
+  left: 72px;
+  top: 545px;
+}
+
+.design-banner__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 57px;
+}
+
+.design-banner__text {
+  width: 671px;
+  margin: 38px 0 0;
+  font-size: 18px;
+  line-height: 27px;
+}
+
+.design-banner__actions {
+  display: flex;
+  gap: 44px;
+  margin-top: 62px;
+}
+
+.design-banner__actions .btn {
+  height: 55px;
+  border-radius: 28px;
+}
+
+.design-banner__actions .btn--light {
+  width: 254px;
+}
+
+.design-banner__actions .btn--outline {
+  width: 248px;
+  font-size: 18px;
+}
+
+.site-footer {
+  margin-top: 121px;
+}
+
+/* Smaller screens*/
+@media (max-width: 1180px) {
+  .services__grid {
+    column-gap: 48px;
+    row-gap: 48px;
+  }
+
+  .rooms__grid,
+  .products__grid {
+    grid-template-columns: repeat(2, minmax(0, 400px));
+    column-gap: 32px;
+    row-gap: 48px;
+  }
+
+  .empty-row {
+    margin-left: 24px;
+    margin-right: 24px;
+  }
+
+  .empty-row__text {
+    width: auto;
+    flex: 1;
+    margin-right: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    height: auto;
+    min-height: 0;
+    padding: 48px 0;
+    background-position: 60% top;
+  }
+
+  .hero__card {
+    position: relative;
+    width: auto;
+    height: auto;
+    margin: 0 16px;
+    top: 0;
+    left: 0;
+    padding: 40px 24px 36px;
+  }
+
+  .hero__title {
+    font-size: 38px;
+    line-height: 46px;
+  }
+
+  .hero__text {
+    width: auto;
+    margin-left: 0;
+  }
+
+  .hero__actions {
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-left: 0;
+  }
+
+  .services {
+    padding-top: 64px;
+  }
+
+  .services__grid,
+  .rooms__grid,
+  .products__grid {
+    grid-template-columns: minmax(0, 420px);
+    margin-top: 40px;
+  }
+
+  .rooms,
+  .products {
+    padding-top: 96px;
+  }
+
+  .service-card__label {
+    font-size: 30px;
+  }
+
+  .empty-row {
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px 20px;
+    text-align: center;
+  }
+
+  .empty-row__text {
+    margin: 0;
+  }
+
+  .design-banner {
+    height: auto;
+    min-height: 640px;
+    margin-top: 96px;
+  }
+
+  .design-banner__content {
+    position: static;
+    padding: 300px 20px 48px;
+  }
+
+  .design-banner__title {
+    font-size: 34px;
+    line-height: 44px;
+  }
+
+  .design-banner__text {
+    width: auto;
+  }
+
+  .design-banner__actions {
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 32px;
+  }
+
+  .site-footer {
+    margin-top: 80px;
+  }
+}
+
+/*  light fade at the top, dark at the bottom so the white text is readable */
+.design-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.75) 0%,
+    rgba(255, 255, 255, 0) 25%,
+    rgba(0, 0, 0, 0.1) 40%,
+    rgba(0, 0, 0, 0.6) 72%,
+    rgba(0, 0, 0, 0.8) 100%
+  );
+  pointer-events: none;
+}

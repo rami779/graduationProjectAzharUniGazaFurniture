@@ -65,6 +65,35 @@
 
   /*  Toasts*/
   var openToast = null;
+  
+  /* Figma toast look: pink round icon + close button (added once to every .toast) */
+  var TOAST_ICON =
+    '<svg viewBox="0 0 26 26" fill="none" aria-hidden="true">' +
+      '<circle cx="13" cy="13" r="11" stroke="currentColor" stroke-width="1.6"/>' +
+      '<path d="M9.5 9.5l7 7M16.5 9.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+    "</svg>";
+  var CLOSE_ICON =
+    '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true">' +
+      '<path d="M2 2l16 16M18 2L2 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+    "</svg>";
+
+  function dressToast(toast) {
+    if (toast.dataset.dressed) return;
+    toast.dataset.dressed = "1";
+    var img = toast.querySelector(".toast__icon");
+    var badge = document.createElement("span");
+    badge.className = "toast__badge";
+    badge.innerHTML = TOAST_ICON;
+    if (img) img.replaceWith(badge); else toast.insertBefore(badge, toast.firstChild);
+
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "toast__close";
+    close.setAttribute("aria-label", "Close");
+    close.innerHTML = CLOSE_ICON;
+    close.addEventListener("click", function () { hideToast(); });
+    toast.appendChild(close);
+  }
 
   function hideToast() {
     if (openToast) {
@@ -78,6 +107,7 @@
     var toast = document.getElementById(id);
     if (!toast) return;
     toast.hidden = false;
+    dressToast(toast);
     openToast = toast;
   }
 
