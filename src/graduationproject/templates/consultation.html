@@ -1,0 +1,201 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get Consultation | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/consultation.css' %}">
+</head>
+<body class="consult">
+ 
+  <site-header active="consultation" overlay search></site-header>
+
+  <main>
+    <!-- Hero -->
+    <section class="consult-hero" aria-labelledby="consult-title">
+      <div class="consult-hero__inner">
+        <h1 class="consult-hero__title" id="consult-title">Choose the interior designer who fits your space.</h1>
+        <p class="consult-hero__text">Browse approved designers, explore their portfolios, and send a request for your project. Sending a request is for free !</p>
+               <a class="consult-btn consult-btn--brown consult-hero__btn" href="#" data-needs-login>Get a Consultation</a>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how" aria-labelledby="how-title">
+      <h2 class="consult-title" id="how-title">How it works</h2>
+      <p class="how__subtitle">From choosing your designer to a confirmed consultation <br>Just In five steps</p>
+
+      <ol class="steps">
+        <li class="step step--dark" data-reveal>
+          <span class="step__icon">
+            <svg viewBox="0 0 52 52" width="52" height="52" fill="none" aria-hidden="true">
+              <circle cx="22" cy="22" r="16" stroke="currentColor" stroke-width="4"/>
+              <path d="M34 34l13 13" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <h3 class="step__title">Browse designers</h3>
+          <p class="step__text">Explore approved designers and their published portfolios.</p>
+        </li>
+
+        <li class="step__arrow" aria-hidden="true">
+          <svg viewBox="0 0 12 25" width="12" height="25" fill="none"><path d="M1 1l10 11.5L1 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </li>
+
+        <li class="step step--cream" data-reveal>
+          <span class="step__icon">
+            <svg viewBox="0 0 58 46" width="50" height="40" fill="currentColor" aria-hidden="true">
+              <circle cx="19" cy="11" r="10.5"/>
+              <path d="M0 42c0-9.5 6.5-16 15-16h8c6 0 10.5 3 13 7.5V46H4a4 4 0 0 1-4-4z"/>
+              <path d="M36 23l6 6 13-13" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <h3 class="step__title">Choose your designer</h3>
+          <p class="step__text">Pick the designer whose style fits your space.</p>
+        </li>
+
+        <li class="step__arrow" aria-hidden="true">
+          <svg viewBox="0 0 12 25" width="12" height="25" fill="none"><path d="M1 1l10 11.5L1 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </li>
+
+        <li class="step step--dark" data-reveal>
+          <span class="step__icon">
+            <svg viewBox="0 0 46 46" width="46" height="46" fill="none" aria-hidden="true">
+              <path d="M30 4H6a3 3 0 0 0-3 3v36a3 3 0 0 0 3 3h28a3 3 0 0 0 3-3V24" stroke="currentColor" stroke-width="4"/>
+              <path d="M3 37h34" stroke="currentColor" stroke-width="4"/>
+              <path d="M10 12h10M10 19h6" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+              <path d="M38.5 3.5l4 4L25 25l-6 2 2-6z" fill="currentColor"/>
+            </svg>
+          </span>
+          <h3 class="step__title">Tell us about your project</h3>
+          <p class="step__text">Share your space type, design style, and other information in a short form.</p>
+        </li>
+
+        <li class="step__arrow" aria-hidden="true">
+          <svg viewBox="0 0 12 25" width="12" height="25" fill="none"><path d="M1 1l10 11.5L1 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </li>
+
+        <li class="step step--cream" data-reveal>
+          <span class="step__icon">
+            <svg viewBox="0 0 40 52" width="38" height="50" fill="none" aria-hidden="true">
+              <path d="M3 3h34M3 49h34" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>
+              <path d="M8 3c0 12 10 15 10 23S8 37 8 49h24c0-12-10-15-10-23S32 15 32 3" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/>
+              <path d="M11.5 11h17L20 22zM10.5 46c1-6 6-8.5 9.5-11 3.5 2.5 8.5 5 9.5 11z" fill="currentColor"/>
+            </svg>
+          </span>
+          <h3 class="step__title">Your designer reviews it</h3>
+          <p class="step__text">Your designer accepts or declines your request.</p>
+        </li>
+
+        <li class="step__arrow" aria-hidden="true">
+          <svg viewBox="0 0 12 25" width="12" height="25" fill="none"><path d="M1 1l10 11.5L1 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </li>
+
+        <li class="step step--dark" data-reveal>
+          <span class="step__icon">
+            <svg viewBox="0 0 46 52" width="44" height="50" aria-hidden="true">
+              <path d="M23 2l20 7.5v14C43 37 34.5 46.5 23 50 11.5 46.5 3 37 3 23.5v-14z" fill="#f4e6db"/>
+              <path d="M14.5 26.5l6 6 11-12" fill="none" stroke="#604025" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <h3 class="step__title">Agree on terms and pay</h3>
+          <p class="step__text">Once accepted, agree on the terms and pay to confirm your consultation.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Why use Nestro -->
+    <section class="why" aria-labelledby="why-title">
+      <h2 class="consult-title" id="why-title">Why use Nestro for your consultation</h2>
+
+      <div class="why__grid">
+        <article class="why-card" data-reveal>
+          <span class="why-card__icon">
+            <svg viewBox="0 0 66 52" width="64" height="52" fill="currentColor" aria-hidden="true">
+              <circle cx="20" cy="13" r="12.5"/>
+              <path d="M0 47c0-11 7.5-18 17-18h7c7 0 12 3.5 15 9v14H5a5 5 0 0 1-5-5z"/>
+              <path d="M40 27l7 7 16-16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <h3 class="why-card__title">Choose your designer</h3>
+          <p class="why-card__text">Browse approved designers and pick the one whose style fits your space.</p>
+        </article>
+
+        <article class="why-card" data-reveal>
+          <span class="why-card__icon">
+            <svg viewBox="0 0 52 52" width="51" height="51" aria-hidden="true">
+              <path d="M18 9V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3" fill="none" stroke="#604025" stroke-width="4"/>
+              <rect x="1" y="9" width="50" height="40" rx="5" fill="#604025"/>
+              <path d="M1 26h50" stroke="#f4e6db" stroke-width="2.5"/>
+              <rect x="22" y="21" width="8" height="11" rx="1.5" fill="#f4e6db"/>
+            </svg>
+          </span>
+          <h3 class="why-card__title">See portfolios first</h3>
+          <p class="why-card__text">Explore designer profiles and published work before you send a request.</p>
+        </article>
+
+        <article class="why-card" data-reveal>
+          <span class="why-card__icon">
+            <svg viewBox="0 0 52 58" width="52" height="58" aria-hidden="true">
+              <path d="M26 2l23 8.5v16C49 42 39.5 52.5 26 56 12.5 52.5 3 42 3 26.5v-16z" fill="#604025"/>
+              <path d="M16.5 29.5l7 7 12.5-13.5" fill="none" stroke="#f4e6db" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <h3 class="why-card__title">Clear terms before you pay</h3>
+          <p class="why-card__text">Review the price, scope, duration, and deliverables, and accept them before any payment.</p>
+        </article>
+
+        <article class="why-card" data-reveal>
+          <span class="why-card__icon">
+            <svg viewBox="0 0 52 52" width="51" height="51" aria-hidden="true">
+              <path d="M26 2C12.2 2 1 11.4 1 23c0 6 3 11.4 7.8 15.2L6 50l12.6-6.6c2.4.6 4.8.9 7.4.9 13.8 0 25-9.4 25-21S39.8 2 26 2z" fill="#604025"/>
+              <circle cx="15" cy="23" r="3.4" fill="#f4e6db"/>
+              <circle cx="26" cy="23" r="3.4" fill="#f4e6db"/>
+              <circle cx="37" cy="23" r="3.4" fill="#f4e6db"/>
+            </svg>
+          </span>
+          <h3 class="why-card__title">Chat and share files</h3>
+          <p class="why-card__text">Message your designer and share project files in one private place.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Call to action -->
+    <section class="consult-cta" aria-labelledby="cta-title">
+      <div class="consult-cta__box" data-reveal>
+        <div class="consult-cta__content">
+          <h2 class="consult-cta__title" id="cta-title">Ready to find your designer ?</h2>
+          <p class="consult-cta__text">Browse approved designers, explore their portfolios, and send your request !</p>
+
+            <div class="consult-note" data-only-for="visitor">
+            <svg class="consult-note__icon" viewBox="0 0 46 46" width="46" height="46" aria-hidden="true">
+              <circle cx="23" cy="23" r="21.5" fill="#604025"/>
+              <circle cx="23" cy="17.5" r="7" fill="#e2cbb8"/>
+              <path d="M10 35c2.6-5.4 7.4-8 13-8s10.4 2.6 13 8a18 18 0 0 1-26 0z" fill="#e2cbb8"/>
+            </svg>
+            <p class="consult-note__text">You’ll need to login or create an account to have a consultation or search about designers.</p>
+          </div>
+
+          <div class="consult-cta__actions">
+            
+            <a class="consult-btn consult-btn--white" href="#" data-needs-login>Find a Designer</a>          
+          </div>
+        </div>
+
+        <img class="consult-cta__img" src="{% static 'assets/images/Consultation/consultation-cta.jpg' %}" width="369" height="406" alt="A designer working on a project with material samples and a laptop">
+      </div>
+    </section>
+  </main>
+
+  <site-footer></site-footer>
+
+  {% include 'nestro/partials/nestro_config.html' %}
+
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/consultation.js' %}"></script>
+</body>
+</html>

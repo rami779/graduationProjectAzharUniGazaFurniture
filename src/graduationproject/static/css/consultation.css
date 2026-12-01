@@ -1,0 +1,349 @@
+/* Nestro Home — Visitor Consultation Landing*/
+.consult {
+  overflow-x: hidden;
+  color: var(--color-brown);
+}
+
+.consult-title {
+  margin: 0;
+  color: var(--color-brown);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 52px;
+  text-align: center;
+}
+
+/*  Buttons */
+.consult-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 62px;
+  font-family: var(--font-poppins);
+  font-weight: 600;
+  font-size: 20px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.consult-btn:hover { transform: translateY(-2px); }
+
+.consult-btn--brown {
+  width: 251px;
+  border-radius: 10px;
+  background: var(--color-brown);
+  color: var(--color-white);
+}
+
+.consult-btn--brown:hover { background: var(--color-brown-hover); }
+
+.consult-btn--white {
+  width: 254px;
+  border-radius: 16px;
+  background: var(--color-white);
+  color: var(--color-brown);
+}
+
+.consult-btn--white:hover { background: #fbf5f1; }
+
+/*  Hero  */
+.consult-hero {
+  aspect-ratio: 1440 / 779;
+  min-height: 779px;
+  background: #d9c9b9 url("../assets/images/Consultation/Consultation landing hero.png") 70% top / cover no-repeat;
+}
+
+.consult-hero__inner {
+  max-width: var(--page-width);
+  height: 100%;
+  margin: 0 auto;
+  padding: 198px 0 0 76px;
+}
+
+.consult-hero__title {
+  width: 585px;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 52px;
+  line-height: 65px;
+  color: var(--color-brown);
+}
+
+.consult-hero__text {
+  width: 570px;
+  margin: 35px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+  color: var(--color-brown);
+}
+
+.consult-hero__btn {
+  margin-top: 48px;
+}
+
+/*  How it works  */
+.how {
+  padding-top: 120px;
+}
+
+.how__subtitle {
+  margin: 25px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 30px;
+  text-align: center;
+}
+
+.steps {
+  display: flex;
+  list-style: none;
+  justify-content: center;
+  align-items: stretch;
+  margin: 90px 0 0;
+  padding: 0 24px;
+}
+
+.step {
+  flex: 0 1 225px;
+  min-width: 0;
+  height: 316px;
+  padding: 20px 18px 0;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.step--dark  { background: var(--color-brown); color: var(--color-white); }
+.step--cream { background: var(--color-cream); color: var(--color-brown); }
+
+.step__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+}
+
+.step__title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  margin: 18px 0 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 32px;
+  max-width: 180px;
+  margin-inline: auto;
+}
+
+.step__text {
+  max-width: 186px;
+  margin: 26px auto 0;
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.step__arrow {
+  flex: 0 1 52px;
+  min-width: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-brown);
+}
+
+/*  Why use Nestro  */
+.why {
+  padding-top: 186px;
+}
+
+.why__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 277px);
+  justify-content: center;
+  column-gap: 55px;
+  row-gap: 32px;
+  margin-top: 98px;
+  padding: 0 24px;
+}
+
+.why-card {
+  height: 357px;
+  padding: 24px 22px 0;
+  border-radius: 6px;
+  background: var(--color-cream);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  text-align: center;
+}
+
+.why-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 76px;
+  color: var(--color-brown);
+}
+
+.why-card__title {
+  max-width: 210px;
+  margin: 21px auto 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 29px;
+  line-height: 36px;
+}
+
+.why-card__text {
+  max-width: 212px;
+  margin: 29px auto 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+/*  Call to action  */
+.consult-cta {
+  padding: 233px 24px 352px;   
+}
+
+.consult-cta__box {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  max-width: 1201px;
+  min-height: 522px;
+  margin: 0 auto;
+  padding: 58px 60px 40px 66px;
+  border-radius: 16px;
+  background: var(--color-cream);
+}
+
+.consult-cta__content {
+  padding-top: 12px;
+}
+
+.consult-cta__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 52px;
+}
+
+.consult-cta__text {
+  width: 538px;
+  margin: 27px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.consult-note {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 448px;
+  height: 94px;
+  margin-top: 35px;
+  padding: 0 16px 0 14px;
+  border-radius: 8px;
+  background: #e2cbb8;
+}
+
+.consult-note__icon { flex: none; }
+
+.consult-note__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.consult-cta__actions {
+  display: flex;
+  gap: 40px;
+  margin-top: 52px;
+}
+
+.consult-cta__img {
+  flex: none;
+  width: 369px;
+  height: 406px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+/*  Appear on scroll (js/consultation.js)  */
+.js-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.js-reveal [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Smaller screens */
+@media (max-width: 1240px) {
+  .step { padding-left: 12px; padding-right: 12px; }
+  .step__title { font-size: 23px; line-height: 29px; }
+  .step__text { font-size: 14px; line-height: 21px; }
+}
+
+@media (max-width: 1000px) {
+  .steps { flex-wrap: wrap; column-gap: 24px; row-gap: 32px; }
+  .step { flex: 0 0 225px; }
+  .step__arrow { display: none; }
+}
+
+@media (max-width: 1240px) {
+  .why__grid { grid-template-columns: repeat(2, 277px); }
+
+  .consult-cta__box {
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding: 48px 32px;
+  }
+  .consult-cta__img { width: 100%; max-width: 369px; height: auto; aspect-ratio: 369 / 406; }
+}
+
+@media (max-width: 760px) {
+  .consult-hero {
+    aspect-ratio: auto;
+    min-height: 0;
+    height: auto;
+    padding-bottom: 64px;
+    background-image:
+      linear-gradient(rgba(244, 230, 219, 0.78), rgba(244, 230, 219, 0.78)),
+      url("../assets/images/Consultation/Consultation landing hero.png");
+    background-position: center, 70% top;
+  }
+  .consult-hero__inner { padding: 72px 20px 0; }
+  .consult-hero__title { width: auto; font-size: 38px; line-height: 48px; }
+  .consult-hero__text { width: auto; }
+
+  .how { padding-top: 80px; }
+  .consult-title { font-size: 32px; line-height: 42px; padding: 0 20px; }
+  .how__subtitle { padding: 0 20px; font-size: 16px; line-height: 26px; }
+  .how__subtitle br { display: none; }
+
+  .step { flex-basis: 100%; max-width: 340px; height: auto; padding-bottom: 28px; }
+
+  .why { padding-top: 100px; }
+  .why__grid { grid-template-columns: minmax(0, 340px); margin-top: 48px; }
+  .why-card { height: auto; padding-bottom: 32px; }
+
+  .consult-cta { padding: 100px 16px 120px; }
+  .consult-cta__box { padding: 36px 20px; }
+  .consult-cta__title { font-size: 32px; line-height: 42px; }
+  .consult-cta__text { width: auto; font-size: 17px; line-height: 27px; }
+  .consult-note { width: auto; height: auto; padding: 14px; }
+  .consult-cta__actions { flex-direction: column; gap: 16px; }
+  .consult-btn--brown,
+  .consult-btn--white { width: 100%; }
+}
