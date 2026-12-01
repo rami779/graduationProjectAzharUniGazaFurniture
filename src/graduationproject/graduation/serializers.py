@@ -3,10 +3,13 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from .models import AccountDeletionRequest, Address, Category, Color, Product, ProductImage,ProductVariant, Review
+from .models import AccountDeletionRequest, Address, Category, Color, Product, ProductImage,ProductVariant, Review, Cart, CartItem
 from datetime import timedelta
 from django.db.models import F
 from django.utils import timezone
+from decimal import Decimal
+from .models import Cart, CartItem
+from .services import available_stock, unit_price
 
 User = get_user_model()
 MAX_FAILED_LOGINS = 5
@@ -186,3 +189,129 @@ class ProductDetailSerializer(ProductListSerializer):
         fields = ProductListSerializer.Meta.fields + (
             'description', 'sku', 'weight', 'length', 'width', 'height', 'material', 'shape',
             'has_variants', 'is_discontinued', 'images', 'variants', 'reviews', 'review_count')
+
+class CartItemSerializer(serializers.ModelSerializer):
+    product_id = serializers.IntegerField(source='product.id', read_only=True)
+    product_name = serializers.CharField(source='product.name', read_only=True)
+    variant = ProductVariantSerializer(read_only=True)
+    unit_price = serializers.SerializerMethodField()
+    line_total = serializers.SerializerMethodField()
+    in_stock = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CartItem
+        fields = ('id', 'product_id', 'product_name', 'variant', 'quantity',
+                  'unit_price', 'line_total', 'in_stock')
+
+    def get_unit_price(self, obj):
+        return unit_price(obj.product, obj.variant)     
+
+    def get_line_total(self, obj):
+        return unit_price(obj.product, obj.variant) * obj.quantity
+
+    def get_in_stock(self, obj):
+        return available_stock(obj.product, obj.variant) >= obj.quantity
+
+
+class CartSerializer(serializers.ModelSerializer):
+    items = CartItemSerializer(many=True, read_only=True)
+    item_count = serializers.SerializerMethodField()
+    subtotal = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Cart
+        fields = ('id', 'items', 'item_count', 'subtotal')
+
+    def get_item_count(self, obj):
+        return sum(item.quantity for item in obj.items.all())
+
+    def get_subtotal(self, obj):
+        return sum((unit_price(i.product, i.variant) * i.quantity for i in obj.items.all()),
+                   Decimal('0.00'))
+
+
+class AddCartItemSerializer(serializers.Serializer):
+    product = serializers.PrimaryKeyRelatedField(
+        queryset=Product.objects.filter(status=Product.Status.PUBLISHED, category__is_active=True))
+    variant = serializers.PrimaryKeyRelatedField(
+        queryset=ProductVariant.objects.filter(is_active=True), required=False, allow_null=True)
+    quantity = serializers.IntegerField(min_value=1, max_value=99)
+
+    def validate(self, attrs):
+        product, variant = attrs['product'], attrs.get('variant')
+
+        if product.is_discontinued:
+            raise serializers.ValidationError({'product': 'This product is no longer available.'})
+        if product.has_variants and variant is None:
+            raise serializers.ValidationError({'variant': 'Please select a variant.'})  
+        if not product.has_variants and variant is not None:
+            raise serializers.ValidationError({'variant': 'This product has no variants.'})
+        if variant is not None and variant.product_id != product.id:
+            raise serializers.ValidationError({'variant': 'This variant belongs to another product.'})
+
+        existing = self.context['cart'].items.filter(product=product, variant=variant).first()
+        wanted = attrs['quantity'] + (existing.quantity if existing else 0)
+        if wanted > available_stock(product, variant):                                  
+            raise serializers.ValidationError(
+                {'quantity': 'Not enough stock for the requested quantity.'})
+        return attrs
+
+    def save(self, **kwargs):
+        data = self.validated_data
+        item, created = CartItem.objects.get_or_create(
+            cart=self.context['cart'], product=data['product'], variant=data.get('variant'),
+            defaults={'quantity': data['quantity']})
+        if not created:
+            item.quantity += data['quantity']
+            item.save(update_fields=['quantity'])
+        return item
+
+
+class UpdateCartItemSerializer(serializers.ModelSerializer):
+    quantity = serializers.IntegerField(min_value=1, max_value=99)
+
+    class Meta:
+        model = CartItem
+        fields = ('quantity',)
+
+    def validate_quantity(self, value):
+        item = self.instance
+        if value > available_stock(item.product, item.variant):                    
+            raise serializers.ValidationError('Not enough stock for the requested quantity.')
+        return value
+
+class CheckoutAddressSerializer(serializers.Serializer):
+    country = serializers.CharField(max_length=100)
+    province = serializers.CharField(max_length=100)
+    city = serializers.CharField(max_length=100)
+    street_address = serializers.CharField(max_length=255)
+    postal_code = serializers.CharField(max_length=20)
+
+
+class CheckoutRequestSerializer(serializers.Serializer):
+    address_id = serializers.IntegerField(required=False)      
+    address = CheckoutAddressSerializer(required=False)       
+    expected_item_prices = serializers.DictField(               
+        child=serializers.DecimalField(max_digits=10, decimal_places=2), required=False)
+    expected_shipping_fee = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
+
+    def validate(self, attrs):
+        has_id, has_new = 'address_id' in attrs, 'address' in attrs
+        if has_id == has_new:
+            raise serializers.ValidationError('Send either address_id or address.')
+        if has_id:
+            saved = Address.objects.filter(
+                pk=attrs['address_id'], user=self.context['request'].user).first()
+            if saved is None:                                    
+                raise serializers.ValidationError({'address_id': 'Address not found.'})
+            attrs['resolved_address'] = {field: getattr(saved, field) for field in
+                                         ('country', 'province', 'city', 'street_address', 'postal_code')}
+        else:
+            attrs['resolved_address'] = dict(attrs['address'])
+        return attrs
+
+class PlaceOrderSerializer(CheckoutRequestSerializer):
+    expected_item_prices = serializers.DictField(
+        child=serializers.DecimalField(max_digits=10, decimal_places=2))
+    expected_shipping_fee = serializers.DecimalField(max_digits=10, decimal_places=2)
+    phone = serializers.CharField(max_length=20, required=False, allow_blank=True)

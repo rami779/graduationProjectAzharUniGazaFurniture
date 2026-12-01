@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .serializers import EmailTokenObtainPairSerializer, RegisterSerializer, UserSerializer, AccountDeletionRequestSerializer, AddressSerializer, ProfileSerializer
+from .serializers import EmailTokenObtainPairSerializer, RegisterSerializer, UserSerializer, AccountDeletionRequestSerializer, AddressSerializer, ProfileSerializer, CheckoutRequestSerializer
 from django.db import transaction
 from rest_framework import generics, viewsets
 from .models import AccountDeletionRequest, Address
@@ -15,7 +15,13 @@ from rest_framework.pagination import PageNumberPagination
 
 from .filters import ProductFilter
 from .models import Category, Color, Material, Product, ProductVariant, Review, Shape
-from .serializers import CategorySerializer, ColorSerializer, ProductDetailSerializer, ProductListSerializer
+from .serializers import CategorySerializer, ColorSerializer, ProductDetailSerializer, ProductListSerializer, PlaceOrderSerializer, AddCartItemSerializer, CartSerializer, UpdateCartItemSerializer
+
+from django.http import Http404
+from django.shortcuts import get_object_or_404
+
+from .models import Cart, CartItem
+from .services import get_request_cart, merge_guest_cart, build_checkout, place_order, CheckoutBlocked
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
@@ -163,3 +169,108 @@ class FilterOptionsView(APIView):
             'materials': list(Material.objects.values('id', 'name')),
             'shapes': list(Shape.objects.values('id', 'name')),
         })
+
+EMPTY_CART = {'id': None, 'items': [], 'item_count': 0, 'subtotal': '0.00'}
+
+
+def cart_data(cart, request):
+    if cart is None:
+        return EMPTY_CART
+    cart = Cart.objects.prefetch_related(Prefetch(
+        'items',
+        queryset=CartItem.objects
+        .select_related('product', 'variant', 'variant__color', 'variant__material')
+        .order_by('added_at'))).get(pk=cart.pk)
+    return CartSerializer(cart, context={'request': request}).data
+
+
+class CartView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response(cart_data(get_request_cart(request), request))
+
+
+class CartItemAddView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        cart = get_request_cart(request, create=True)
+        if cart is None:
+            return Response(
+                {'detail': 'Send an X-Cart-Token header (16-40 letters, digits or dashes).'}, status=400)
+        serializer = AddCartItemSerializer(data=request.data, context={'cart': cart})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(cart_data(cart, request), status=201)
+
+
+class CartItemDetailView(APIView):
+    permission_classes = [AllowAny]
+
+    def _get_item(self, request, pk):
+        cart = get_request_cart(request)
+        if cart is None:
+            raise Http404
+        return get_object_or_404(CartItem.objects.select_related('product', 'variant'), pk=pk, cart=cart)
+
+    def patch(self, request, pk):
+        item = self._get_item(request, pk)
+        serializer = UpdateCartItemSerializer(item, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(cart_data(item.cart, request))
+
+    def delete(self, request, pk):
+        item = self._get_item(request, pk)
+        cart = item.cart
+        item.delete()
+        return Response(cart_data(cart, request))
+
+
+class CartMergeView(APIView):
+    """The frontend calls this right after login, sending the guest token it used before."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        notices = merge_guest_cart(request.user, request.headers.get('X-Cart-Token', ''))
+        return Response({'cart': cart_data(get_request_cart(request), request), 'notices': notices})
+
+class CheckoutSummaryView(APIView):
+    permission_classes = [IsAuthenticated]    
+
+    def post(self, request):
+        serializer = CheckoutRequestSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        cart = get_request_cart(request, create=True)
+        summary = build_checkout(request.user, cart, data['resolved_address'],
+                                 data.get('expected_item_prices'),
+                                 data.get('expected_shipping_fee'))
+        return Response(summary)
+
+class PlaceOrderView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = PlaceOrderSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        cart = get_request_cart(request)
+        if cart is None:
+            return Response({'detail': 'Your cart is empty.'}, status=400)
+
+        phone = (data.get('phone') or request.user.phone_number or '').strip()
+        try:
+            order, expires_at = place_order(
+                request.user, cart, data['resolved_address'], phone,
+                data['expected_item_prices'], data['expected_shipping_fee'])
+        except CheckoutBlocked as blocked:
+            return Response(blocked.summary, status=409)    
+
+        return Response({
+            'order_number': order.order_number, 'total': order.total_price,
+            'currency': order.currency, 'payment_status': order.payment_status,
+            'reserved_until': expires_at,
+        }, status=201)
