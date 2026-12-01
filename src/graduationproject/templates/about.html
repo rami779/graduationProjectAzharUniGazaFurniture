@@ -1,0 +1,124 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About us | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/about.css' %}">
+</head>
+<body class="about">
+  <!-- One About page for customer and designer (logged-in users only).
+       Header / footer follow the current user (js/layout.js).
+       Test: about.html?role=customer | ?role=designer
+       A visitor is sent to login.html?next=about.html (js/about.js). -->
+  <site-header overlay search></site-header>
+
+  <main>
+    <!-- Hero -->
+    <section class="about-hero" aria-labelledby="about-title">
+      <div class="about-hero__inner">
+        <h1 class="about-hero__title" id="about-title">About us</h1>
+        <p class="about-hero__quote">“ Nestro Home where your home’s soul meets our timeless furniture & Decors “</p>
+      </div>
+    </section>
+
+    <!-- Feature cards (overlap the hero) -->
+    <section class="about-features" aria-label="Why Nestro">
+      <article class="feature-card feature-card--cream" data-reveal>
+        <svg class="feature-card__icon" viewBox="0 0 40 47" width="40" height="47" fill="none" aria-hidden="true">
+          <path d="M3 12h20v20H3z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M23 19h8l6 7v6H23z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+          <circle cx="10" cy="35" r="4" fill="#f4e6db" stroke="currentColor" stroke-width="3.2"/>
+          <circle cx="30" cy="35" r="4" fill="#f4e6db" stroke="currentColor" stroke-width="3.2"/>
+        </svg>
+        <h2 class="feature-card__title">Professional Delivery</h2>
+        <p class="feature-card__text">We ensure your furniture arrives safely and is set up perfectly in your home.</p>
+      </article>
+
+      <article class="feature-card feature-card--white feature-card--raised" data-reveal>
+        <svg class="feature-card__icon" viewBox="0 0 42 44" width="42" height="44" fill="none" aria-hidden="true">
+          <circle cx="21" cy="22" r="18" stroke="currentColor" stroke-width="3.4"/>
+          <path d="M21 12v11l7 5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2 class="feature-card__title">Lifetime Quality</h2>
+        <p class="feature-card__text">Our pieces are built with premium materials to last for generations.</p>
+      </article>
+
+      <article class="feature-card feature-card--cream" data-reveal>
+        <svg class="feature-card__icon" viewBox="0 0 39 47" width="39" height="47" fill="none" aria-hidden="true">
+          <path d="M26 6a9 9 0 0 0-8.4 12.2L4.8 31a4 4 0 0 0 5.7 5.7l12.8-12.8A9 9 0 0 0 35.5 15l-5.6 5.6-5.6-1.4-1.4-5.6L28.5 8A9 9 0 0 0 26 6z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+        </svg>
+        <h2 class="feature-card__title">Continuous Support</h2>
+        <p class="feature-card__text">We provide expert repair services to ensure your dining remain flawless, even if accidents happen.</p>
+      </article>
+    </section>
+
+    <!-- About Nestro -->
+    <section class="about-intro" aria-labelledby="intro-title">
+      <div class="about-intro__text" data-reveal>
+        <h2 class="about-heading" id="intro-title">About Nestro</h2>
+        <h3 class="about-intro__subtitle">A Better Way to Shape Your Space</h3>
+        <p class="about-intro__body">Welcome to Nestro</p>
+        <p class="about-intro__body">a place where furniture shopping meets interior design. Nestro is a global furniture and interior design platform created to make it easier for people to discover furniture, create beautiful spaces, and connect with professional interior designers. Whether you are furnishing a new home, refreshing a room, or looking for expert guidance, Nestro brings the experience together in one place.</p>
+      </div>
+      <img class="about-intro__img" src="{% static 'assets/images/about/About us 1.jpeg' %}" width="416" height="536" alt="A customer browsing Nestro on her phone in a living room" data-reveal>
+    </section>
+
+    <!-- Our Story -->
+    <section class="about-block about-block--story" aria-labelledby="story-title">
+      <img class="about-block__img" src="{% static 'assets/images/about/our story.png' %}" width="520" height="688" alt="" data-reveal>
+      <div class="about-block__card" data-reveal>
+        <h2 class="about-block__title" id="story-title">OUR STORY</h2>
+        <p class="about-block__text">" Nestro was created to bring furniture shopping and interior design together, making it easier for everyone to discover, design, and create spaces they love. "</p>
+      </div>
+      <div class="about-stats">
+        <div class="about-stat">
+          <span class="about-stat__num" data-count="30">+30</span>
+          <span class="about-stat__label">Years of Experience</span>
+        </div>
+        <div class="about-stat">
+          <span class="about-stat__num" data-count="45000">+45,000</span>
+          <span class="about-stat__label">Happy Customers</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Our Vision -->
+    <section class="about-block about-block--vision" aria-labelledby="vision-title">
+      <img class="about-block__img" src="{% static 'assets/images/about/About us 2.jpeg' %}" width="520" height="688" alt="" data-reveal>
+      <div class="about-block__card" data-reveal>
+        <h2 class="about-block__title" id="vision-title">OUR VISION</h2>
+        <p class="about-block__text">" To become a trusted global destination where creativity meets comfort, and every space has the opportunity to reflect its owner's style "</p>
+      </div>
+      <div class="about-stats">
+        <div class="about-stat">
+          <span class="about-stat__num" data-count="3000">+3000</span>
+          <span class="about-stat__label">Product reviews</span>
+        </div>
+        <div class="about-stat">
+          <span class="about-stat__num" data-count="15000">+15,000</span>
+          <span class="about-stat__label">Successful online Consultations</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <div class="about-actions">
+     <a class="about-btn about-btn--shop" href="{% url 'shop' %}">Go to the Shop</a>               <!-- shop.html -->
+      <a class="about-btn about-btn--consult" href="{% url 'consultation' %}">Get a Consultation</a>        <!-- consultation.html -->
+    </div>
+  </main>
+
+  <site-footer></site-footer>
+
+  {% include 'nestro/partials/nestro_config.html' %}
+
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/about.js' %}"></script>
+</body>
+</html>
