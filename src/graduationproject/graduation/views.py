@@ -3,25 +3,27 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .serializers import EmailTokenObtainPairSerializer, RegisterSerializer, UserSerializer, AccountDeletionRequestSerializer, AddressSerializer, ProfileSerializer, CheckoutRequestSerializer
 from django.db import transaction
 from rest_framework import generics, viewsets
 from .models import AccountDeletionRequest, Address
-
 from django.db.models import Avg, BooleanField, Case, Count, Exists, OuterRef, Prefetch, Q, Value, When
 from django.db.models.functions import Coalesce
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.pagination import PageNumberPagination
-
 from .filters import ProductFilter
-from .models import Category, Color, Material, Product, ProductVariant, Review, Shape
-from .serializers import CategorySerializer, ColorSerializer, ProductDetailSerializer, ProductListSerializer, PlaceOrderSerializer, AddCartItemSerializer, CartSerializer, UpdateCartItemSerializer
-
+from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, Color, Material,
+                     OrderHeader, Payment, Product, ProductVariant, Review, Shape)
+from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSerializer, 
+                          ProductListSerializer, PlaceOrderSerializer, AddCartItemSerializer, 
+                          CartSerializer, UpdateCartItemSerializer, EmailTokenObtainPairSerializer, 
+                          RegisterSerializer, UserSerializer, AccountDeletionRequestSerializer, 
+                          AddressSerializer, ProfileSerializer, CheckoutRequestSerializer, OrderSerializer, PayOrderSerializer)
 from django.http import Http404
 from django.shortcuts import get_object_or_404
-
-from .models import Cart, CartItem
-from .services import get_request_cart, merge_guest_cart, build_checkout, place_order, CheckoutBlocked
+from .services import get_request_cart, merge_guest_cart, build_checkout, place_order, CheckoutBlocked, PaymentError, pay_order, retry_order
+from django.utils.decorators import method_decorator
+from django.views.decorators.debug import sensitive_post_parameters
+from .payment_providers import CardDetails, CardError
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
@@ -274,3 +276,73 @@ class PlaceOrderView(APIView):
             'currency': order.currency, 'payment_status': order.payment_status,
             'reserved_until': expires_at,
         }, status=201)
+
+def order_queryset():
+    return (OrderHeader.objects
+            .prefetch_related('items', 'issues', 'payments__refunds')
+            .order_by('-order_date', '-id'))
+
+
+def payment_error_response(error):
+    status = 404 if str(error) == 'Order not found.' else 409
+    return Response({'detail': str(error)}, status=status)
+
+
+class OrderPagination(PageNumberPagination):
+    page_size = 10
+    page_size_query_param = 'page_size'
+    max_page_size = 50
+
+
+class OrderListView(generics.ListAPIView):
+    serializer_class = OrderSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = OrderPagination
+
+    def get_queryset(self):
+        return order_queryset().filter(user=self.request.user)      
+
+
+class OrderDetailView(generics.RetrieveAPIView):
+    serializer_class = OrderSerializer
+    permission_classes = [IsAuthenticated]
+    lookup_field = 'order_number'
+
+    def get_queryset(self):
+        return order_queryset().filter(user=self.request.user)      
+
+
+@method_decorator(sensitive_post_parameters('card_number', 'cvv'), name='dispatch')
+class PayOrderView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, order_number):
+        serializer = PayOrderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        card = CardDetails(data['card_number'], data['card_holder'],
+                           data['expiry_month'], data['expiry_year'], data['cvv'])
+        try:
+            payment = pay_order(request.user, order_number, data['idempotency_key'], card)
+        except CardError as error:
+            return Response({'detail': str(error)}, status=400)
+        except PaymentError as error:
+            return payment_error_response(error)
+
+        order = order_queryset().get(pk=payment.order_header_id)
+        succeeded = payment.status == Payment.Status.SUCCEEDED
+        return Response({'payment_status': payment.status,
+                         'failure_reason': payment.failure_reason,
+                         'order': OrderSerializer(order).data},
+                        status=200 if succeeded else 402)
+
+
+class RetryOrderView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, order_number):
+        try:
+            order, reserved_until = retry_order(request.user, order_number)
+        except PaymentError as error:
+            return payment_error_response(error)
+        return Response({'order_number': order.order_number, 'reserved_until': reserved_until})
