@@ -3,7 +3,8 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from .models import AccountDeletionRequest, Address, Category, Color, Product, ProductImage,ProductVariant, Review, Cart, CartItem
+from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, Color, OrderDetail,
+                     OrderHeader, OrderIssue, Payment, Product, ProductImage, ProductVariant, Review)
 from datetime import timedelta
 from django.db.models import F
 from django.utils import timezone
@@ -315,3 +316,63 @@ class PlaceOrderSerializer(CheckoutRequestSerializer):
         child=serializers.DecimalField(max_digits=10, decimal_places=2))
     expected_shipping_fee = serializers.DecimalField(max_digits=10, decimal_places=2)
     phone = serializers.CharField(max_length=20, required=False, allow_blank=True)
+
+class PayOrderSerializer(serializers.Serializer):
+    idempotency_key = serializers.RegexField(r'^[A-Za-z0-9_-]{8,100}$')
+    card_number = serializers.CharField(max_length=32, write_only=True)
+    card_holder = serializers.CharField(max_length=100, write_only=True)
+    expiry_month = serializers.IntegerField(min_value=1, max_value=12, write_only=True)
+    expiry_year = serializers.IntegerField(min_value=0, max_value=2100, write_only=True)
+    cvv = serializers.CharField(max_length=8, write_only=True)
+
+
+class OrderLineSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderDetail
+        fields = ('product_name', 'sku', 'quantity', 'unit_price', 'line_total')
+
+
+class OrderIssueSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderIssue
+        fields = ('issue_type', 'status', 'created_at')
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    items = OrderLineSerializer(many=True, read_only=True)
+    issues = OrderIssueSerializer(many=True, read_only=True)
+    delivery_address = serializers.SerializerMethodField()
+    refunds = serializers.SerializerMethodField()
+    last_payment = serializers.SerializerMethodField()
+    can_retry = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OrderHeader
+        fields = ('order_number', 'order_date', 'status', 'payment_status', 'subtotal',
+                  'shipping_fee', 'extra_fees', 'total_price', 'currency', 'tracking_number',
+                  'delivery_address', 'items', 'issues', 'refunds', 'last_payment', 'can_retry')
+
+    def get_delivery_address(self, obj):          # as recorded at checkout (FR-CUS-27)
+        return {'name': obj.ship_name, 'phone': obj.ship_phone, 'country': obj.ship_country,
+                'province': obj.ship_province, 'city': obj.ship_city,
+                'street_address': obj.ship_street_address, 'postal_code': obj.ship_postal_code}
+
+    def get_refunds(self, obj):
+        return [{'amount': r.amount, 'status': r.status}
+                for p in obj.payments.all() for r in p.refunds.all()]
+
+    def get_last_payment(self, obj):
+        payments = sorted(obj.payments.all(), key=lambda p: p.created_at)
+        if not payments:
+            return None
+        last = payments[-1]
+        return {'status': last.status, 'failure_reason': last.failure_reason,
+                'paid_at': last.paid_at}
+
+    def get_can_retry(self, obj):
+        if obj.status != OrderHeader.Status.PENDING:
+            return False
+        if obj.payment_status not in (OrderHeader.PaymentStatus.PENDING,
+                                      OrderHeader.PaymentStatus.FAILED):
+            return False
+        return not any(p.status == Payment.Status.PENDING for p in obj.payments.all())
