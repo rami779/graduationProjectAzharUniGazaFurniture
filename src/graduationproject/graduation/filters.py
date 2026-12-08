@@ -1,7 +1,8 @@
 import django_filters as df
 from django.db.models import Exists, F, OuterRef, Q
 
-from .models import Category, Color, Material, ProductVariant, Shape
+from .models import (Category, Color, Material, ProductVariant, Shape, 
+                     DesignStyle, Specialization, User)
 
 
 class ProductFilter(df.FilterSet):
@@ -39,3 +40,17 @@ class ProductFilter(df.FilterSet):
     def filter_on_sale(self, queryset, name, value):
         on_sale = Q(sale_price__isnull=False, sale_price__lt=F('price'))
         return queryset.filter(on_sale) if value else queryset.exclude(on_sale)
+
+class DesignerFilter(df.FilterSet):
+    search = df.CharFilter(method='filter_search')
+    specialization = df.ModelMultipleChoiceFilter(
+        field_name='specializations', queryset=Specialization.objects.all())
+    style = df.ModelMultipleChoiceFilter(field_name='styles', queryset=DesignStyle.objects.all())
+
+    def filter_search(self, queryset, name, value):
+        # Every word must match the name or the title. Username and email are never searched.
+        for term in value.split():
+            queryset = queryset.filter(
+                Q(first_name__icontains=term) | Q(last_name__icontains=term)
+                | Q(professional_title__icontains=term))
+        return queryset

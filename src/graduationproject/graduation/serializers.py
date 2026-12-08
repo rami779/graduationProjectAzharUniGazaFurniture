@@ -4,13 +4,16 @@ from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, Color, OrderDetail,
-                     OrderHeader, OrderIssue, Payment, Product, ProductImage, ProductVariant, Review)
+                     OrderHeader, OrderIssue, Payment, Product, ProductImage, ProductVariant, Review,
+                     ApplicationDocument, DesignerApplication, DesignerAvailability, PortfolioItem, 
+                     PortfolioMedia)
 from datetime import timedelta
 from django.db.models import F
 from django.utils import timezone
 from decimal import Decimal
 from .models import Cart, CartItem
 from .services import available_stock, unit_price
+import os
 
 User = get_user_model()
 MAX_FAILED_LOGINS = 5
@@ -376,3 +379,142 @@ class OrderSerializer(serializers.ModelSerializer):
                                       OrderHeader.PaymentStatus.FAILED):
             return False
         return not any(p.status == Payment.Status.PENDING for p in obj.payments.all())
+
+ALLOWED_DOCUMENT_TYPES = {
+    '.pdf': b'%PDF',
+    '.png': b'\x89PNG',
+    '.jpg': b'\xff\xd8\xff',
+    '.jpeg': b'\xff\xd8\xff',
+}
+MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
+
+
+def validate_document(upload):
+    extension = os.path.splitext((upload.name or '').lower())[1]
+    if extension not in ALLOWED_DOCUMENT_TYPES:
+        raise serializers.ValidationError('Only PDF, JPG or PNG files are accepted.')
+    if upload.size > MAX_DOCUMENT_BYTES:
+        raise serializers.ValidationError('Each file must be 5 MB or smaller.')
+    start = upload.read(8)
+    upload.seek(0)
+    if not start.startswith(ALLOWED_DOCUMENT_TYPES[extension]):
+        raise serializers.ValidationError('The file content does not match its type.')
+
+
+class DesignerApplicationCreateSerializer(serializers.Serializer):
+    professional_info = serializers.CharField(min_length=20, max_length=3000)
+    years_experience = serializers.IntegerField(min_value=0, max_value=70)
+    identity_documents = serializers.ListField(
+        child=serializers.FileField(validators=[validate_document]),
+        min_length=1, max_length=3, allow_empty=False)
+    qualification_documents = serializers.ListField(
+        child=serializers.FileField(validators=[validate_document]),
+        min_length=1, max_length=5, allow_empty=False)
+
+
+class ApplicationDocumentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ApplicationDocument
+        fields = ('id', 'document_type', 'original_name', 'uploaded_at')   # never the file itself
+
+
+class DesignerApplicationSerializer(serializers.ModelSerializer):
+    documents = ApplicationDocumentSerializer(many=True, read_only=True)
+    status_label = serializers.CharField(source='get_status_display', read_only=True)
+
+    class Meta:
+        model = DesignerApplication
+        fields = ('id', 'status', 'status_label', 'professional_info', 'years_experience',
+                  'rejection_reason', 'submitted_at', 'reviewed_at', 'documents')
+
+class AdminApplicationSerializer(DesignerApplicationSerializer):
+    applicant = serializers.SerializerMethodField()
+    reviewed_by = serializers.SerializerMethodField()
+
+    class Meta(DesignerApplicationSerializer.Meta):
+        fields = DesignerApplicationSerializer.Meta.fields + ('applicant', 'reviewed_by')
+
+    def get_applicant(self, obj):
+        user = obj.user
+        return {'id': user.id, 'name': user.get_full_name() or user.username,
+                'email': user.email, 'phone_number': user.phone_number}
+
+    def get_reviewed_by(self, obj):
+        reviewer = obj.reviewed_by
+        return (reviewer.get_full_name() or reviewer.username) if reviewer else None
+
+
+class ApplicationDecisionSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=['approve', 'reject'])
+    reason = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+
+    def validate(self, attrs):
+        if attrs['decision'] == 'reject' and not attrs.get('reason', '').strip():
+            raise serializers.ValidationError({'reason': 'A rejection reason is required.'})
+        return attrs
+
+DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+
+def public_name(user):
+    return user.get_full_name().strip() or 'Designer'
+
+
+class PortfolioMediaSerializer(serializers.ModelSerializer):
+    image = serializers.ImageField(source='file', read_only=True)
+
+    class Meta:
+        model = PortfolioMedia
+        fields = ('id', 'image', 'sort_order')
+
+
+class PortfolioItemSerializer(serializers.ModelSerializer):
+    space_type = serializers.StringRelatedField()
+    design_style = serializers.StringRelatedField()
+    images = PortfolioMediaSerializer(source='media', many=True, read_only=True)
+
+    class Meta:
+        model = PortfolioItem
+        fields = ('id', 'title', 'description', 'space_type', 'design_style', 'area', 'completion_year', 'images')
+
+
+class AvailabilitySerializer(serializers.ModelSerializer):
+    day = serializers.SerializerMethodField()
+
+    class Meta:
+        model = DesignerAvailability
+        fields = ('day_of_week', 'day', 'start_time', 'end_time')
+
+    def get_day(self, obj):
+        return DAY_NAMES[obj.day_of_week] if 0 <= obj.day_of_week <= 6 else ''
+
+
+class DesignerListSerializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
+    photo = serializers.SerializerMethodField()
+    specializations = serializers.SlugRelatedField(many=True, read_only=True, slug_field='name')
+    styles = serializers.SlugRelatedField(many=True, read_only=True, slug_field='name')
+
+    class Meta:
+        model = User
+        fields = ('id', 'name', 'photo', 'professional_title', 'specializations', 'styles',
+                  'years_experience', 'is_verified')
+
+    def get_name(self, obj):
+        return public_name(obj)
+
+    def get_photo(self, obj):
+        if not obj.designer_photo:
+            return None
+        request = self.context.get('request')
+        url = obj.designer_photo.url
+        return request.build_absolute_uri(url) if request else url
+
+
+class DesignerDetailSerializer(DesignerListSerializer):
+    about = serializers.CharField(source='designer_about', read_only=True)
+    availability = AvailabilitySerializer(source='availability_slots', many=True, read_only=True)
+    portfolio = PortfolioItemSerializer(source='portfolio_items', many=True, read_only=True)
+
+    class Meta(DesignerListSerializer.Meta):
+        fields = DesignerListSerializer.Meta.fields + ('about', 'time_zone', 'availability', 'portfolio')

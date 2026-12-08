@@ -7,7 +7,8 @@ from django.db.models import Sum
 from django.utils import timezone
 from .models import (Cart, CartItem, OrderDetail, OrderHeader, OrderStatusHistory, 
                      Product, ProductVariant, ShippingZoneDestination, StockReservation, 
-                     SystemSetting, Payment, AuditLog, PaymentEvent)
+                     SystemSetting, Payment, AuditLog, PaymentEvent, ApplicationDocument, 
+                     DesignerApplication, DesignerStatusHistory)
 from .payment_providers import get_provider
 
 CART_TOKEN_RE = re.compile(r'^[A-Za-z0-9-]{16,40}$')
@@ -495,3 +496,68 @@ def _retry_order(user, order_number):
     order.payment_status = OrderHeader.PaymentStatus.PENDING
     order.save(update_fields=['payment_status'])
     return order, expires_at
+
+class ApplicationError(Exception):
+    """The application can't be submitted. The message is safe to show to the customer."""
+
+
+@transaction.atomic
+def submit_designer_application(user, professional_info, years_experience, identity_files, qualification_files):
+    locked = user.__class__.objects.select_for_update().get(pk=user.pk)
+    if (locked.role != locked.Role.CUSTOMER or locked.status != locked.Status.ACTIVE
+            or locked.designer_status != locked.DesignerStatus.NONE):
+        raise ApplicationError('Your account cannot apply as a designer.')
+    if locked.designer_applications.filter(status=DesignerApplication.Status.PENDING).exists():
+        raise ApplicationError('You already have an application under review.')
+
+    application = DesignerApplication.objects.create(
+        user=locked, professional_info=professional_info, years_experience=years_experience)
+    for kind, files in ((ApplicationDocument.DocumentType.IDENTITY, identity_files),
+                        (ApplicationDocument.DocumentType.QUALIFICATION, qualification_files)):
+        for upload in files:
+            ApplicationDocument.objects.create(
+                application=application, document_type=kind, file=upload,
+                original_name=(upload.name or '')[:255])
+
+    AuditLog.objects.create(
+        actor=locked, action='designer_application_submitted',
+        target_type='DesignerApplication', target_id=application.pk)
+    return application
+
+@transaction.atomic
+def decide_application(admin, application_id, decision, reason=''):
+    """Approve or reject a pending application and log who decided"""
+    application = (DesignerApplication.objects.select_for_update().filter(pk=application_id).first())
+    if application is None:
+        raise ApplicationError('Application not found.')
+    if application.status != DesignerApplication.Status.PENDING:
+        raise ApplicationError('This application has already been decided.')
+
+    applicant = application.user.__class__.objects.select_for_update().get(pk=application.user_id)
+    application.reviewed_by = admin
+    application.reviewed_at = timezone.now()
+
+    if decision == 'approve':
+        if (applicant.status != applicant.Status.ACTIVE
+                or applicant.designer_status != applicant.DesignerStatus.NONE):
+            raise ApplicationError('The applicant can no longer become a designer.')
+        application.status = DesignerApplication.Status.APPROVED
+        applicant.designer_status = applicant.DesignerStatus.APPROVED    
+        applicant.years_experience = application.years_experience       
+        applicant.save(update_fields=['designer_status', 'years_experience'])
+        DesignerStatusHistory.objects.create(
+            user=applicant, action=DesignerStatusHistory.Action.APPROVED, admin=admin)
+        action = 'designer_application_approved'
+    else:
+        reason = (reason or '').strip()
+        if not reason:
+            raise ApplicationError('A rejection reason is required.')
+        application.status = DesignerApplication.Status.REJECTED
+        application.rejection_reason = reason
+        action = 'designer_application_rejected'
+
+    application.save()
+    AuditLog.objects.create(
+        actor=admin, action=action, target_type='DesignerApplication',
+        target_id=application.pk, details={'applicant_id': applicant.pk})
+    return application
