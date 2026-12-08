@@ -163,3 +163,5 @@ LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
 
 PAYMENT_PROVIDER = os.environ.get('PAYMENT_PROVIDER', 'fake')
+
+PRIVATE_MEDIA_ROOT = BASE_DIR / 'private_media'

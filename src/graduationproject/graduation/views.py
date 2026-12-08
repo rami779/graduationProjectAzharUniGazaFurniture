@@ -3,27 +3,38 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from django.db import transaction
 from rest_framework import generics, viewsets
-from .models import AccountDeletionRequest, Address
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Avg, BooleanField, Case, Count, Exists, OuterRef, Prefetch, Q, Value, When
 from django.db.models.functions import Coalesce
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.pagination import PageNumberPagination
-from .filters import ProductFilter
+from .filters import (ProductFilter, DesignerFilter, ProductFilter)
 from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, Color, Material,
-                     OrderHeader, Payment, Product, ProductVariant, Review, Shape)
+                     OrderHeader, Payment, Product, ProductVariant, Review, Shape, DesignerApplication,
+                     ApplicationDocument, AuditLog, PortfolioItem, DesignerAvailability)
 from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSerializer, 
                           ProductListSerializer, PlaceOrderSerializer, AddCartItemSerializer, 
                           CartSerializer, UpdateCartItemSerializer, EmailTokenObtainPairSerializer, 
                           RegisterSerializer, UserSerializer, AccountDeletionRequestSerializer, 
-                          AddressSerializer, ProfileSerializer, CheckoutRequestSerializer, OrderSerializer, PayOrderSerializer)
-from django.http import Http404
+                          AddressSerializer, ProfileSerializer, CheckoutRequestSerializer, OrderSerializer, 
+                          PayOrderSerializer, DesignerApplicationCreateSerializer, DesignerApplicationSerializer,
+                          AdminApplicationSerializer, ApplicationDecisionSerializer, DesignerDetailSerializer, 
+                          DesignerListSerializer)
+from django.http import Http404, FileResponse
 from django.shortcuts import get_object_or_404
-from .services import get_request_cart, merge_guest_cart, build_checkout, place_order, CheckoutBlocked, PaymentError, pay_order, retry_order
+from .services import (get_request_cart, merge_guest_cart, build_checkout, place_order, 
+                       CheckoutBlocked, PaymentError, pay_order, retry_order, ApplicationError, 
+                       submit_designer_application, decide_application)
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 from .payment_providers import CardDetails, CardError
+from rest_framework.parsers import FormParser, MultiPartParser
+import os
+from .permissions import IsPlatformAdmin
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
@@ -346,3 +357,149 @@ class RetryOrderView(APIView):
         except PaymentError as error:
             return payment_error_response(error)
         return Response({'order_number': order.order_number, 'reserved_until': reserved_until})
+
+class DesignerApplicationView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]     
+
+    def get(self, request):
+        applications = (DesignerApplication.objects.filter(user=request.user)
+                        .prefetch_related('documents').order_by('-submitted_at', '-id'))
+        return Response(DesignerApplicationSerializer(applications, many=True).data)
+
+    def post(self, request):
+        serializer = DesignerApplicationCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)        
+        data = serializer.validated_data
+        try:
+            application = submit_designer_application(
+                request.user, data['professional_info'], data['years_experience'],
+                data['identity_documents'], data['qualification_documents'])
+        except ApplicationError as error:
+            return Response({'detail': str(error)}, status=409)
+        return Response(DesignerApplicationSerializer(application).data, status=201)
+
+def application_queryset():
+    return (DesignerApplication.objects.select_related('user', 'reviewed_by').prefetch_related('documents'))
+
+
+class AdminPagination(PageNumberPagination):
+    page_size = 20
+    page_size_query_param = 'page_size'
+    max_page_size = 100
+
+
+class AdminApplicationListView(generics.ListAPIView):
+    """Pending applications by default, oldest first (FR-ADM-01). ?status=all shows everything."""
+    serializer_class = AdminApplicationSerializer
+    permission_classes = [IsPlatformAdmin]
+    pagination_class = AdminPagination
+
+    def get_queryset(self):
+        status_value = self.request.query_params.get(
+            'status', DesignerApplication.Status.PENDING.value)
+        queryset = application_queryset().order_by('submitted_at', 'id')
+        if status_value == 'all':
+            return queryset
+        if status_value not in DesignerApplication.Status.values:
+            raise ValidationError({'status': 'Unknown status.'})
+        return queryset.filter(status=status_value)
+
+
+class AdminApplicationDetailView(generics.RetrieveAPIView):      
+    serializer_class = AdminApplicationSerializer
+    permission_classes = [IsPlatformAdmin]
+    queryset = application_queryset()
+
+
+class AdminApplicationDecisionView(APIView):                       
+    permission_classes = [IsPlatformAdmin]
+
+    def post(self, request, pk):
+        serializer = ApplicationDecisionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            application = decide_application(
+                request.user, pk, serializer.validated_data['decision'],
+                serializer.validated_data.get('reason', ''))
+        except ApplicationError as error:
+            status = 404 if str(error) == 'Application not found.' else 409
+            return Response({'detail': str(error)}, status=status)
+        application = application_queryset().get(pk=application.pk)
+        return Response(AdminApplicationSerializer(application).data)
+
+
+DOCUMENT_CONTENT_TYPES = {'.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg'}
+
+
+class AdminApplicationDocumentView(APIView):                       
+    """The only way to read a verification document. Admins only, and every access is logged."""
+    permission_classes = [IsPlatformAdmin]
+
+    def get(self, request, pk):
+        document = get_object_or_404(ApplicationDocument, pk=pk)
+        try:
+            handle = document.file.open('rb')
+        except FileNotFoundError:
+            raise Http404
+        AuditLog.objects.create(
+            actor=request.user, action='application_document_viewed',
+            target_type='ApplicationDocument', target_id=document.pk,
+            details={'application_id': document.application_id},
+            ip_address=request.META.get('REMOTE_ADDR'))
+        extension = os.path.splitext(document.file.name.lower())[1]
+        response = FileResponse(
+            handle, as_attachment=True,
+            filename=document.original_name or os.path.basename(document.file.name),
+            content_type=DOCUMENT_CONTENT_TYPES.get(extension, 'application/octet-stream'))
+        response['X-Content-Type-Options'] = 'nosniff'
+        response['Cache-Control'] = 'private, no-store'
+        return response
+
+def visible_designers():
+    """Approved, active, published designers only"""
+    return (User.objects
+            .filter(designer_status=User.DesignerStatus.APPROVED, status=User.Status.ACTIVE, is_profile_published=True)
+            .prefetch_related('specializations', 'styles'))
+
+
+class DesignerPagination(PageNumberPagination):
+    page_size = 12
+    page_size_query_param = 'page_size'
+    max_page_size = 48
+
+
+class DesignerListView(generics.ListAPIView):
+    serializer_class = DesignerListSerializer
+    permission_classes = [IsAuthenticated]          
+    pagination_class = DesignerPagination
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = DesignerFilter
+
+    def get_queryset(self):
+        return (visible_designers().exclude(pk=self.request.user.pk).order_by('first_name', 'last_name', 'id'))
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        if response.data['count'] == 0:
+            searched = any(request.query_params.get(key)
+                           for key in ('search', 'specialization', 'style'))
+            response.data['message'] = ('No designers match your search.' if searched
+                                        else 'No designers are available right now.')
+        return response
+
+
+class DesignerDetailView(generics.RetrieveAPIView):
+    serializer_class = DesignerDetailSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return visible_designers().prefetch_related(
+            Prefetch('portfolio_items',
+                     queryset=PortfolioItem.objects
+                     .filter(status=PortfolioItem.Status.PUBLISHED)
+                     .select_related('space_type', 'design_style')
+                     .prefetch_related('media')
+                     .order_by('-completion_year', '-id')),
+            Prefetch('availability_slots',
+                     queryset=DesignerAvailability.objects.order_by('day_of_week', 'start_time')))

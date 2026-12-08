@@ -11,7 +11,7 @@ from .models import (
     OrderStatusHistory, Payment, PaymentEvent, Payout, PayoutItem, PayoutMethod,
     PortfolioItem, PortfolioMedia, Product, ProductImage, ProductVariant, Question, Refund,
     Report, Review, Shape, ShippingZone, ShippingZoneDestination, Specialization,
-    StockReservation, SupportTicket, SystemSetting, TermsAcceptance, User, WeightBracket,
+    StockReservation, SupportTicket, SystemSetting, TermsAcceptance, User, WeightBracket, SpaceType
 )
 
 
@@ -24,8 +24,8 @@ class CustomUserAdmin(UserAdmin):
 
     fieldsets = UserAdmin.fieldsets + (
         ('Platform', {'fields': ('role', 'status', 'phone_number', 'google_id', 'failed_login_count', 'locked_until')}),
-        ('Designer profile', {'fields': ('designer_status', 'designer_intro', 'designer_services', 'time_zone', 'is_profile_published', 'is_verified', 'specializations', 'styles')}),
-    )
+        ('Designer profile', {'fields': ('designer_status', 'designer_photo', 'professional_title', 'designer_about', 'years_experience', 'time_zone', 'is_profile_published', 'is_verified', 'specializations', 'styles')}),)
+    
     # The "add user" page: required email plus the role.
     add_fieldsets = UserAdmin.add_fieldsets + (
         (None, {'fields': ('email', 'role')}),
@@ -114,7 +114,7 @@ class PortfolioMediaInline(admin.TabularInline):
 
 @admin.register(PortfolioItem)
 class PortfolioItemAdmin(admin.ModelAdmin):
-    list_display = ('title', 'user', 'status')
+    list_display = ('title', 'user', 'space_type', 'design_style', 'status')
     list_filter = ('status',)
     inlines = [PortfolioMediaInline]
 
@@ -170,6 +170,6 @@ for model in (
     DesignerEarning, DesignerStatusHistory, Dispute, EarningAdjustment, Material,
     ModerationAction, Notification, OrderIssue, OrderStatusHistory, Payout, PayoutItem,
     PayoutMethod, Refund, Report, Review, Shape, Specialization, StockReservation,
-    SupportTicket, SystemSetting, TermsAcceptance,
+    SupportTicket, SystemSetting, TermsAcceptance, SpaceType
 ):
     admin.site.register(model)
