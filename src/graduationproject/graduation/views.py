@@ -6,6 +6,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework import generics, viewsets
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.exceptions import ValidationError
+from rest_framework.parsers import FormParser, MultiPartParser, JSONParser
 from django.db import transaction
 from django.db.models import Avg, BooleanField, Case, Count, Exists, OuterRef, Prefetch, Q, Value, When
 from django.db.models.functions import Coalesce
@@ -13,7 +14,8 @@ from django_filters.rest_framework import DjangoFilterBackend
 from .filters import (ProductFilter, DesignerFilter, ProductFilter)
 from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, Color, Material,
                      OrderHeader, Payment, Product, ProductVariant, Review, Shape, DesignerApplication,
-                     ApplicationDocument, AuditLog, PortfolioItem, DesignerAvailability)
+                     ApplicationDocument, AuditLog, PortfolioItem, DesignerAvailability, PortfolioMedia,
+                     DesignerStatusHistory)
 from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSerializer, 
                           ProductListSerializer, PlaceOrderSerializer, AddCartItemSerializer, 
                           CartSerializer, UpdateCartItemSerializer, EmailTokenObtainPairSerializer, 
@@ -21,18 +23,23 @@ from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSeri
                           AddressSerializer, ProfileSerializer, CheckoutRequestSerializer, OrderSerializer, 
                           PayOrderSerializer, DesignerApplicationCreateSerializer, DesignerApplicationSerializer,
                           AdminApplicationSerializer, ApplicationDecisionSerializer, DesignerDetailSerializer, 
-                          DesignerListSerializer)
+                          DesignerListSerializer, DesignerProfileSerializer, OwnAvailabilitySerializer,
+                          OwnPortfolioItemSerializer, PortfolioImageUploadSerializer, AdminDesignerDetailSerializer, 
+                          AdminDesignerListSerializer, AdminPortfolioItemSerializer, ModeratePortfolioSerializer,
+                          ModerateProfileSerializer, ReinstateDesignerSerializer, RemoveMediaSerializer, 
+                          SuspendDesignerSerializer, VerifyDesignerSerializer)
 from django.http import Http404, FileResponse
 from django.shortcuts import get_object_or_404
 from .services import (get_request_cart, merge_guest_cart, build_checkout, place_order, 
                        CheckoutBlocked, PaymentError, pay_order, retry_order, ApplicationError, 
-                       submit_designer_application, decide_application)
+                       submit_designer_application, decide_application, DesignerAdminError, 
+                       moderate_designer_profile, moderate_portfolio_item, reinstate_designer, 
+                       remove_portfolio_media, set_designer_verified, suspend_designer)
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 from .payment_providers import CardDetails, CardError
-from rest_framework.parsers import FormParser, MultiPartParser
 import os
-from .permissions import IsPlatformAdmin
+from .permissions import IsPlatformAdmin, IsApprovedDesigner
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
@@ -503,3 +510,242 @@ class DesignerDetailView(generics.RetrieveAPIView):
                      .order_by('-completion_year', '-id')),
             Prefetch('availability_slots',
                      queryset=DesignerAvailability.objects.order_by('day_of_week', 'start_time')))
+
+class DesignerProfileView(generics.RetrieveUpdateAPIView):
+    serializer_class = DesignerProfileSerializer
+    permission_classes = [IsApprovedDesigner]
+    parser_classes = [JSONParser, MultiPartParser, FormParser]   
+    http_method_names = ['get', 'patch', 'head', 'options']
+
+    def get_object(self):
+        return self.request.user
+
+
+class OwnAvailabilityViewSet(viewsets.ModelViewSet):
+    serializer_class = OwnAvailabilitySerializer
+    permission_classes = [IsApprovedDesigner]
+    pagination_class = None
+
+    def get_queryset(self):
+        return DesignerAvailability.objects.filter(
+            user=self.request.user).order_by('day_of_week', 'start_time')
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+    def perform_destroy(self, instance):
+        user = self.request.user
+        if user.is_profile_published and user.availability_slots.count() <= 1:
+            raise ValidationError(
+                'Unpublish your profile or add another time slot before removing the last one.')
+        instance.delete()
+
+
+class OwnPortfolioViewSet(viewsets.ModelViewSet):
+    serializer_class = OwnPortfolioItemSerializer
+    permission_classes = [IsApprovedDesigner]
+    pagination_class = None
+
+    def get_queryset(self):
+        return (PortfolioItem.objects.filter(user=self.request.user)
+                .prefetch_related('media').order_by('-created_at', '-id'))
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+    def perform_destroy(self, instance):
+        if instance.status == PortfolioItem.Status.REMOVED:
+            raise ValidationError('This project was removed by an administrator.')
+        for media in instance.media.all():
+            media.file.delete(save=False)           # delete the files too
+        instance.delete()
+
+
+class PortfolioImageUploadView(APIView):
+    permission_classes = [IsApprovedDesigner]
+    parser_classes = [MultiPartParser, FormParser]
+    MAX_IMAGES = 10
+
+    def post(self, request, pk):
+        item = get_object_or_404(PortfolioItem, pk=pk, user=request.user)
+        if item.status == PortfolioItem.Status.REMOVED:
+            return Response({'detail': 'This project was removed by an administrator.'}, status=409)
+        serializer = PortfolioImageUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        uploads = serializer.validated_data['images']
+        existing = item.media.count()
+        if existing + len(uploads) > self.MAX_IMAGES:
+            return Response({'detail': f'A project can have at most {self.MAX_IMAGES} images.'},
+                            status=400)
+        with transaction.atomic():
+            for index, upload in enumerate(uploads, start=existing + 1):
+                PortfolioMedia.objects.create(portfolio_item=item, file=upload, sort_order=index)
+        item = PortfolioItem.objects.prefetch_related('media').get(pk=item.pk)
+        return Response(OwnPortfolioItemSerializer(item, context={'request': request}).data,
+                        status=201)
+
+
+class PortfolioImageDeleteView(APIView):
+    permission_classes = [IsApprovedDesigner]
+
+    def delete(self, request, pk):
+        media = get_object_or_404(PortfolioMedia.objects.select_related('portfolio_item'),
+                                  pk=pk, portfolio_item__user=request.user)
+        item = media.portfolio_item
+        if item.status == PortfolioItem.Status.REMOVED:
+            return Response({'detail': 'This project was removed by an administrator.'}, status=409)
+        if item.status == PortfolioItem.Status.PUBLISHED and item.media.count() <= 1:
+            return Response({'detail': 'A published project needs at least one image. '
+                                       'Add another image or unpublish it first.'}, status=409)
+        media.file.delete(save=False)
+        media.delete()
+        return Response(status=204)
+
+def managed_designers():
+    return (User.objects
+            .filter(designer_status__in=[User.DesignerStatus.APPROVED,
+                                         User.DesignerStatus.SUSPENDED])
+            .prefetch_related('specializations'))
+
+
+def admin_designer_queryset():
+    return managed_designers().prefetch_related(
+        'styles',
+        Prefetch('portfolio_items',
+                 queryset=PortfolioItem.objects.select_related('space_type', 'design_style')
+                 .prefetch_related('media').order_by('-created_at', '-id')),
+        Prefetch('designer_status_history',
+                 queryset=DesignerStatusHistory.objects.select_related('admin')
+                 .order_by('-created_at', '-id')))
+
+
+def designer_detail_data(pk, request):
+    return AdminDesignerDetailSerializer(
+        admin_designer_queryset().get(pk=pk), context={'request': request}).data
+
+
+def portfolio_item_data(pk, request):
+    item = (PortfolioItem.objects.select_related('space_type', 'design_style')
+            .prefetch_related('media').get(pk=pk))
+    return AdminPortfolioItemSerializer(item, context={'request': request}).data
+
+
+def designer_admin_response(error):
+    message = str(error)
+    if message.endswith('not found.'):
+        status = 404
+    elif message.startswith('A reason'):
+        status = 400
+    else:
+        status = 409
+    return Response({'detail': message}, status=status)
+
+
+class AdminDesignerListView(generics.ListAPIView):
+    serializer_class = AdminDesignerListSerializer
+    permission_classes = [IsPlatformAdmin]
+    pagination_class = AdminPagination
+
+    def get_queryset(self):
+        queryset = managed_designers().order_by('first_name', 'last_name', 'id')
+        status_value = self.request.query_params.get('status')
+        if status_value:
+            if status_value not in (User.DesignerStatus.APPROVED, User.DesignerStatus.SUSPENDED):
+                raise ValidationError({'status': 'Unknown status.'})
+            queryset = queryset.filter(designer_status=status_value)
+        for term in self.request.query_params.get('search', '').split():
+            queryset = queryset.filter(
+                Q(first_name__icontains=term) | Q(last_name__icontains=term)
+                | Q(email__icontains=term) | Q(professional_title__icontains=term))
+        return queryset
+
+
+class AdminDesignerDetailView(generics.RetrieveAPIView):
+    serializer_class = AdminDesignerDetailSerializer
+    permission_classes = [IsPlatformAdmin]
+
+    def get_queryset(self):
+        return admin_designer_queryset()
+
+
+class AdminDesignerSuspendView(APIView):                       
+    permission_classes = [IsPlatformAdmin]
+
+    def post(self, request, pk):
+        serializer = SuspendDesignerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            suspend_designer(request.user, pk, serializer.validated_data['reason'])
+        except DesignerAdminError as error:
+            return designer_admin_response(error)
+        return Response(designer_detail_data(pk, request))
+
+
+class AdminDesignerReinstateView(APIView):                    
+    permission_classes = [IsPlatformAdmin]
+
+    def post(self, request, pk):
+        serializer = ReinstateDesignerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            reinstate_designer(request.user, pk, serializer.validated_data.get('note', ''))
+        except DesignerAdminError as error:
+            return designer_admin_response(error)
+        return Response(designer_detail_data(pk, request))
+
+
+class AdminDesignerVerifyView(APIView):                        
+    permission_classes = [IsPlatformAdmin]
+
+    def post(self, request, pk):
+        serializer = VerifyDesignerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            set_designer_verified(request.user, pk, serializer.validated_data['verified'],
+                                  serializer.validated_data.get('reason', ''))
+        except DesignerAdminError as error:
+            return designer_admin_response(error)
+        return Response(designer_detail_data(pk, request))
+
+
+class AdminDesignerModerateView(APIView):                     
+    permission_classes = [IsPlatformAdmin]
+
+    def post(self, request, pk):
+        serializer = ModerateProfileSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        try:
+            moderate_designer_profile(request.user, pk, data, data.pop('reason'))
+        except DesignerAdminError as error:
+            return designer_admin_response(error)
+        return Response(designer_detail_data(pk, request))
+
+
+class AdminPortfolioModerateView(APIView):                     
+    permission_classes = [IsPlatformAdmin]
+
+    def post(self, request, pk):
+        serializer = ModeratePortfolioSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        try:
+            moderate_portfolio_item(
+                request.user, pk, data['action'], data.get('reason', ''),
+                {key: data[key] for key in ('title', 'description') if key in data})
+        except DesignerAdminError as error:
+            return designer_admin_response(error)
+        return Response(portfolio_item_data(pk, request))
+
+
+class AdminPortfolioMediaRemoveView(APIView):                 
+    permission_classes = [IsPlatformAdmin]
+
+    def post(self, request, pk):
+        serializer = RemoveMediaSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            item = remove_portfolio_media(request.user, pk, serializer.validated_data['reason'])
+        except DesignerAdminError as error:
+            return designer_admin_response(error)
+        return Response(portfolio_item_data(item.pk, request))

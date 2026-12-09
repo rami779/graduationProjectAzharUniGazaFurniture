@@ -8,7 +8,8 @@ from django.utils import timezone
 from .models import (Cart, CartItem, OrderDetail, OrderHeader, OrderStatusHistory, 
                      Product, ProductVariant, ShippingZoneDestination, StockReservation, 
                      SystemSetting, Payment, AuditLog, PaymentEvent, ApplicationDocument, 
-                     DesignerApplication, DesignerStatusHistory)
+                     DesignerApplication, DesignerStatusHistory, Notification, PortfolioItem, 
+                     PortfolioMedia, User)
 from .payment_providers import get_provider
 
 CART_TOKEN_RE = re.compile(r'^[A-Za-z0-9-]{16,40}$')
@@ -561,3 +562,215 @@ def decide_application(admin, application_id, decision, reason=''):
         actor=admin, action=action, target_type='DesignerApplication',
         target_id=application.pk, details={'applicant_id': applicant.pk})
     return application
+
+def profile_missing(user, overrides=None):
+    """What a designer still has to add before the profile can be published."""
+    overrides = overrides or {}
+
+    def current(name):
+        return overrides[name] if name in overrides else getattr(user, name)
+
+    missing = []
+    if not user.get_full_name().strip():
+        missing.append('your name')
+    if not current('designer_photo'):
+        missing.append('a profile photo')
+    if not (current('professional_title') or '').strip():
+        missing.append('a professional title')
+    if not (current('designer_about') or '').strip():
+        missing.append('an about section')
+    if current('years_experience') is None:
+        missing.append('years of experience')
+    specializations = (overrides['specializations'] if 'specializations' in overrides
+                       else user.specializations.all())
+    if len(specializations) == 0:
+        missing.append('at least one specialization')
+    styles = overrides['styles'] if 'styles' in overrides else user.styles.all()
+    if len(styles) == 0:
+        missing.append('at least one design style')
+    if not user.availability_slots.exists():
+        missing.append('at least one weekly availability slot')
+    return missing
+
+class DesignerAdminError(Exception):
+    """An admin action on a designer can't be done. The message is safe to show."""
+
+
+def _clip(value, limit=500):
+    value = '' if value is None else str(value)
+    return value if len(value) <= limit else value[:limit] + '...'
+
+
+def _require_reason(reason, message='A reason is required.'):
+    reason = (reason or '').strip()
+    if not reason:
+        raise DesignerAdminError(message)
+    return reason
+
+
+def _lock_designer(designer_id):
+    designer = User.objects.select_for_update().filter(
+        pk=designer_id,
+        designer_status__in=[User.DesignerStatus.APPROVED, User.DesignerStatus.SUSPENDED]).first()
+    if designer is None:
+        raise DesignerAdminError('Designer not found.')
+    return designer
+
+
+def _notify(user, kind, message, related_type='', related_id=None,
+            severity=Notification.Severity.ROUTINE):
+    Notification.objects.create(
+        recipient=user, notification_type=kind, severity=severity,
+        message=message[:255], related_type=related_type, related_id=related_id)
+
+
+@transaction.atomic
+def suspend_designer(admin, designer_id, reason):
+    """Deliberately does not touch consultations, payments or refunds (FR-ADM-10)."""
+    reason = _require_reason(reason, 'A reason is required to suspend a designer.')
+    designer = _lock_designer(designer_id)
+    if designer.designer_status == User.DesignerStatus.SUSPENDED:
+        raise DesignerAdminError('This designer is already suspended.')
+    designer.designer_status = User.DesignerStatus.SUSPENDED
+    designer.save(update_fields=['designer_status'])
+    DesignerStatusHistory.objects.create(
+        user=designer, action=DesignerStatusHistory.Action.SUSPENDED, reason=reason, admin=admin)
+    AuditLog.objects.create(
+        actor=admin, action='designer_suspended', target_type='User',
+        target_id=designer.pk, details={'reason': _clip(reason)})
+    _notify(designer, 'designer_suspended',
+            'Your designer account has been suspended. Please contact support.',
+            'User', designer.pk, Notification.Severity.URGENT)
+    return designer
+
+
+@transaction.atomic
+def reinstate_designer(admin, designer_id, note=''):
+    designer = _lock_designer(designer_id)
+    if designer.designer_status != User.DesignerStatus.SUSPENDED:
+        raise DesignerAdminError('This designer is not suspended.')
+    designer.designer_status = User.DesignerStatus.APPROVED     # back to their approval status
+    designer.save(update_fields=['designer_status'])
+    DesignerStatusHistory.objects.create(
+        user=designer, action=DesignerStatusHistory.Action.REINSTATED,
+        reason=(note or '').strip(), admin=admin)
+    AuditLog.objects.create(
+        actor=admin, action='designer_reinstated', target_type='User',
+        target_id=designer.pk, details={'note': _clip(note)})
+    _notify(designer, 'designer_reinstated', 'Your designer account has been reinstated.',
+            'User', designer.pk)
+    return designer
+
+
+@transaction.atomic
+def set_designer_verified(admin, designer_id, verified, reason=''):
+    designer = _lock_designer(designer_id)
+    if not verified:
+        reason = _require_reason(reason, 'A reason is required to remove the verified badge.')
+    if designer.is_verified == verified:
+        return designer
+    designer.is_verified = verified
+    designer.save(update_fields=['is_verified'])
+    AuditLog.objects.create(
+        actor=admin, action='designer_verified' if verified else 'designer_unverified',
+        target_type='User', target_id=designer.pk, details={'reason': _clip(reason)})
+    return designer
+
+
+@transaction.atomic
+def moderate_designer_profile(admin, designer_id, changes, reason):
+    reason = _require_reason(reason, 'A reason is required to change a designer profile.')
+    designer = _lock_designer(designer_id)
+    previous = {}
+    for field in ('professional_title', 'designer_about'):
+        if field in changes and changes[field] != getattr(designer, field):
+            previous[field] = _clip(getattr(designer, field))
+            setattr(designer, field, changes[field])
+    if changes.get('remove_photo') and designer.designer_photo:
+        storage, old_name = designer.designer_photo.storage, designer.designer_photo.name
+        previous['designer_photo'] = old_name
+        designer.designer_photo = ''
+        transaction.on_commit(lambda: storage.delete(old_name))
+    # A published profile needs a photo, so removing it also unpublishes the profile.
+    if (changes.get('unpublish') or 'designer_photo' in previous) and designer.is_profile_published:
+        previous['is_profile_published'] = True
+        designer.is_profile_published = False
+    if not previous:
+        raise DesignerAdminError('Nothing to change.')
+    designer.save()
+    AuditLog.objects.create(
+        actor=admin, action='designer_profile_moderated', target_type='User',
+        target_id=designer.pk, details={'reason': _clip(reason), 'previous': previous})
+    _notify(designer, 'profile_moderated',
+            'An administrator changed your designer profile. Please review it.', 'User', designer.pk)
+    return designer
+
+
+@transaction.atomic
+def moderate_portfolio_item(admin, item_id, action, reason='', changes=None):
+    changes = changes or {}
+    item = (PortfolioItem.objects.select_for_update().select_related('user')
+            .filter(pk=item_id).first())
+    if item is None:
+        raise DesignerAdminError('Project not found.')
+    previous = {}
+    title = item.title[:80]
+
+    if action == 'remove':
+        reason = _require_reason(reason, 'A reason is required to remove a project.')
+        if item.status == PortfolioItem.Status.REMOVED:
+            raise DesignerAdminError('This project is already removed.')
+        previous['status'] = item.status
+        item.status = PortfolioItem.Status.REMOVED
+        log_action, notice = 'portfolio_item_removed', f"Your project '{title}' was removed by an administrator."
+    elif action == 'restore':
+        if item.status != PortfolioItem.Status.REMOVED:
+            raise DesignerAdminError('This project is not removed.')
+        previous['status'] = item.status
+        item.status = PortfolioItem.Status.DRAFT
+        log_action, notice = 'portfolio_item_restored', f"Your project '{title}' was restored as a draft."
+    elif action == 'edit':
+        reason = _require_reason(reason, 'A reason is required to edit a project.')
+        if item.status == PortfolioItem.Status.REMOVED:
+            raise DesignerAdminError('Restore this project before editing it.')
+        for field in ('title', 'description'):
+            if field in changes and changes[field] != getattr(item, field):
+                previous[field] = _clip(getattr(item, field))
+                setattr(item, field, changes[field])
+        if not previous:
+            raise DesignerAdminError('Nothing to change.')
+        log_action, notice = 'portfolio_item_edited', f"An administrator edited your project '{title}'."
+    else:
+        raise DesignerAdminError('Unknown action.')
+
+    item.save()
+    AuditLog.objects.create(
+        actor=admin, action=log_action, target_type='PortfolioItem', target_id=item.pk,
+        details={'reason': _clip(reason), 'previous': previous})
+    _notify(item.user, log_action, notice, 'PortfolioItem', item.pk)
+    return item
+
+
+@transaction.atomic
+def remove_portfolio_media(admin, media_id, reason):
+    reason = _require_reason(reason, 'A reason is required to remove an image.')
+    media = (PortfolioMedia.objects.select_related('portfolio_item__user')
+             .filter(pk=media_id).first())
+    if media is None:
+        raise DesignerAdminError('Image not found.')
+    item = media.portfolio_item
+    storage, name = media.file.storage, media.file.name
+    media.delete()
+    transaction.on_commit(lambda: storage.delete(name))
+    unpublished = False
+    if item.status == PortfolioItem.Status.PUBLISHED and not item.media.exists():
+        item.status = PortfolioItem.Status.DRAFT        # a published project needs an image
+        item.save(update_fields=['status'])
+        unpublished = True
+    AuditLog.objects.create(
+        actor=admin, action='portfolio_media_removed', target_type='PortfolioItem',
+        target_id=item.pk, details={'reason': _clip(reason), 'project_unpublished': unpublished})
+    _notify(item.user, 'portfolio_media_removed',
+            f"An image was removed from your project '{item.title[:80]}' by an administrator.",
+            'PortfolioItem', item.pk)
+    return item
