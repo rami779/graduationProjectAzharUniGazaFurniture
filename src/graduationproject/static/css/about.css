@@ -17,8 +17,8 @@
 .about-hero {
   position: relative;
   height: 782px;
-  background: #3a2d22 url("../assets/images/about/About us hero.jpeg") center / cover no-repeat;
- 
+  background: #3a2d22 url("../assets/images/Consultation/Consultation landing hero.png") center / cover no-repeat;
+
 }
 
 .about-hero::before {                 /* dark layer over the photo */

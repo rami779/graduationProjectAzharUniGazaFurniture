@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Account Suspended | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/errors.css' %}">
+</head>
+<body class="err-page">
+
+  <site-header minimal></site-header>
+
+  <main class="err-main">
+    <section class="err-card err-card--wide" aria-labelledby="err-title">
+      <div class="err-badge"><svg viewBox="0 0 44 54" width="43" height="52" aria-hidden="true"><path d="M11 22v-7a11 11 0 0 1 22 0v7" fill="none" stroke="currentColor" stroke-width="5.5"/><rect x="1" y="21" width="42" height="32" rx="5" fill="currentColor"/></svg></div>
+      <h1 class="err-title" id="err-title">Account Suspended</h1>
+      <p class="err-subtitle">Your account has been suspended</p>
+      <p class="err-note">Your account access is currently restricted. You cannot perform certain activities on Nestro.</p>
+
+      <div class="err-reason">
+        <h2 class="err-reason__title">Suspension reason</h2>
+        <p class="err-reason__text" id="suspensionReason">{{ suspension_reason|default:"[Reason provided by Nestro]" }}</p>
+      </div>
+
+      <div class="err-actions">
+        <a class="err-btn" href="mailto:NestroHome.Help@gmail.com" data-go="support">Contact Support</a>
+      </div>
+    </section>
+  </main>
+
+  {% include 'nestro/partials/nestro_config.html' %}
+
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/errors.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Addresses | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;500;600&family=Inter:wght@400&family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/account.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+  <script src="{% static 'js/layout.js' %}"></script>
+</head>
+<body class="acc-page acc-page--addresses" data-page="addresses">
+  <site-header search></site-header>
+
+  <div class="acc-shell">
+    <main class="acc-main" id="main">
+      <div class="acc-grid">
+        <aside class="acc-sidebar" data-account-sidebar data-active="addresses"></aside>
+
+        <div class="acc-content">
+          <div class="acc-head" style="margin-bottom:40px">
+            <div>
+              <h1 class="acc-title">My Addresses</h1>
+              <p class="acc-sub" style="margin-top:14px">Manage your delivery addresses.</p>
+            </div>
+            <button class="acc-btn acc-btn--green" type="button" id="addAddressBtn"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 3v16M3 11h16"/></svg>Add new address</button>
+          </div>
+
+          <div class="address-list" id="addressList"></div>
+
+          <div class="empty-box" id="addressEmpty" hidden>
+            <svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" aria-hidden="true"><circle cx="42" cy="44" r="27"/><path d="M72 8 12 78"/></svg>
+            <p>There are no addresses added yet</p>
+          </div>
+
+          <section class="acc-card addr-form-card" id="addAddressCard" aria-labelledby="addTitle" hidden>
+            <h2 class="acc-card__title" id="addTitle">Add delivery address</h2>
+            <form class="acc-form acc-form--brown" id="addAddressForm" novalidate>
+              <div class="acc-actions">
+                <button class="acc-btn acc-btn--outline" type="button" id="addCancel">Cancel</button>
+                <button class="acc-btn acc-btn--green" type="submit">Add this address</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div class="acc-panel" aria-hidden="true">
+      <div class="acc-panel__frame">
+        <img class="acc-panel__img" src="{% static 'assets/images/account-side-panel.jpg' %}" width="353" height="688" alt="">
+      </div>
+    </div>
+  </div>
+
+  <site-footer></site-footer>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/account.js' %}"></script>
+</body>
+</html>

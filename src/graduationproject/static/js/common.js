@@ -39,7 +39,7 @@
   };
 
   var DESKTOP_MIN = 1024;
-  var STAGE_HEIGHTS = { login: 787, register: 888 }; // Figma frame heights of the auth screens
+  var STAGE_HEIGHTS = { login: 787, register: 888 }; 
 
   function fitStage() {
     var stage = document.querySelector("[data-stage]");
@@ -65,8 +65,6 @@
 
   /*  Toasts*/
   var openToast = null;
-  
-  /* Figma toast look: pink round icon + close button (added once to every .toast) */
   var TOAST_ICON =
     '<svg viewBox="0 0 26 26" fill="none" aria-hidden="true">' +
       '<circle cx="13" cy="13" r="11" stroke="currentColor" stroke-width="1.6"/>' +

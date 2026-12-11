@@ -1,0 +1,188 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Support — Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Inter:wght@400;500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/contact.css' %}">
+</head>
+<body>
+  <site-header overlay search></site-header>
+
+  <!-- Success / failure messages show here, at the top of the page -->
+  <div class="cs-toast-region" id="cs-toast-region" aria-live="polite"></div>
+
+  <main class="cs-page">
+    <section class="cs-hero">
+      <div class="cs-hero__inner">
+        <h1>Contact Support</h1>
+      </div>
+    </section>
+
+    <section class="cs-contact">
+      <div>
+        <p class="cs-contact__eyebrow">Get in touch</p>
+        <h2 class="cs-contact__title">How we can<br>help you?</h2>
+        <p class="cs-contact__lead">Need support or have a question ? We’re here to help . Email , call or complete the form to learn how Nestro Home can solve your problem.</p>
+
+        <ul class="cs-contact__list">
+          <li>
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.5h6l3 7.5-4 2.5a18 18 0 0 0 9.5 9.5l2.5-4 7.5 3v6a3 3 0 0 1-3 3A26 26 0 0 1 5.5 7.5a3 3 0 0 1 3-3Z"/></svg>
+            <a href="tel:+0912345678">+09 123 45 678</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="9" width="30" height="22" rx="1.5"/><path d="m5 10 15 11 15-11"/></svg>
+            <a href="mailto:NestroHome.Help@gmail.com">NestroHome.Help@gmail.com</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 36s-12-11-12-20a12 12 0 0 1 24 0c0 9-12 20-12 20Z" stroke-linejoin="round"/><circle cx="20" cy="16" r="4"/></svg>
+            <span>761c Elementary Street<br>New York , NY</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="cs-form-panel">
+        <h2>Fill out the form below</h2>
+
+        <form class="cs-form-card" id="contact-form" novalidate>
+          {% csrf_token %}
+          <div class="cs-field" data-field="name">
+            <label for="name">Full Name</label>
+            <input id="name" name="name" type="text" placeholder="Enter your name" autocomplete="name" aria-describedby="name-error">
+            <p class="cs-field__error" id="name-error"></p>
+          </div>
+
+          <div class="cs-field" data-field="email">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="Enter your Email" autocomplete="email" aria-describedby="email-error">
+            <p class="cs-field__error" id="email-error"></p>
+          </div>
+
+          <div class="cs-field" data-field="subject">
+            <label for="subject">Subject</label>
+            <input id="subject" name="subject" type="text" placeholder="What is your message about ?" aria-describedby="subject-error">
+            <p class="cs-field__error" id="subject-error"></p>
+          </div>
+
+          <div class="cs-field" data-field="message">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="What is your Question / Problem ?" aria-describedby="message-error"></textarea>
+            <p class="cs-field__error" id="message-error"></p>
+          </div>
+
+          <div class="cs-form-actions">
+            <button class="cs-submit" type="submit" id="submit-btn">Submit</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="cs-faq-wrap" aria-labelledby="faq-title">
+      <div class="cs-faq">
+        <p class="cs-faq__eyebrow">FAQS</p>
+        <h2 class="cs-faq__title" id="faq-title">Frequently asked questions</h2>
+        <p class="cs-faq__sub">Find answers to common questions</p>
+
+        <ul class="cs-faq__list">
+          <li class="cs-faq-item">
+            <div class="cs-faq-item__head">
+              <h3 class="cs-faq-item__q" id="q1">Can I view product details before purchasing?</h3>
+              <button class="cs-faq-toggle" type="button" aria-expanded="true" aria-controls="a1" aria-label="Hide answer">
+                <svg class="cs-icon-minus" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="7" width="12" height="2.2" rx="1" fill="currentColor"/></svg>
+                <svg class="cs-icon-plus" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="7" width="12" height="2.2" rx="1" fill="currentColor"/><rect x="6.9" y="2" width="2.2" height="12" rx="1" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <div class="cs-faq-item__a" id="a1" role="region" aria-labelledby="q1">
+              <p>Yes. Product pages provide available information such as descriptions, images, prices, dimensions, materials, colors, ratings, and other product specifications.</p>
+            </div>
+          </li>
+
+          <li class="cs-faq-item">
+            <div class="cs-faq-item__head">
+              <h3 class="cs-faq-item__q" id="q2">Can I manage my personal information and delivery addresses?</h3>
+              <button class="cs-faq-toggle" type="button" aria-expanded="true" aria-controls="a2" aria-label="Hide answer">
+                <svg class="cs-icon-minus" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="7" width="12" height="2.2" rx="1" fill="currentColor"/></svg>
+                <svg class="cs-icon-plus" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="7" width="12" height="2.2" rx="1" fill="currentColor"/><rect x="6.9" y="2" width="2.2" height="12" rx="1" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <div class="cs-faq-item__a" id="a2" role="region" aria-labelledby="q2">
+              <p>Yes. From your account, you can update permitted personal information and add, edit, select, or delete saved delivery addresses.</p>
+            </div>
+          </li>
+
+          <li class="cs-faq-item">
+            <div class="cs-faq-item__head">
+              <h3 class="cs-faq-item__q" id="q3">How can I place an order?</h3>
+              <button class="cs-faq-toggle" type="button" aria-expanded="true" aria-controls="a3" aria-label="Hide answer">
+                <svg class="cs-icon-minus" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="7" width="12" height="2.2" rx="1" fill="currentColor"/></svg>
+                <svg class="cs-icon-plus" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="7" width="12" height="2.2" rx="1" fill="currentColor"/><rect x="6.9" y="2" width="2.2" height="12" rx="1" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <div class="cs-faq-item__a" id="a3" role="region" aria-labelledby="q3">
+              <p>Add your selected products to the cart, review quantities and product details, sign in or register, choose your delivery address, review the final order cost, and proceed to payment.</p>
+            </div>
+          </li>
+
+          <li class="cs-faq-item">
+            <div class="cs-faq-item__head">
+              <h3 class="cs-faq-item__q" id="q4">What payment methods does Nestro support?</h3>
+              <button class="cs-faq-toggle" type="button" aria-expanded="true" aria-controls="a4" aria-label="Hide answer">
+                <svg class="cs-icon-minus" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="7" width="12" height="2.2" rx="1" fill="currentColor"/></svg>
+                <svg class="cs-icon-plus" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="7" width="12" height="2.2" rx="1" fill="currentColor"/><rect x="6.9" y="2" width="2.2" height="12" rx="1" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <div class="cs-faq-item__a" id="a4" role="region" aria-labelledby="q4">
+              <p>The initial shopping experience is designed to support online credit and debit card payments through a configured payment provider. Available payment options depend on the provider's eligibility and supported markets.</p>
+            </div>
+          </li>
+
+          <li class="cs-faq-item">
+            <div class="cs-faq-item__head">
+              <h3 class="cs-faq-item__q" id="q5">What happens if my payment fails?</h3>
+              <button class="cs-faq-toggle" type="button" aria-expanded="true" aria-controls="a5" aria-label="Hide answer">
+                <svg class="cs-icon-minus" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="7" width="12" height="2.2" rx="1" fill="currentColor"/></svg>
+                <svg class="cs-icon-plus" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="7" width="12" height="2.2" rx="1" fill="currentColor"/><rect x="6.9" y="2" width="2.2" height="12" rx="1" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <div class="cs-faq-item__a" id="a5" role="region" aria-labelledby="q5">
+              <p>You will receive a clear payment failure message and can safely retry the payment. An unsuccessful payment must not be treated as a confirmed purchase.</p>
+            </div>
+          </li>
+        </ul>
+
+        <!-- Pagination: visual only -->
+        <nav class="cs-pagination" aria-label="FAQ pages">
+          <button class="cs-page-nav" type="button" aria-disabled="true">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7H2M6.5 2.5 2 7l4.5 4.5"/></svg>
+            Previous
+          </button>
+          <button class="cs-page is-current" type="button" aria-current="page">1</button>
+          <button class="cs-page" type="button">2</button>
+          <button class="cs-page" type="button">3</button>
+          <span class="cs-dots" aria-hidden="true">...</span>
+          <button class="cs-page" type="button">6</button>
+          <button class="cs-page" type="button">7</button>
+          <button class="cs-page-nav" type="button">
+            Next
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h10M7.5 2.5 12 7l-4.5 4.5"/></svg>
+          </button>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <site-footer></site-footer>
+
+
+  {% include 'nestro/partials/nestro_config.html' %}
+
+
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/contact.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Something went wrong | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/errors.css' %}">
+</head>
+<body class="err-page">
+
+  <site-header minimal></site-header>
+
+  <main class="err-main">
+    <section class="err-card err-card--icon" aria-labelledby="err-title">
+      <div class="err-badge"><svg viewBox="0 0 70 70" width="68" height="68" fill="none" aria-hidden="true"><circle cx="35" cy="35" r="31" stroke="currentColor" stroke-width="6"/><path d="M24 24l22 22M46 24L24 46" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></div>
+      <h1 class="err-title" id="err-title">Something went wrong</h1>
+      <p class="err-text">We’re having a problem on our side. Please try again in a moment.</p>
+      <div class="err-actions">
+        <button class="err-btn" type="button" data-retry>Try Again</button>
+      </div>
+    </section>
+  </main>
+
+  {% include 'nestro/partials/nestro_config.html' %}
+
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/errors.js' %}"></script>
+</body>
+</html>

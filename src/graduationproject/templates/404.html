@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Page Not Found | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/errors.css' %}">
+</head>
+<body class="err-page">
+
+  <site-header minimal></site-header>
+
+  <main class="err-main">
+    <section class="err-card" aria-labelledby="err-title">
+      <div class="err-badge">404</div>
+      <h1 class="err-title" id="err-title">Page Not Found</h1>
+      <p class="err-text">The page you’re looking for doesn’t exist or may have been moved</p>
+      <div class="err-actions">
+        <a class="err-btn" href="{% url 'home' %}" data-go="home" data-for="user">Back to Home</a>
+        <a class="err-btn err-btn--lg" href="{% url 'admin:index' %}" data-go="dashboard" data-for="admin" hidden>Back to Dashboard</a>
+      </div>
+    </section>
+  </main>
+
+  {% include 'nestro/partials/nestro_config.html' %}
+
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/errors.js' %}"></script>
+</body>
+</html>

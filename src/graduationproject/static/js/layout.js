@@ -1,4 +1,4 @@
-/* Nestro Home — layout.js (one file)
+/*Nestro Home — layout.js (one file)
 
    Works in two ways:
    1. Now (plain HTML files): uses the .html links below.
@@ -11,7 +11,7 @@
 
   /* Info from Django (empty when the pages are plain HTML files) */
   var CFG = window.NESTRO_CONFIG || {};
-  var STATIC = CFG.staticUrl || "../";   /* "../" now, "/static/" in Django */
+  var STATIC = CFG.staticUrl || "../";   
 
   var LINKS = {
     home: {                       
@@ -22,9 +22,11 @@
     shop: "shop.html",
     consultation: "consultation.html",
     designers: "designers.html",
+    styles: "styles.html",
     login: "login.html",
     register: "register.html",
     cart: "cart.html",
+    checkout: "checkout.html",
     contact: "contact.html",
     about: "about.html",
     becomeDesigner: "become-designer.html",
@@ -49,7 +51,7 @@
 
   /* Badge numbers
      cart: counted from the cart saved by shop.js ("nestroCart")
-     messages: replace with the real value from your backend later */
+     messages: from Django (NESTRO_CONFIG.messagesCount); 0 = no badge */
   var CART_KEY = "nestroCart";
   var serverCart = typeof CFG.cartCount === "number" ? CFG.cartCount : null; /* from Django */
   function cartCount() {
@@ -217,7 +219,7 @@
 
     return '<div class="account">' +
       '<button class="icon-btn account__toggle" type="button" aria-label="My account" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu">' +
-        ICONS.user +
+        ICONS.user + '<span class="account__dot" data-account-dot hidden></span>' +
       "</button>" +
       '<ul class="account__menu" id="account-menu" hidden>' +
         items.map(function (it) {
@@ -232,6 +234,7 @@
           return '<li><a class="account__item' + (it.danger ? " account__item--danger" : "") +
             (it.small ? " account__item--small" : "") + '" href="' + it.href + '"' +
             (it.key === "logout" ? ' data-logout' : "") + ">" +
+            (it.key === "consultations" ? '<span class="account__item-dot" data-account-dot hidden></span>' : "") +
             it.icon + "<span>" + it.label + "</span></a></li>";
         }).join("") +
       "</ul>" +
@@ -266,6 +269,7 @@
           navLink("shop", "Shop", opts.active, type) +
           navLink("consultation", "Get Consultation", opts.active, type) +
           navLink("designers", "Designers", opts.active, type) +
+          navLink("styles", "Styles", opts.active, type) +
         "</nav>" +
         '<div class="site-header__actions">' + headerActions(type, opts) + "</div>" +
       "</div>" +
@@ -438,6 +442,33 @@
     }
   });
 
+  /* Red dot on the account icon and on "My Consultations":
+     a consultation was accepted / declined or the designer sent terms.
+     Django: NESTRO_CONFIG.consultationAlerts; static pages: localStorage (account.js) */
+  function alertCount() {
+    if (typeof CFG.consultationAlerts === "number") return CFG.consultationAlerts;
+    try {
+      var saved = localStorage.getItem("nestroConsultationAlerts");
+      if (saved !== null) return Number(saved) || 0;
+      /* no count saved yet: read the account data directly (account.js) */
+      var data = JSON.parse(localStorage.getItem("nestro.account." + ROLE));
+      return data && Array.isArray(data.consultations)
+        ? data.consultations.filter(function (c) { return c.unread; }).length : 0;
+    } catch (e) { return 0; }
+  }
+  function refreshAlerts(n) {
+    if (typeof n !== "number") n = alertCount();
+    if (ROLE === "visitor") n = 0;
+    document.querySelectorAll("[data-account-dot]").forEach(function (el) { el.hidden = n === 0; });
+    document.querySelectorAll(".account__toggle").forEach(function (b) {
+      b.setAttribute("aria-label", n ? "My account, " + n + " new consultation update" + (n > 1 ? "s" : "") : "My account");
+    });
+  }
+  document.addEventListener("nestro:alerts-updated", function (e) {
+    refreshAlerts(e.detail && typeof e.detail.consultations === "number" ? e.detail.consultations : undefined);
+  });
+  window.addEventListener("storage", function (e) { if (e.key === "nestroConsultationAlerts") refreshAlerts(); });
+
   /* type="visitor|customer|designer" forces a type; no type = current user */
   function typeOf(el) {
     return cleanRole(el.getAttribute("type")) || ROLE;
@@ -448,6 +479,12 @@
       connectedCallback() {
         if (this._done) return;
         this._done = true;
+        /* <site-header minimal>: logo only (error and status pages) */
+        if (this.hasAttribute("minimal")) {
+          this.innerHTML = '<header class="site-header site-header--minimal"><div class="site-header__inner">' +
+            logo(typeOf(this), "site-header__logo") + "</div></header>";
+          return;
+        }
         this.innerHTML = renderHeader(typeOf(this), {
           active: this.getAttribute("active") || "",
           overlay: this.hasAttribute("overlay"),
@@ -455,6 +492,7 @@
         });
         setupAccountMenu(this);
         setupSearch(this);
+        refreshAlerts();
       }
     });
   }

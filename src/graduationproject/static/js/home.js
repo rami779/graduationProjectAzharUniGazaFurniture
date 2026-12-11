@@ -16,7 +16,7 @@
     { name: "Dining & Kitchen", image: "General catalog kitchen & dining.jpeg", href: SHOP + "?room=dining-kitchen" },
     { name: "Home Office", image: "General catalog home office.jpeg", href: SHOP + "?room=home-office" },
     { name: "Outdoor", image: "General category outdoor.jpeg", href: SHOP + "?room=outdoor" },
-    { name: "Gamming Room", image: "General catalog gamming room.jpeg", href: SHOP + "?room=gaming-room" }
+    { name: "Gaming Room", image: "General catalog gamming room.jpeg", href: SHOP + "?room=gaming-room" }
   ];
 
   var PRODUCTS = [

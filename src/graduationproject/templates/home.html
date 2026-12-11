@@ -12,9 +12,7 @@
   <link rel="stylesheet" href="{% static 'css/home.css' %}">
 </head>
 <body class="home">
-  <!-- One Home page for visitor, customer and designer.
-       Header / footer follow the current user (js/layout.js).
-       Test: home.html?role=visitor | ?role=customer | ?role=designer -->
+
   <site-header active="home" overlay search></site-header>
 
   <main>
@@ -55,13 +53,13 @@
       </div>
     </section>
 
-    <!--  Rooms Categories (filled by js/home.js)  -->
+    <!--  Rooms Categories   -->
     <section class="rooms" id="rooms" aria-labelledby="rooms-title">
       <h2 class="section-title" id="rooms-title">Rooms Categories</h2>
       <div data-slot></div>
     </section>
 
-    <!--  Best Products on sales (filled by js/home.js)  -->
+    <!--  Best Products on sales   -->
     <section class="products" id="products" aria-labelledby="products-title">
       <h2 class="section-title" id="products-title">Best Products on sales</h2>
       <div data-slot></div>

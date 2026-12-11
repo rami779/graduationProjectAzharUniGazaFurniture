@@ -85,11 +85,11 @@
 
 
 .auth-tabs__tab:first-child {
-  padding-left: 69px;        /* text x 211 − tab x 142 */
+  padding-left: 69px;       
 }
 
 .auth-tabs__tab:last-child {
-  padding-left: 34px;        /* text x 393 − tab x 359 */
+  padding-left: 34px;       
 }
 
 .auth-tabs__tab--active {
@@ -116,7 +116,7 @@
   font-family: var(--font-inter);
   font-weight: 500;
   font-size: 14px;
-  line-height: 20px;         /* 140% */
+  line-height: 20px;        
 }
 
 .field__label--indent {
@@ -155,7 +155,7 @@
 }
 
 .field--password .field__input {
-  padding-right: 39px;       /* room for the eye icon */
+  padding-right: 39px;       
 }
 
 
