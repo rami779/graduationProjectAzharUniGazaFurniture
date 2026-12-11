@@ -7,7 +7,7 @@ from django.db import transaction
 from graduation.models import (
     AnswerOption, Category, Color, DesignStyle, Material, Product,
     ProductVariant, Question, Shape, ShippingZone, ShippingZoneDestination,
-    Specialization, SystemSetting, WeightBracket,
+    Specialization, SystemSetting, WeightBracket, SpaceType
 )
 
 User = get_user_model()
@@ -50,8 +50,9 @@ class Command(BaseCommand):
             'designer1', first_name='Lina', last_name='Designer',
             designer_status=User.DesignerStatus.APPROVED,
             is_profile_published=True, is_verified=True,
-            designer_intro='Interior designer focused on small apartments.',
-            designer_services='Space planning, color and furniture advice.',
+            professional_title='Interior Designer',
+            designer_about='Interior designer focused on small apartments.',
+            years_experience=6,
         )
 
     # ---------- catalog ----------
@@ -122,6 +123,8 @@ class Command(BaseCommand):
                   for n in ['Modern', 'Minimalist', 'Classic']]
         self.designer.specializations.add(specs[0], specs[2])
         self.designer.styles.add(styles[0], styles[1])
+        for name in ['Living room', 'Bedroom', 'Kitchen', 'Bathroom', 'Office', 'Outdoor']:
+            SpaceType.objects.get_or_create(name=name)
 
     # ---------- intake questions ----------
     def seed_questions(self):

@@ -5,6 +5,9 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.core.validators import MaxValueValidator
 from django.db.models import F, Q
+from decimal import Decimal
+from django.utils import timezone
+from django.core.files.storage import FileSystemStorage
 
 class User(AbstractUser):
     class Role(models.TextChoices):
@@ -31,8 +34,10 @@ class User(AbstractUser):
         SUSPENDED = 'suspended', 'Suspended'
 
     designer_status = models.CharField(max_length=20, choices=DesignerStatus.choices, default=DesignerStatus.NONE)
-    designer_intro = models.TextField(blank=True)
-    designer_services = models.TextField(blank=True)
+    designer_photo = models.ImageField(upload_to='designers/', blank=True)
+    professional_title = models.CharField(max_length=120, blank=True)
+    designer_about = models.TextField(blank=True)
+    years_experience = models.PositiveSmallIntegerField(null=True, blank=True)
     time_zone = models.CharField(max_length=64, default='UTC')
     is_profile_published = models.BooleanField(default=False)
     is_verified = models.BooleanField(default=False)   # platform-verified badge, admin only
@@ -498,6 +503,11 @@ class DesignStyle(models.Model):
     def __str__(self):
         return self.name
 
+class SpaceType(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    def __str__(self):
+        return self.name
+
 class DesignerApplication(models.Model):
     class Status(models.TextChoices):
         PENDING = 'pending_review', 'Pending Review'
@@ -524,6 +534,10 @@ class DesignerApplication(models.Model):
     def __str__(self):
         return f"Application by {self.user} ({self.status})"
 
+def private_storage():
+    return FileSystemStorage(location=settings.PRIVATE_MEDIA_ROOT)
+
+
 class ApplicationDocument(models.Model):
     class DocumentType(models.TextChoices):
         IDENTITY = 'identity', 'Identity document'
@@ -532,8 +546,10 @@ class ApplicationDocument(models.Model):
 
     application = models.ForeignKey(DesignerApplication, on_delete=models.CASCADE, related_name='documents')
     document_type = models.CharField(max_length=20, choices=DocumentType.choices)
-    file = models.FileField(upload_to='private/applications/')
+    file = models.FileField(upload_to='applications/', storage=private_storage)
+    original_name = models.CharField(max_length=255, default='', blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
+
     def __str__(self):
         return f"{self.document_type} for application {self.application_id}"
 
@@ -551,6 +567,12 @@ class DesignerAvailability(models.Model):
         return f"{self.user} day {self.day_of_week} {self.start_time}-{self.end_time}"
 
 
+def validate_completion_year(value):
+    this_year = timezone.now().year
+    if value < 1950 or value > this_year:
+        raise ValidationError(f'Completion year must be between 1950 and {this_year}.')
+
+
 class PortfolioItem(models.Model):
     class Status(models.TextChoices):
         DRAFT = 'draft', 'Draft'
@@ -558,28 +580,31 @@ class PortfolioItem(models.Model):
         REMOVED = 'removed', 'Removed by admin'
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='portfolio_items')
-    title = models.CharField(max_length=200)
+    title = models.CharField(max_length=200)                
     description = models.TextField(blank=True)
+    space_type = models.ForeignKey(SpaceType, null=True, blank=True, on_delete=models.PROTECT, related_name='portfolio_items')
+    design_style = models.ForeignKey(DesignStyle, null=True, blank=True, on_delete=models.PROTECT, related_name='portfolio_items')
+    area = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(Decimal('0.01'))])   
+    completion_year = models.PositiveSmallIntegerField(null=True, blank=True, validators=[validate_completion_year])
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
     def __str__(self):
         return self.title
 
-class PortfolioMedia(models.Model):
-    class FileType(models.TextChoices):
-        IMAGE = 'image', 'Image'
-        VIDEO = 'video', 'Video'
 
+class PortfolioMedia(models.Model):
     portfolio_item = models.ForeignKey(PortfolioItem, on_delete=models.CASCADE, related_name='media')
-    file = models.FileField(upload_to='portfolio/')
-    file_type = models.CharField(max_length=10, choices=FileType.choices, default=FileType.IMAGE)
+    file = models.ImageField(upload_to='portfolio/')              # images only
     sort_order = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ['sort_order']
+
     def __str__(self):
         return f"Media {self.pk} of {self.portfolio_item.title}"
+
 
 class DesignerStatusHistory(models.Model):
     class Action(models.TextChoices):
