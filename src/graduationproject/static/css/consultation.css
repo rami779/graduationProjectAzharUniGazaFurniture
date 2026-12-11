@@ -49,9 +49,20 @@
 
 /*  Hero  */
 .consult-hero {
-  aspect-ratio: 1440 / 779;
+  /* Full screen width, 779px tall (aspect-ratio + min-height forced a 1440px width) */
   min-height: 779px;
   background: #d9c9b9 url("../assets/images/Consultation/Consultation landing hero.png") 70% top / cover no-repeat;
+}
+
+/* Medium screens: the tablet in the photo slides under the text, so fade the left side */
+@media (min-width: 761px) and (max-width: 1280px) {
+  .consult-hero {
+    background-image:
+      linear-gradient(90deg, rgba(244, 230, 219, 0.9) 0%, rgba(244, 230, 219, 0.75) 50%, rgba(244, 230, 219, 0) 75%),
+      url("../assets/images/Consultation/Consultation landing hero.png");
+    background-position: center, 70% top;
+    background-size: cover, cover;
+  }
 }
 
 .consult-hero__inner {
@@ -78,10 +89,6 @@
   font-weight: 600;
   line-height: 26px;
   color: var(--color-brown);
-}
-
-.consult-hero__btn {
-  margin-top: 48px;
 }
 
 /*  How it works  */
@@ -346,4 +353,104 @@
   .consult-cta__actions { flex-direction: column; gap: 16px; }
   .consult-btn--brown,
   .consult-btn--white { width: 100%; }
+}
+
+/*  Customer / designer additions  */
+.consult-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-top: 48px;
+}
+
+.consult-btn--outline {
+  width: 247px;
+  border: 3px solid var(--color-white);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-white);
+}
+
+.consult-btn--outline:hover { background: rgba(255, 255, 255, 0.14); }
+
+.consult-cta__btn {
+  width: 254px;
+  border-radius: 16px;
+}
+
+html:not([data-role="visitor"]) .consult-cta { padding-bottom: 133px; }
+
+.consult-track {
+  padding: 0 24px 102px;
+}
+
+.consult-track__box {
+  display: flex;
+  max-width: 1088px;
+  min-height: 312px;
+  margin: 0 auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-brown);
+  color: var(--color-white);
+}
+
+.consult-track__img {
+  flex: none;
+  width: 450px;
+  height: auto;
+  object-fit: cover;
+}
+
+.consult-track__content {
+  padding: 38px 32px 40px;
+}
+
+.consult-track__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 40px;
+}
+
+.consult-track__text {
+  max-width: 490px;
+  margin: 24px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.consult-track__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 58px;
+  padding: 0 0 1px 2px;
+  border-bottom: 2px solid currentColor;
+  color: var(--color-white);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  transition: gap 0.2s ease;
+}
+
+.consult-track__link:hover { gap: 22px; }
+
+@media (max-width: 1000px) {
+  .consult-track__box { flex-direction: column; max-width: 560px; }
+  .consult-track__img { width: 100%; aspect-ratio: 450 / 312; }
+}
+
+@media (max-width: 760px) {
+  .consult-hero__actions { flex-direction: column; gap: 16px; }
+  .consult-btn--outline,
+  .consult-cta__btn { width: 100%; }
+  html:not([data-role="visitor"]) .consult-cta { padding-bottom: 72px; }
+  .consult-track { padding: 0 16px 100px; }
+  .consult-track__content { padding: 28px 20px 32px; }
+  .consult-track__title { font-size: 26px; line-height: 34px; }
+  .consult-track__text { font-size: 17px; line-height: 27px; }
+  .consult-track__link { margin-top: 32px; font-size: 18px; }
 }

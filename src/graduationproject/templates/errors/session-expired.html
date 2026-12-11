@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Session Expired | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/errors.css' %}">
+</head>
+<body class="err-page" data-session-expired>
+
+  <site-header minimal></site-header>
+
+  <main class="err-main">
+    <section class="err-card err-card--icon" aria-labelledby="err-title">
+      <div class="err-badge"><svg viewBox="0 0 60 46" width="60" height="46" fill="currentColor" aria-hidden="true"><circle cx="21" cy="11" r="10.5"/><path d="M0 41c0-8.5 6.5-14.5 15-14.5h12c8.5 0 15 6 15 14.5v1.5a3.5 3.5 0 0 1-3.5 3.5h-35A3.5 3.5 0 0 1 0 42.5z"/><path d="M47 19.5c0-3.8 2.6-6.2 6-6.2s6 2.3 6 5.6c0 2.6-1.4 3.9-3 5-1.4 1-2 1.7-2 3.3v1" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="54" cy="35" r="2.3"/></svg></div>
+      <h1 class="err-title" id="err-title">Session Expired</h1>
+      <p class="err-text">Your session has expired. Please log in again to continue</p>
+      <div class="err-actions">
+        <a class="err-btn" href="{% url 'login' %}" data-go="login">Login</a>
+      </div>
+    </section>
+  </main>
+
+  {% include 'nestro/partials/nestro_config.html' %}
+
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/errors.js' %}"></script>
+</body>
+</html>

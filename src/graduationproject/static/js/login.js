@@ -74,8 +74,10 @@
         var next = new URLSearchParams(window.location.search).get("next") || "";
         /* only pages of this site: "about.html" or "/about/" (never another website) */
         var home = (window.NESTRO_CONFIG && NESTRO_CONFIG.links && NESTRO_CONFIG.links.home) || "home.html";
-        var safeNext = /^[\w-]+\.html$/.test(next) || /^\/(?!\/)[\w\-\/]*$/.test(next) ? next : home;
-        window.location.href = safeNext + "?role=" + encodeURIComponent(result.user.role);
+        var q = "(\\?[\\w=&%.\\-]*)?";
+        var safeNext = new RegExp("^[\\w-]+\\.html" + q + "$").test(next) ||
+          new RegExp("^\\/(?!\\/)[\\w\\-\\/]*" + q + "$").test(next) ? next : home;
+        window.location.href = safeNext + (safeNext.indexOf("?") > -1 ? "&" : "?") + "role=" + encodeURIComponent(result.user.role);
         return;
       }
 

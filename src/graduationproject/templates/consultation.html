@@ -21,7 +21,10 @@
       <div class="consult-hero__inner">
         <h1 class="consult-hero__title" id="consult-title">Choose the interior designer who fits your space.</h1>
         <p class="consult-hero__text">Browse approved designers, explore their portfolios, and send a request for your project. Sending a request is for free !</p>
-               <a class="consult-btn consult-btn--brown consult-hero__btn" href="#" data-needs-login>Get a Consultation</a>
+        <div class="consult-hero__actions">
+          <a class="consult-btn consult-btn--brown" href="#" data-needs-login>Get a Consultation</a>
+          <a class="consult-btn consult-btn--outline" href="{% url 'my_consultations' %}" data-only-for="customer designer" hidden>My Consultations</a>
+        </div>
       </div>
     </section>
 
@@ -171,7 +174,7 @@
           <h2 class="consult-cta__title" id="cta-title">Ready to find your designer ?</h2>
           <p class="consult-cta__text">Browse approved designers, explore their portfolios, and send your request !</p>
 
-            <div class="consult-note" data-only-for="visitor">
+          <div class="consult-note" data-only-for="visitor">
             <svg class="consult-note__icon" viewBox="0 0 46 46" width="46" height="46" aria-hidden="true">
               <circle cx="23" cy="23" r="21.5" fill="#604025"/>
               <circle cx="23" cy="17.5" r="7" fill="#e2cbb8"/>
@@ -181,12 +184,25 @@
           </div>
 
           <div class="consult-cta__actions">
-            
-            <a class="consult-btn consult-btn--white" href="#" data-needs-login>Find a Designer</a>          
+            <a class="consult-btn consult-btn--brown consult-cta__btn" href="#" data-needs-login>Find a Designer</a>
           </div>
         </div>
 
         <img class="consult-cta__img" src="{% static 'assets/images/Consultation/consultation-cta.jpg' %}" width="369" height="406" alt="A designer working on a project with material samples and a laptop">
+      </div>
+    </section>
+    <!-- Track requests (customer and designer only) -->
+    <section class="consult-track" aria-labelledby="track-title" data-only-for="customer designer" hidden>
+      <div class="consult-track__box" data-reveal>
+        <img class="consult-track__img" src="{% static 'assets/images/Consultation/consultation-track.jpg' %}" width="450" height="312" alt="A designer and a client reviewing a project on a laptop">
+        <div class="consult-track__content">
+          <h2 class="consult-track__title" id="track-title">Already sent a consultation request?</h2>
+          <p class="consult-track__text">Track your requests and stay updated on their status.</p>
+          <a class="consult-track__link" href="{% url 'my_consultations' %}">
+            View my consultations
+            <svg viewBox="0 0 22 18" width="22" height="18" fill="none" aria-hidden="true"><path d="M1 9h19M12 1.5L20 9l-8 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
       </div>
     </section>
   </main>
