@@ -3,14 +3,17 @@ import uuid
 from datetime import timedelta
 from decimal import Decimal
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import F, Q, Sum
 from django.utils import timezone
 from .models import (Cart, CartItem, OrderDetail, OrderHeader, OrderStatusHistory, 
                      Product, ProductVariant, ShippingZoneDestination, StockReservation, 
                      SystemSetting, Payment, AuditLog, PaymentEvent, ApplicationDocument, 
                      DesignerApplication, DesignerStatusHistory, Notification, PortfolioItem, 
-                     PortfolioMedia, User)
+                     PortfolioMedia, User, Consultation, ConsultationAnswer, 
+                     ConsultationStatusHistory, Question, ConsultationFile, ConsultationMessage, 
+                     ContactSharingFlag, ModerationAction)
 from .payment_providers import get_provider
+import os
 
 CART_TOKEN_RE = re.compile(r'^[A-Za-z0-9-]{16,40}$')
 
@@ -774,3 +777,234 @@ def remove_portfolio_media(admin, media_id, reason):
             f"An image was removed from your project '{item.title[:80]}' by an administrator.",
             'PortfolioItem', item.pk)
     return item
+
+class ConsultationError(Exception):
+    """A consultation request can't be made. The message is safe to show to the customer."""
+
+
+class IntakeAnswersInvalid(Exception):
+    def __init__(self, errors):
+        super().__init__('Invalid answers')
+        self.errors = errors          
+
+def available_designers():
+    """Approved, active designers with a published profile: the only ones customers can see or book."""
+    return User.objects.filter(designer_status=User.DesignerStatus.APPROVED,
+                               status=User.Status.ACTIVE, is_profile_published=True)
+
+
+def active_questions():
+    return Question.objects.filter(is_active=True).prefetch_related('options').order_by('sort_order', 'id')
+
+
+def clean_intake_answers(raw_answers):
+    """Check the answers against the questions. Returns (rows, errors)."""
+    questions = list(active_questions())
+    known = {q.id: q for q in questions}
+    given, errors = {}, {}
+    for entry in raw_answers:
+        qid = entry['question']
+        if qid not in known:
+            errors[str(qid)] = 'Unknown question.'
+        elif qid in given:
+            errors[str(qid)] = 'This question was answered more than once.'
+        else:
+            given[qid] = entry
+    chosen = {opt for entry in given.values() for opt in entry.get('options', [])}
+
+    rows = []
+    for q in questions:
+        entry = given.get(q.id)
+        key = str(q.id)
+        if q.shown_if_option_id is not None and q.shown_if_option_id not in chosen:
+            if entry is not None:
+                errors[key] = 'This question does not apply.'
+            continue
+        options = list(dict.fromkeys((entry or {}).get('options', [])))
+        text = ((entry or {}).get('text') or '').strip()
+
+        if q.question_type == Question.QuestionType.TEXT:
+            if options:
+                errors[key] = 'This question takes a written answer.'
+            elif not text:
+                if q.is_required:
+                    errors[key] = 'This question is required.'
+            elif len(text) > q.max_length:
+                errors[key] = f'Please keep this answer under {q.max_length} characters.'
+            else:
+                rows.append({'question': q, 'text': text})
+            continue
+
+        if text:
+            errors[key] = 'This question takes selected options.'
+        elif not options:
+            if q.is_required:
+                errors[key] = 'This question is required.'
+        else:
+            by_id = {o.id: o for o in q.options.all()}
+            if any(o not in by_id for o in options):
+                errors[key] = 'Choose from the listed options.'
+                continue
+            single = q.question_type == Question.QuestionType.SINGLE
+            minimum = 1 if single else q.min_choices
+            maximum = 1 if single else q.max_choices
+            if minimum == maximum and len(options) != minimum:
+                errors[key] = f'Please choose exactly {minimum}.'
+            elif len(options) < minimum:
+                errors[key] = f'Please choose at least {minimum}.'
+            elif maximum is not None and len(options) > maximum:
+                errors[key] = f'Please choose at most {maximum}.'
+            else:
+                selected = [by_id[o] for o in options]
+                exclusive = next((o for o in selected if o.is_exclusive), None)
+                if exclusive and len(selected) > 1:
+                    errors[key] = f'"{exclusive.text}" cannot be combined with other options.'
+                else:
+                    rows.extend({'question': q, 'text': o.text, 'option': o} for o in selected)
+    return rows, errors
+
+
+@transaction.atomic
+def create_consultation_request(customer, designer_id, raw_answers):
+    """FR-CUS-38/39: no charge, status Not confirmed."""
+    locked = customer.__class__.objects.select_for_update().get(pk=customer.pk)
+    if locked.role != locked.Role.CUSTOMER or locked.status != locked.Status.ACTIVE:
+        raise ConsultationError('Your account cannot request consultations.')
+    if designer_id == locked.pk:
+        raise ConsultationError('You cannot request a consultation from yourself.')
+    designer = available_designers().filter(pk=designer_id).first()
+    if designer is None:
+        raise ConsultationError('This designer is currently not available for new consultations.')
+    if Consultation.objects.filter(customer=locked, designer=designer,
+                                   status=Consultation.Status.NOT_CONFIRMED).exists():
+        raise ConsultationError('You already have an open request with this designer.')
+
+    rows, errors = clean_intake_answers(raw_answers)
+    if errors:
+        raise IntakeAnswersInvalid(errors)
+
+    consultation = Consultation.objects.create(customer=locked, designer=designer)
+    ConsultationAnswer.objects.bulk_create([
+        ConsultationAnswer(
+            consultation=consultation, question=row['question'], answer_option=row.get('option'),
+            answer_text=row['text'],             
+            question_text_snapshot=row['question'].text[:255])
+        for row in rows])
+    ConsultationStatusHistory.objects.create(
+        consultation=consultation, old_status='', new_status=consultation.status, changed_by=locked)
+    AuditLog.objects.create(
+        actor=locked, action='consultation_requested', target_type='Consultation',
+        target_id=consultation.pk, details={'designer_id': designer.pk})
+    _notify(designer, 'consultation_requested', 'You have a new consultation request.',
+            'Consultation', consultation.pk)
+    return consultation
+
+CONTACT_NOTICE = ('Please keep communication on the platform. '
+                  'Messages that share contact details may be reviewed by our team.')
+MAX_FILES_PER_CONSULTATION = 30
+
+
+class MessagingError(Exception):
+    """A message or file can't be sent. The message is safe to show."""
+
+
+class MessagingBlocked(Exception):
+    def __init__(self, state):
+        super().__init__(state['message'])
+        self.state = state
+
+
+RESTRICTING_ACTIONS = (ModerationAction.ActionType.MESSAGING_RESTRICTION,
+                       ModerationAction.ActionType.TEMPORARY_SUSPENSION)
+
+
+def active_restriction(user):
+    """The restriction that currently stops this user from sending, if any."""
+    return (ModerationAction.objects
+            .filter(target_user=user, action_type__in=RESTRICTING_ACTIONS)
+            .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now()))
+            .order_by(F('expires_at').desc(nulls_first=True))     # an open-ended one wins
+            .first())
+
+
+def participant_consultation(user, consultation_id):
+    consultation = (Consultation.objects.select_related('customer', 'designer')
+                    .filter(pk=consultation_id)
+                    .filter(Q(customer=user) | Q(designer=user)).first())
+    if consultation is None:
+        raise MessagingError('Consultation not found.')      # outsiders can't tell it exists 
+    return consultation
+
+
+def messaging_state(user, consultation):
+    """Can this user add messages or files right now? Shown to the customer."""
+    if consultation.status == Consultation.Status.CANCELLED:
+        return {'allowed': False, 'reason': 'cancelled', 'until': None,
+                'message': 'This consultation was cancelled, so nothing new can be added.'}
+    restriction = active_restriction(user)
+    if restriction:
+        until = restriction.expires_at
+        when = f' until {until:%Y-%m-%d %H:%M} UTC' if until else ''
+        return {'allowed': False, 'reason': 'restricted', 'until': until,
+                'message': f'Your messaging is restricted{when}. '
+                           'Please contact support if you think this is a mistake.'}
+    return {'allowed': True, 'reason': None, 'until': None, 'message': ''}
+
+
+EMAIL_RE = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
+URL_RE = re.compile(r'(?i)(?:https?://|www\.)\S+'
+                    r'|\b[a-z0-9-]{2,}\.(?:com|net|org|io|me|co|ps|app|ly|link|info|biz|xyz)\b')
+PHONE_RE = re.compile(r'(?<!\d)(?:\+|00)?\d(?:[\s().-]?\d){8,}(?!\d)')      # 9 or more digits
+HANDLE_RE = re.compile(r'(?<![\w@.])@[A-Za-z0-9_.]{3,30}')
+# Arabic-Indic and Persian digits are read as normal digits.
+DIGITS = {**{0x0660 + i: str(i) for i in range(10)}, **{0x06F0 + i: str(i) for i in range(10)}}
+
+
+def find_contact_sharing(body):
+    """Which contact-sharing rules a message matches. A simple pattern check, not a verdict."""
+    text = body.translate(DIGITS)
+    rules = []
+    if EMAIL_RE.search(text):
+        rules.append('email')
+    remainder = EMAIL_RE.sub(' ', text)           # the domain in an email is not a separate link
+    if URL_RE.search(remainder):
+        rules.append('link')
+    if PHONE_RE.search(text):
+        rules.append('phone_number')
+    if HANDLE_RE.search(remainder):
+        rules.append('social_handle')
+    return rules
+
+
+@transaction.atomic
+def send_message(user, consultation_id, body):
+    consultation = participant_consultation(user, consultation_id)
+    state = messaging_state(user, consultation)
+    if not state['allowed']:
+        raise MessagingBlocked(state)
+    body = (body or '').strip()
+    if not body:
+        raise MessagingError('Please write a message.')
+    message = ConsultationMessage.objects.create(consultation=consultation, sender=user, body=body)
+    rules = find_contact_sharing(body)
+    for rule in rules:                           
+        ContactSharingFlag.objects.create(message=message, rule_matched=rule)
+    return message, rules
+
+
+@transaction.atomic
+def add_consultation_files(user, consultation_id, uploads):
+    consultation = participant_consultation(user, consultation_id)
+    state = messaging_state(user, consultation)
+    if not state['allowed']:
+        raise MessagingBlocked(state)
+    if consultation.files.count() + len(uploads) > MAX_FILES_PER_CONSULTATION:
+        raise MessagingError(
+            f'A consultation can hold at most {MAX_FILES_PER_CONSULTATION} files.')
+    created = []
+    for upload in uploads:
+        extension = os.path.splitext((upload.name or '').lower())[1].lstrip('.')
+        created.append(ConsultationFile.objects.create(
+            consultation=consultation, uploader=user, file=upload,
+            file_name=(upload.name or '')[:255], file_type=extension, file_size=upload.size))
+    return created

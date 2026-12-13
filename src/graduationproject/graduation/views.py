@@ -15,7 +15,7 @@ from .filters import (ProductFilter, DesignerFilter, ProductFilter)
 from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, Color, Material,
                      OrderHeader, Payment, Product, ProductVariant, Review, Shape, DesignerApplication,
                      ApplicationDocument, AuditLog, PortfolioItem, DesignerAvailability, PortfolioMedia,
-                     DesignerStatusHistory)
+                     DesignerStatusHistory, Consultation, ConsultationAnswer, ConsultationFile)
 from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSerializer, 
                           ProductListSerializer, PlaceOrderSerializer, AddCartItemSerializer, 
                           CartSerializer, UpdateCartItemSerializer, EmailTokenObtainPairSerializer, 
@@ -27,14 +27,20 @@ from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSeri
                           OwnPortfolioItemSerializer, PortfolioImageUploadSerializer, AdminDesignerDetailSerializer, 
                           AdminDesignerListSerializer, AdminPortfolioItemSerializer, ModeratePortfolioSerializer,
                           ModerateProfileSerializer, ReinstateDesignerSerializer, RemoveMediaSerializer, 
-                          SuspendDesignerSerializer, VerifyDesignerSerializer)
+                          SuspendDesignerSerializer, VerifyDesignerSerializer, ConsultationDetailSerializer, 
+                          ConsultationListSerializer, ConsultationRequestSerializer, IntakeQuestionSerializer,
+                          ConsultationFileSerializer, ConsultationMessageSerializer, SendMessageSerializer, 
+                          UploadFilesSerializer)
 from django.http import Http404, FileResponse
 from django.shortcuts import get_object_or_404
 from .services import (get_request_cart, merge_guest_cart, build_checkout, place_order, 
                        CheckoutBlocked, PaymentError, pay_order, retry_order, ApplicationError, 
                        submit_designer_application, decide_application, DesignerAdminError, 
                        moderate_designer_profile, moderate_portfolio_item, reinstate_designer, 
-                       remove_portfolio_media, set_designer_verified, suspend_designer)
+                       remove_portfolio_media, set_designer_verified, suspend_designer, ConsultationError, 
+                       IntakeAnswersInvalid, active_questions, available_designers, create_consultation_request,
+                       CONTACT_NOTICE, MessagingBlocked, MessagingError, add_consultation_files,
+                       messaging_state, participant_consultation, send_message)
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 from .payment_providers import CardDetails, CardError
@@ -464,11 +470,8 @@ class AdminApplicationDocumentView(APIView):
         return response
 
 def visible_designers():
-    """Approved, active, published designers only"""
-    return (User.objects
-            .filter(designer_status=User.DesignerStatus.APPROVED, status=User.Status.ACTIVE, is_profile_published=True)
-            .prefetch_related('specializations', 'styles'))
-
+    """Approved, active, published designers only."""
+    return available_designers().prefetch_related('specializations', 'styles')
 
 class DesignerPagination(PageNumberPagination):
     page_size = 12
@@ -749,3 +752,172 @@ class AdminPortfolioMediaRemoveView(APIView):
         except DesignerAdminError as error:
             return designer_admin_response(error)
         return Response(portfolio_item_data(item.pk, request))
+
+def consultation_queryset():
+    return (Consultation.objects.select_related('customer', 'designer')
+            .prefetch_related(Prefetch('answers', queryset=ConsultationAnswer.objects.order_by('id'))))
+
+
+class IntakeQuestionsView(generics.ListAPIView):
+    serializer_class = IntakeQuestionSerializer
+    permission_classes = [IsAuthenticated]      
+    pagination_class = None
+
+    def get_queryset(self):
+        return active_questions()
+
+
+class ConsultationRequestView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ConsultationRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        try:
+            consultation = create_consultation_request(
+                request.user, data['designer'], data['answers'])
+        except IntakeAnswersInvalid as invalid:
+            return Response({'answers': invalid.errors}, status=400)     
+        except ConsultationError as error:
+            return Response({'detail': str(error)}, status=409)
+        consultation = consultation_queryset().get(pk=consultation.pk)
+        return Response(ConsultationDetailSerializer(consultation).data, status=201)
+
+
+class ConsultationListView(generics.ListAPIView):
+    serializer_class = ConsultationListSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = OrderPagination
+
+    def get_queryset(self):
+        user = self.request.user
+        role = self.request.query_params.get('as', '')
+        queryset = consultation_queryset()
+        if role == 'customer':
+            queryset = queryset.filter(customer=user)
+        elif role == 'designer':
+            queryset = queryset.filter(designer=user)
+        elif role == '':
+            queryset = queryset.filter(Q(customer=user) | Q(designer=user))
+        else:
+            raise ValidationError({'as': 'Use customer or designer.'})
+        return queryset.order_by('-created_at', '-id')
+
+
+class ConsultationDetailView(generics.RetrieveAPIView):
+    serializer_class = ConsultationDetailSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        return consultation_queryset().filter(Q(customer=user) | Q(designer=user))   
+
+def messaging_error_response(error):
+    status = 404 if str(error).endswith('not found.') else 400
+    return Response({'detail': str(error)}, status=status)
+
+
+def blocked_response(blocked):
+    state = blocked.state
+    return Response({'detail': state['message'], 'reason': state['reason'],
+                     'until': state['until']}, status=403)
+
+
+def int_param(request, name, default, minimum, maximum):
+    raw = request.query_params.get(name)
+    if raw in (None, ''):
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ValidationError({name: 'Must be a number.'})
+    return max(minimum, min(value, maximum))
+
+
+class ConsultationMessagesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        """Oldest first. Poll with ?after=<last message id>. Also says whether you can write."""
+        try:
+            consultation = participant_consultation(request.user, pk)
+        except MessagingError as error:
+            return messaging_error_response(error)
+        after = int_param(request, 'after', 0, 0, 10 ** 12)
+        limit = int_param(request, 'limit', 50, 1, 200)
+        items = list(consultation.messages.select_related('sender')
+                     .filter(id__gt=after).order_by('id')[:limit])
+        return Response({
+            'messages': ConsultationMessageSerializer(
+                items, many=True, context={'request': request}).data,
+            'messaging': messaging_state(request.user, consultation)})
+
+    def post(self, request, pk):
+        serializer = SendMessageSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            message, rules = send_message(request.user, pk, serializer.validated_data['body'])
+        except MessagingBlocked as blocked:
+            return blocked_response(blocked)
+        except MessagingError as error:
+            return messaging_error_response(error)
+        data = {'message': ConsultationMessageSerializer(
+            message, context={'request': request}).data}
+        if rules:
+            data['notice'] = CONTACT_NOTICE
+        return Response(data, status=201)
+
+
+class ConsultationFilesView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def get(self, request, pk):
+        try:
+            consultation = participant_consultation(request.user, pk)
+        except MessagingError as error:
+            return messaging_error_response(error)
+        files = consultation.files.select_related('uploader').order_by('id')
+        return Response(ConsultationFileSerializer(files, many=True).data)
+
+    def post(self, request, pk):
+        serializer = UploadFilesSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)       # invalid files get an understandable message
+        try:
+            created = add_consultation_files(request.user, pk, serializer.validated_data['files'])
+        except MessagingBlocked as blocked:
+            return blocked_response(blocked)
+        except MessagingError as error:
+            return messaging_error_response(error)
+        return Response(ConsultationFileSerializer(created, many=True).data, status=201)
+
+
+PROJECT_FILE_TYPES = {
+    '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+    '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+}
+
+
+class ConsultationFileDownloadView(APIView):
+    """The only way to read a consultation file, and only for its two participants."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        document = (ConsultationFile.objects.filter(pk=pk)
+                    .filter(Q(consultation__customer=request.user) | Q(consultation__designer=request.user)).first())
+        if document is None:
+            raise Http404
+        try:
+            handle = document.file.open('rb')
+        except FileNotFoundError:
+            raise Http404
+        extension = os.path.splitext(document.file.name.lower())[1]
+        response = FileResponse(
+            handle, as_attachment=True, filename=document.file_name,
+            content_type=PROJECT_FILE_TYPES.get(extension, 'application/octet-stream'))
+        response['X-Content-Type-Options'] = 'nosniff'
+        response['Cache-Control'] = 'private, no-store'
+        return response

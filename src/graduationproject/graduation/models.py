@@ -639,6 +639,9 @@ class Question(models.Model):
     # Optional follow-up logic: only show this question if that option was chosen.
     shown_if_option = models.ForeignKey('AnswerOption', null=True, blank=True, on_delete=models.SET_NULL, related_name='follow_up_questions')
     is_active = models.BooleanField(default=True)
+    min_choices = models.PositiveSmallIntegerField(default=1)             
+    max_choices = models.PositiveSmallIntegerField(null=True, blank=True)  
+    max_length = models.PositiveIntegerField(default=2000)                 
 
     class Meta:
         ordering = ['sort_order']
@@ -650,6 +653,7 @@ class AnswerOption(models.Model):
     question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='options')
     text = models.CharField(max_length=255)
     sort_order = models.PositiveIntegerField(default=0)
+    is_exclusive = models.BooleanField(default=False)    
 
     class Meta:
         ordering = ['sort_order']
@@ -755,7 +759,7 @@ class ConsultationMessage(models.Model):
 class ConsultationFile(models.Model):
     consultation = models.ForeignKey(Consultation, on_delete=models.CASCADE, related_name='files')
     uploader = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
-    file = models.FileField(upload_to='private/consultations/')
+    file = models.FileField(upload_to='consultations/', storage=private_storage)
     file_name = models.CharField(max_length=255)
     file_type = models.CharField(max_length=100)
     file_size = models.PositiveBigIntegerField()
@@ -933,3 +937,5 @@ class PayoutItem(models.Model):
     earning = models.OneToOneField(DesignerEarning, on_delete=models.PROTECT, related_name='payout_item')
     def __str__(self):
         return f"Payout {self.payout_id} item {self.earning_id}"
+
+ConsultationFile

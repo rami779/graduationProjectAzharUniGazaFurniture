@@ -14,6 +14,18 @@ User = get_user_model()
 
 DEV_PASSWORD = 'Passw0rd!dev'   # development only, never use this anywhere real
 
+PROJECT_TYPES = ['New Interior Design', 'Interior Redesign', 'Furniture Selection', 'Space Planning', 'Full Home Design']
+SPACE_TYPES = ['Living room', 'Bedroom', 'Dining and kitchen', 'Home office', 'Outdoor', 'Gaming room']
+DESIGN_STYLES = [
+    'Modern Style', 'Minimalist Style', 'Modern Luxury Style', 'Contemporary Classic Style',
+    'Transitional Style', 'Mid-Century Modern Style', 'Industrial Style', 'Classic Style',
+    'Traditional Style', 'Art Deco Style', 'Victorian Style', 'Scandinavian Style',
+    'Japandi Style', 'Organic Modern Style', 'Wabi-Sabi Style', 'Mediterranean Style',
+    'Rustic Style', 'Farmhouse Style', 'French Country Style', 'English Country Style',
+    'Cottage Style', 'Bohemian Style', 'Eclectic Style', 'Artistic Modern Style',
+    'Postmodern Style', 'Maximalist Style',
+]
+
 
 class Command(BaseCommand):
     help = 'Fill the database with sample data for development (safe to run more than once).'
@@ -119,30 +131,46 @@ class Command(BaseCommand):
     def seed_designer_lookups(self):
         specs = [Specialization.objects.get_or_create(name=n)[0]
                  for n in ['Residential', 'Commercial', 'Small spaces']]
-        styles = [DesignStyle.objects.get_or_create(name=n)[0]
-                  for n in ['Modern', 'Minimalist', 'Classic']]
-        self.designer.specializations.add(specs[0], specs[2])
-        self.designer.styles.add(styles[0], styles[1])
-        for name in ['Living room', 'Bedroom', 'Kitchen', 'Bathroom', 'Office', 'Outdoor']:
+        for model, renames in (
+                (DesignStyle, {'Modern': 'Modern Style', 'Minimalist': 'Minimalist Style',
+                               'Classic': 'Classic Style'}),
+                (SpaceType, {'Kitchen': 'Dining and kitchen', 'Office': 'Home office'})):
+            for old, new in renames.items():
+                if model.objects.filter(name=old).exists() and not model.objects.filter(name=new).exists():
+                    model.objects.filter(name=old).update(name=new)
+        styles = {name: DesignStyle.objects.get_or_create(name=name)[0] for name in DESIGN_STYLES}
+        for name in SPACE_TYPES:
             SpaceType.objects.get_or_create(name=name)
-
+        self.designer.specializations.add(specs[0], specs[2])
+        self.designer.styles.add(styles['Modern Style'], styles['Minimalist Style'])
     # ---------- intake questions ----------
     def seed_questions(self):
-        def question(order, text, qtype, options=()):
-            q, created = Question.objects.get_or_create(
-                text=text, defaults={'question_type': qtype, 'sort_order': order})
-            if created:
-                for i, opt in enumerate(options):
-                    AnswerOption.objects.create(question=q, text=opt, sort_order=i)
-
-        question(1, 'What type of project is this?', Question.QuestionType.SINGLE,
-                 ['New build', 'Renovation', 'Single room refresh'])
-        question(2, 'Which space is it for?', Question.QuestionType.SINGLE,
-                 ['Living room', 'Bedroom', 'Kitchen', 'Office'])
-        question(3, 'What is your budget range?', Question.QuestionType.SINGLE,
-                 ['Under $500', '$500 - $2,000', 'Over $2,000'])
-        question(4, 'Anything else the designer should know?', Question.QuestionType.TEXT)
-
+        single, multiple, text = (Question.QuestionType.SINGLE, Question.QuestionType.MULTIPLE,
+                                  Question.QuestionType.TEXT)
+        definitions = [
+            dict(text='Project type', type=single, required=True, options=PROJECT_TYPES),
+            dict(text='Space type', type=multiple, required=True, min=1,
+                 options=SPACE_TYPES + ['All rooms'], exclusive=['All rooms']),
+            dict(text='Design styles preferences', type=multiple, required=True, min=3, max=3,
+                 options=DESIGN_STYLES),
+            dict(text='Budget', type=text, required=True, max_length=100),
+            dict(text='Project details', type=text, required=True, max_length=2000),
+            dict(text='Preferred timing', type=text, required=False, max_length=100),
+        ]
+        keep = []
+        for order, d in enumerate(definitions, start=1):
+            question, _ = Question.objects.update_or_create(
+                text=d['text'],
+                defaults=dict(question_type=d['type'], is_required=d['required'], sort_order=order,
+                              min_choices=d.get('min', 1), max_choices=d.get('max'),
+                              max_length=d.get('max_length', 2000), is_active=True))
+            keep.append(question.pk)
+            for position, name in enumerate(d.get('options', []), start=1):
+                AnswerOption.objects.update_or_create(
+                    question=question, text=name,
+                    defaults=dict(sort_order=position, is_exclusive=name in d.get('exclusive', [])))
+        # Remove placeholder questions from earlier seeds, but never ones that already have answers.
+        Question.objects.exclude(pk__in=keep).filter(consultationanswer__isnull=True).delete()
     # ---------- settings ----------
     def seed_settings(self):
         for key, value in [('low_stock_threshold', '5'),
