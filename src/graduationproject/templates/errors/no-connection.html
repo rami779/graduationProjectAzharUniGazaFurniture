@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>No Internet Connection | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/errors.css' %}">
+</head>
+<body class="err-page" data-offline>
+
+  <site-header minimal></site-header>
+
+  <main class="err-main">
+    <section class="err-card err-card--icon" aria-labelledby="err-title">
+      <div class="err-badge"><svg viewBox="0 0 62 54" width="60" height="52" fill="none" aria-hidden="true"><path d="M4 21.5C11 14.5 20.5 10.5 31 10.5c10.5 0 20 4 27 11" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/><path d="M13.5 31c4.7-4.5 10.8-7 17.5-7s12.8 2.5 17.5 7" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/><path d="M22.5 40c2.3-2 5.3-3.2 8.5-3.2" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/><circle cx="31" cy="47" r="5.5" fill="currentColor"/><path d="M8 4l44 46" stroke="#f4e6db" stroke-width="10" stroke-linecap="round"/><path d="M8 4l44 46" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></div>
+      <h1 class="err-title" id="err-title">No Internet Connection</h1>
+      <p class="err-text">Oops! It looks like you’re offline. Please check your internet connection and try again.</p>
+      <div class="err-actions">
+        <button class="err-btn" type="button" data-retry>Try Again</button>
+      </div>
+    </section>
+  </main>
+
+  {% include 'nestro/partials/nestro_config.html' %}
+
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/errors.js' %}"></script>
+</body>
+</html>

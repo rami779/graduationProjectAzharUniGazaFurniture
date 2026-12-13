@@ -48,7 +48,7 @@
   --stage-scale: 1;
 }
 
-/* ---------- Reset and shared elements ---------- */
+/* Reset and shared elements  */
 *,
 *::before,
 *::after {
@@ -135,7 +135,7 @@ site-footer {
   white-space: nowrap;
 }
 
-/* Toast messages — Figma "Frame 4–7" (white card, red bar, close button) */
+/* Toast messages  */
 .toast {
   position: fixed;
   left: 50%;
@@ -257,9 +257,9 @@ site-footer {
 .site-header__inner {
   position: relative;
   max-width: var(--page-width);
-  height: 111px;              /* كانت 134px */
+  height: 111px;              
   margin: 0 auto;
-  padding: 0 23px 0 32px;     /* كانت 41px 23px 38px 32px */
+  padding: 0 23px 0 32px;    
   display: flex;
   align-items: center;
 }
@@ -569,7 +569,7 @@ site-footer {
 .site-footer__inner {
   position: relative;
   max-width: var(--page-width);
-  min-height: 458px;   /* Figma: 458 */
+  min-height: 458px;   
   margin: 0 auto;
 }
 
@@ -887,4 +887,44 @@ site-footer {
   line-height: 39px;
   font-weight: 600;
   color: var(--color-brown);
+}
+/*  consultation */
+.account__toggle { position: relative; }
+.account__dot {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff0000;
+}
+/* Account  */
+.account__menu { width: 269px; padding: 0; }
+.account__menu li:first-child { margin: 0; }
+.account__menu li + li { position: relative; margin: 0; border-top: 0; }
+.account__menu li + li::before { content: ""; position: absolute; top: 0; left: 13px; right: 0; border-top: 1px solid var(--color-brown-dark); }
+.account__item svg { width: 26px; height: 26px; }
+.account__item { position: relative; height: 57px; padding-left: 49px; }
+.account__item-dot {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #ec221f;
+}
+.account__dot[hidden],
+.account__item-dot[hidden] { display: none; }
+
+/* Header with the logo only — <site-header minimal> (error and status pages) */
+.site-header--minimal .site-header__inner {
+  height: 101px;
+  padding: 0 24px 0 40px;
+}
+
+@media (max-width: 760px) {
+  .site-header--minimal .site-header__inner { height: 80px; padding-left: 20px; }
 }

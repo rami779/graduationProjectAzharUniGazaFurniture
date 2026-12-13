@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delete My Account | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;500;600&family=Inter:wght@400&family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/account.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+  <script src="{% static 'js/layout.js' %}"></script>
+</head>
+<body class="acc-page acc-page--delete-account" data-page="delete-account">
+  <site-header search></site-header>
+
+  <div class="acc-shell">
+    <main class="acc-main" id="main">
+      <div class="acc-grid">
+        <aside class="acc-sidebar" data-account-sidebar data-active="profile"></aside>
+
+        <div class="acc-content">
+          <a class="acc-back" href="{% url 'profile' %}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8H2.5M7 3L2 8l5 5"/></svg>Back to my Profile</a>
+          <h1 class="acc-title acc-title--lg">Delete My Account</h1>
+
+          <div class="del-warning" role="note">
+            <p class="del-warning__title"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M17.4 5.5a3 3 0 0 1 5.2 0l14.2 24.6a3 3 0 0 1-2.6 4.5H5.8a3 3 0 0 1-2.6-4.5z"/><path d="M20 14v9" stroke-linecap="round"/><circle cx="20" cy="28" r="1.6" fill="currentColor" stroke="none"/></svg>Request account deletion</p>
+            <p>Your request will be reviewed by our team. We’ll check active orders, pending refunds, disputes, and legal retention requirements. Some records may be kept by law.</p>
+            <div class="del-warning__designer">
+              <span class="del-warning__tag">Designers only</span>
+              <p>Active consultations and unpaid or disputed transactions will also be reviewed.</p>
+            </div>
+          </div>
+
+          <form class="acc-card del-card" id="deleteForm" novalidate>
+            <div class="acc-field">
+              <label class="acc-label" for="deleteReason">Reason <span class="opt">(Optional)</span></label>
+              <textarea class="acc-textarea" id="deleteReason" maxlength="500" placeholder="Tell us why you want to delete your account"></textarea>
+            </div>
+            <label class="acc-check"><input type="checkbox" id="deleteAgree" required><span>I understand that this request will be reviewed and may not be approved immediately. *</span></label>
+            <div class="acc-actions">
+              <button class="acc-btn acc-btn--outline-red" type="button" id="deleteCancel">Cancel</button>
+              <button class="acc-btn acc-btn--red" type="submit" id="deleteSubmit" disabled>Submit deletion request</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <div class="acc-panel" aria-hidden="true">
+      <div class="acc-panel__frame">
+        <img class="acc-panel__img" src="{% static 'assets/images/account-side-panel.jpg' %}" width="353" height="688" alt="">
+      </div>
+    </div>
+  </div>
+
+  <site-footer></site-footer>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/account.js' %}"></script>
+</body>
+</html>

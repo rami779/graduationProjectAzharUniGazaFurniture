@@ -1,0 +1,229 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if product_data %}{{ product_data.name }}{% else %}Soft Summer Sofa{% endif %} | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/product.css' %}?v=1">
+</head>
+
+<body>
+
+  <site-header active="shop"></site-header>
+
+  <!-- Toasts (add to cart / review submitted) -->
+  <div class="pd-toast-zone" id="toastZone" aria-live="polite"></div>
+
+  <main class="pd">
+    <div class="pd-topbar">
+      <button class="pd-back" type="button" onclick="history.back()" aria-label="Go back">
+        <svg width="16" height="28" viewBox="0 0 16 28" fill="none"><path d="M14 2 2 14l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <form class="pd-search" role="search" action="{% url 'shop' %}" id="pageSearch">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" name="q" placeholder="Search on the shop" aria-label="Search on the shop">
+      </form>
+    </div>
+
+    <div class="pd-grid">
+      <!--  breadcrumb + gallery  -->
+      <section class="pd-left">
+        <nav class="pd-breadcrumb" id="breadcrumb" aria-label="Breadcrumb"></nav>
+
+        <div class="pd-main-img">
+          <img id="mainImage" src="" alt="">
+        </div>
+
+        <div class="pd-thumbs">
+          <button class="pd-thumbs__arrow" id="thumbPrev" type="button" aria-label="Previous image">
+            <svg width="14" height="26" viewBox="0 0 14 26" fill="none"><path d="M12 2 2 13l10 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="pd-thumbs__list" id="thumbList"></div>
+          <button class="pd-thumbs__arrow" id="thumbNext" type="button" aria-label="Next image">
+            <svg width="14" height="26" viewBox="0 0 14 26" fill="none"><path d="m2 2 10 11L2 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <div class="pd-divider" aria-hidden="true"></div>
+
+      <!--  product info  -->
+      <section class="pd-info">
+        <div class="pd-info__meta">
+          <span class="pd-info__room" id="pRoom"></span>
+          <span class="pd-info__sku" id="pSku"></span>
+        </div>
+
+        <div class="pd-info__title-row">
+          <h1 class="pd-info__title" id="pName"></h1>
+          <span class="pd-stock" id="pStock"></span>
+        </div>
+        <p class="pd-info__cat" id="pCategory"></p>
+
+        <div class="pd-rating-row">
+          <button type="button" class="pd-rating" id="ratingLink" aria-label="Go to reviews">
+            <span class="pd-stars" id="pStars"></span>
+            <span class="pd-rating__text" id="pRatingText"></span>
+          </button>
+          <!-- shown only for a customer/designer who purchased this product -->
+          <button type="button" class="pd-rate-btn" id="rateBtn" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2.8 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.8Z"/></svg>
+            <span>Rate this product</span>
+          </button>
+        </div>
+
+        <p class="pd-info__desc" id="pDesc"></p>
+
+        <div class="pd-price" id="pPrice"></div>
+
+        <h2 class="pd-h">Product details</h2>
+        <div class="pd-chips" id="pDetails"></div>
+
+        <div class="pd-color-qty">
+          <div class="pd-variant" id="colorGroup" data-variant="color">
+            <h2 class="pd-h">Choose Color</h2>
+            <div class="pd-swatches" id="pColors" role="radiogroup" aria-label="Color"></div>
+          </div>
+          <div class="pd-qty-wrap">
+            <h2 class="pd-h">Quantity</h2>
+            <div class="pd-qty" id="qtyBox">
+              <button type="button" id="qtyMinus" aria-label="Decrease quantity">
+                <svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+              <input type="text" inputmode="numeric" id="qtyInput" value="1" aria-label="Quantity">
+              <button type="button" id="qtyPlus" aria-label="Increase quantity">
+                <svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h14M10 3v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <p class="pd-error pd-qty-error" id="qtyError" role="alert"></p>
+          </div>
+        </div>
+        <p class="pd-error" id="colorError" role="alert"></p>
+
+        <div class="pd-variant" id="materialGroup" data-variant="material">
+          <h2 class="pd-h">Choose Material</h2>
+          <div class="pd-options" id="pMaterials" role="radiogroup" aria-label="Material"></div>
+          <p class="pd-error" id="materialError" role="alert"></p>
+        </div>
+
+        <div class="pd-variant" id="shapeGroup" data-variant="shape">
+          <h2 class="pd-h">Choose Shape</h2>
+          <div class="pd-options" id="pShapes" role="radiogroup" aria-label="Shape"></div>
+          <p class="pd-error" id="shapeError" role="alert"></p>
+        </div>
+
+        <p class="pd-error pd-variant-summary" id="variantError" role="alert"></p>
+
+        <div class="pd-cart-row">
+          <button type="button" class="pd-add-btn" id="addToCart">Add to Cart</button>
+        </div>
+      </section>
+    </div>
+
+    <!--  Reviews  -->
+    <section class="pd-reviews" id="reviews">
+      <h2 class="pd-reviews__title">Comments and feedback</h2>
+
+      <div class="pd-empty" id="reviewsEmpty" hidden>
+        <svg width="70" height="70" viewBox="0 0 70 70" fill="none"><circle cx="35" cy="35" r="24" stroke="currentColor" stroke-width="6"/><path d="M62 8 8 62" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
+        <p>Their is no Comments and feedback about this Product yet</p>
+      </div>
+
+      <div class="pd-reviews__list" id="reviewsList"></div>
+      <nav class="pd-pagination" id="pagination" aria-label="Reviews pages"></nav>
+    </section>
+  </main>
+
+  <!--  Rate this product modal-->
+  <div class="pd-modal" id="rateModal" hidden>
+    <div class="pd-modal__backdrop" data-close></div>
+    <div class="pd-modal__box" role="dialog" aria-modal="true" aria-labelledby="rateTitle">
+      <button type="button" class="pd-modal__close" data-close aria-label="Close">
+        <svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 3l16 16M19 3 3 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="pd-modal__head">
+        <img id="rateImg" src="" alt="">
+        <div>
+          <h2 id="rateTitle">Rate This Product</h2>
+          <p>Share your experience and help others make the right choice.</p>
+        </div>
+      </div>
+      <hr>
+      <form id="rateForm" novalidate>
+        <label class="pd-modal__label">Your Rating <span>*</span></label>
+        <div class="pd-modal__stars-row">
+          <div class="pd-modal__stars" id="rateStars" role="radiogroup" aria-label="Your rating"></div>
+          <span id="rateValueText">0 out of 5.0</span>
+        </div>
+        <p class="pd-error" id="rateStarsError" role="alert"></p>
+        <hr>
+        <label class="pd-modal__label" for="rateText">Your Review <span>*</span></label>
+        <textarea id="rateText" rows="3" maxlength="1000" placeholder="Tell us about your experience with this product"></textarea>
+        <p class="pd-error" id="rateTextError" role="alert"></p>
+        <div class="pd-modal__actions">
+          <button type="button" class="pd-btn-cancel" data-close>Cancel</button>
+          <button type="submit" class="pd-btn-submit">Submit review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <site-footer></site-footer>
+
+  <!--
+    Product data:
+      - from the view: pass "product_data" (a dict) in the context → used automatically
+      - without it: the demo sofa below is shown
+    stock: units available (0 = Out of Stock, <= lowStockThreshold = Low Stock)
+    salePrice: null when not on sale · purchased: true when the logged-in user bought it
+  -->
+  {% if product_data %}
+  {{ product_data|json_script:"product-data" }}
+  {% else %}
+  <script id="product-data" type="application/json">
+  {
+    "id": 5342,
+    "name": "Soft Summer Sofa",
+    "sku": "LR-SHC-5342",
+    "room": "Living Room",
+    "category": "Sofas & Loveseats",
+    "breadcrumb": [
+      {"label": "Shop", "href": "{% url 'shop' %}"},
+      {"label": "Living Room", "href": "{% url 'shop' %}?room=living-room"},
+      {"label": "Sofas & Loveseats", "href": "{% url 'shop' %}?q=sofas"},
+      {"label": "Soft Summer Sofa", "href": ""}
+    ],
+    "description": "Elevate your living space with this modern Scandinavian sofa, with warm wooden legs, and plush cushioning for ultimate comfort and timeless elegance.",
+    "price": 700,
+    "salePrice": null,
+    "currency": "$",
+    "stock": 25,
+    "lowStockThreshold": 5,
+    "rating": 5.0,
+    "reviewsCount": "6.3k",
+    "purchased": false,
+    "images": ["{% static 'assets/images/products/sofa-1.jpg' %}", "{% static 'assets/images/products/sofa-2.jpeg' %}", "{% static 'assets/images/products/sofa-3.jpeg' %}", "{% static 'assets/images/products/sofa-4.jpeg' %}"],
+    "details": ["Length is 215 cm", "Width is 96.5 cm", "Height is 71 cm", "Weight is  (45 – 60 kg)"],
+    "colors": [
+      {"name": "Light Beige", "hex": "#E5D9D0"},
+      {"name": "Caramel", "hex": "#C08A5E"},
+      {"name": "Light Gray", "hex": "#ABABAB"},
+      {"name": "Charcoal", "hex": "#525252"}
+    ],
+    "materials": ["Fabric", "Performance", "Wood", "Leather", "Velvet"],
+    "shapes": ["Straight sofa", "Chesterfield", "Armchair"]
+  }
+  </script>
+  {% endif %}
+
+  {% include 'nestro/partials/nestro_config.html' %}
+  <script src="{% static 'js/layout.js' %}?v=3"></script>
+  <script src="{% static 'js/product.js' %}?v=1"></script>
+
+</body>
+</html>

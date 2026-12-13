@@ -1,0 +1,374 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Styles | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body class="styles-page">
+  <site-header active="styles" search></site-header>
+
+  <main>
+    <!-- Hero + style groups (tabs) -->
+    <section class="styles-hero" aria-labelledby="styles-title">
+      <div class="styles-hero__inner">
+        <a class="styles-back" href="{% url 'home' %}" aria-label="Go back" data-back>
+          <svg viewBox="0 0 24 24" width="33" height="33" fill="none" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+
+        <div class="styles-tabs" role="tablist" aria-label="Design style groups">
+          <button class="styles-tab is-active" id="tab-modern-contemporary" type="button" role="tab" aria-selected="true" aria-controls="modern-contemporary" data-group="modern-contemporary">Modern & Contemporary</button>
+          <button class="styles-tab" id="tab-classic-timeless" type="button" role="tab" aria-selected="false" aria-controls="classic-timeless" data-group="classic-timeless" tabindex="-1">Classic & Timeless</button>
+          <button class="styles-tab" id="tab-natural-organic" type="button" role="tab" aria-selected="false" aria-controls="natural-organic" data-group="natural-organic" tabindex="-1">Natural & Organic</button>
+          <button class="styles-tab" id="tab-rustic-country" type="button" role="tab" aria-selected="false" aria-controls="rustic-country" data-group="rustic-country" tabindex="-1">Rustic & Country</button>
+          <button class="styles-tab" id="tab-artistic-expressive" type="button" role="tab" aria-selected="false" aria-controls="artistic-expressive" data-group="artistic-expressive" tabindex="-1">Artistic & Expressive</button>
+        </div>
+
+        <h1 class="styles-hero__title" id="styles-title">Explore design styles</h1>
+        <p class="styles-hero__text">Discover the design styles that inspire you and find the perfect match</p>
+      </div>
+    </section>
+
+    <!-- One panel per group; the chips scroll to a style on this page -->
+    <div class="styles-content">
+    <div class="styles-group" id="modern-contemporary" role="tabpanel" aria-labelledby="tab-modern-contemporary">
+      <h2 class="styles-group__title">Modern & Contemporary</h2>
+      <nav class="style-chips" aria-label="Modern & Contemporary styles">
+        <ul class="style-chips__list">
+          <li><a class="style-chip is-active" href="#style-modern" data-style="modern" aria-current="true">Modern</a></li>
+          <li><a class="style-chip" href="#style-minimalist" data-style="minimalist">Minimalist</a></li>
+          <li><a class="style-chip" href="#style-modern-luxury" data-style="modern-luxury">Modern Luxury</a></li>
+          <li><a class="style-chip" href="#style-contemporary-classic" data-style="contemporary-classic">Contemporary Classic</a></li>
+          <li><a class="style-chip" href="#style-transitional" data-style="transitional">Transitional</a></li>
+          <li><a class="style-chip" href="#style-mid-century-modern" data-style="mid-century-modern">Mid-Century Modern</a></li>
+          <li><a class="style-chip" href="#style-industrial" data-style="industrial">Industrial</a></li>
+        </ul>
+      </nav>
+
+      <section class="style-section" id="style-modern" data-style="modern" aria-labelledby="title-modern">
+        <h3 class="style-section__title" id="title-modern">Modern Style</h3>
+        <p class="style-section__text">Modern design focuses on clean lines, geometric forms, and functional spaces with minimal ornamentation. It embraces open layouts, natural materials, and a balanced combination of wood, glass, metal, and neutral colors to create a simple yet purposeful environment.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/modern.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Modern style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=modern" data-style-link="modern" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-minimalist" data-style="minimalist" aria-labelledby="title-minimalist">
+        <h3 class="style-section__title" id="title-minimalist">Minimalist Style</h3>
+        <p class="style-section__text">Minimalist design embraces the idea of “less is more,” removing unnecessary elements to highlight space, light, and essential forms. Simple furniture, uncluttered surfaces, restrained color palettes, and carefully selected details create a calm and intentional atmosphere.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/minimalist.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Minimalist style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=minimalist" data-style-link="minimalist" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-modern-luxury" data-style="modern-luxury" aria-labelledby="title-modern-luxury">
+        <h3 class="style-section__title" id="title-modern-luxury">Modern Luxury Style</h3>
+        <p class="style-section__text">Modern Luxury combines contemporary design with refined materials and sophisticated finishes. It features elegant furniture, statement lighting, rich textures, and carefully selected details such as marble, natural stone, brushed metals, and premium fabrics to create an atmosphere of understated elegance.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/modern-luxury.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Modern Luxury style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=modern-luxury" data-style-link="modern-luxury" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-contemporary-classic" data-style="contemporary-classic" aria-labelledby="title-contemporary-classic">
+        <h3 class="style-section__title" id="title-contemporary-classic">Contemporary Classic Style</h3>
+        <p class="style-section__text">Contemporary Classic blends the elegance and refined proportions of traditional interiors with the simplicity of modern design. Classic architectural details, balanced symmetry, and sophisticated furniture are combined with updated colors, clean finishes, and subtle contemporary accents.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/contemporary-classic.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Contemporary Classic style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=contemporary-classic" data-style-link="contemporary-classic" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-transitional" data-style="transitional" aria-labelledby="title-transitional">
+        <h3 class="style-section__title" id="title-transitional">Transitional Style</h3>
+        <p class="style-section__text">Transitional design creates a seamless balance between traditional and contemporary styles without leaning too heavily toward either. It combines classic furniture silhouettes and timeless materials with modern proportions, neutral color schemes, and understated decorative details.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/transitional.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Transitional style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=transitional" data-style-link="transitional" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-mid-century-modern" data-style="mid-century-modern" aria-labelledby="title-mid-century-modern">
+        <h3 class="style-section__title" id="title-mid-century-modern">Mid-Century Modern Style</h3>
+        <p class="style-section__text">Inspired by design from the mid-20th century, this style is recognized by its functional furniture, clean silhouettes, tapered legs, and organic curves. Warm wood tones, bold accent colors, and iconic lighting and furniture pieces give spaces a distinctive retro-modern character.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/mid-century-modern.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Mid-Century Modern style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=mid-century-modern" data-style-link="mid-century-modern" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-industrial" data-style="industrial" aria-labelledby="title-industrial">
+        <h3 class="style-section__title" id="title-industrial">Industrial Style</h3>
+        <p class="style-section__text">Industrial design draws inspiration from factories and urban warehouses, celebrating raw architectural elements rather than concealing them. Exposed brick, concrete, metal structures, visible pipes, reclaimed wood, and dark finishes create a bold, practical, and urban atmosphere.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/industrial.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Industrial style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=industrial" data-style-link="industrial" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+    </div>
+    <div class="styles-group" id="classic-timeless" role="tabpanel" aria-labelledby="tab-classic-timeless" hidden>
+      <h2 class="styles-group__title">Classic & Timeless</h2>
+      <nav class="style-chips" aria-label="Classic & Timeless styles">
+        <ul class="style-chips__list">
+          <li><a class="style-chip is-active" href="#style-classic" data-style="classic" aria-current="true">Classic</a></li>
+          <li><a class="style-chip" href="#style-traditional" data-style="traditional">Traditional</a></li>
+          <li><a class="style-chip" href="#style-art-deco" data-style="art-deco">Art Deco</a></li>
+          <li><a class="style-chip" href="#style-victorian" data-style="victorian">Victorian</a></li>
+        </ul>
+      </nav>
+
+      <section class="style-section" id="style-classic" data-style="classic" aria-labelledby="title-classic">
+        <h3 class="style-section__title" id="title-classic">Classic Style</h3>
+        <p class="style-section__text">Classic design is inspired by the elegance of traditional European interiors, emphasizing symmetry, balanced proportions, and timeless architectural details. Refined furniture, decorative moldings, rich fabrics, and harmonious color palettes create a formal yet welcoming sense of sophistication.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/classic.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Classic style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=classic" data-style-link="classic" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-traditional" data-style="traditional" aria-labelledby="title-traditional">
+        <h3 class="style-section__title" id="title-traditional">Traditional Style</h3>
+        <p class="style-section__text">Traditional design reflects the character of established historical interiors through detailed craftsmanship, ornamental furniture, rich wood finishes, and layered textiles. Its balanced layouts, decorative patterns, and warm, deep color palettes create a familiar and enduring atmosphere.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/traditional.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Traditional style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=traditional" data-style-link="traditional" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-art-deco" data-style="art-deco" aria-labelledby="title-art-deco">
+        <h3 class="style-section__title" id="title-art-deco">Art Deco Style</h3>
+        <p class="style-section__text">Art Deco is a glamorous style characterized by bold geometric patterns, symmetrical compositions, and luxurious materials. Polished surfaces, mirrored details, rich colors, metallic accents, and sculptural furniture create a dramatic interior inspired by the elegance of the 1920s and 1930s.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/art-deco.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Art Deco style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=art-deco" data-style-link="art-deco" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-victorian" data-style="victorian" aria-labelledby="title-victorian">
+        <h3 class="style-section__title" id="title-victorian">Victorian Style</h3>
+        <p class="style-section__text">Inspired by 19th-century British interiors, this style features ornate furniture, intricate woodwork, rich fabrics, decorative wallpapers, and deep colors, creating a detailed and luxurious atmosphere.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/victorian.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Victorian style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=victorian" data-style-link="victorian" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+    </div>
+    <div class="styles-group" id="natural-organic" role="tabpanel" aria-labelledby="tab-natural-organic" hidden>
+      <h2 class="styles-group__title">Natural & Organic</h2>
+      <nav class="style-chips" aria-label="Natural & Organic styles">
+        <ul class="style-chips__list">
+          <li><a class="style-chip is-active" href="#style-scandinavian" data-style="scandinavian" aria-current="true">Scandinavian</a></li>
+          <li><a class="style-chip" href="#style-japandi" data-style="japandi">Japandi</a></li>
+          <li><a class="style-chip" href="#style-organic-modern" data-style="organic-modern">Organic Modern</a></li>
+          <li><a class="style-chip" href="#style-mediterranean" data-style="mediterranean">Mediterranean</a></li>
+        </ul>
+      </nav>
+
+      <section class="style-section" id="style-scandinavian" data-style="scandinavian" aria-labelledby="title-scandinavian">
+        <h3 class="style-section__title" id="title-scandinavian">Scandinavian Style</h3>
+        <p class="style-section__text">Scandinavian design emphasizes simplicity, functionality, and everyday comfort, with a strong connection to natural light. Light wood, soft neutral colors, practical furniture, cozy textiles, and uncluttered layouts create bright, airy spaces that feel warm and inviting.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/scandinavian.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Scandinavian style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=scandinavian" data-style-link="scandinavian" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-japandi" data-style="japandi" aria-labelledby="title-japandi">
+        <h3 class="style-section__title" id="title-japandi">Japandi Style</h3>
+        <p class="style-section__text">Japandi brings together Japanese design principles and Scandinavian comfort, combining minimalism with natural warmth. Low-profile furniture, clean lines, muted earthy colors, natural wood, and handcrafted textures create balanced spaces that feel peaceful, functional, and connected to nature.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/japandi.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Japandi style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=japandi" data-style-link="japandi" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-organic-modern" data-style="organic-modern" aria-labelledby="title-organic-modern">
+        <h3 class="style-section__title" id="title-organic-modern">Organic Modern Style</h3>
+        <p class="style-section__text">Organic Modern combines contemporary simplicity with the softness of natural forms and materials. Curved furniture, sculptural shapes, wood, stone, linen, and earthy tones bring warmth and visual softness to modern spaces while maintaining a clean and refined appearance.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/organic-modern.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Organic Modern style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=organic-modern" data-style-link="organic-modern" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-wabi-sabi" data-style="wabi-sabi" aria-labelledby="title-wabi-sabi">
+        <h3 class="style-section__title" id="title-wabi-sabi">Wabi-Sabi Style</h3>
+        <p class="style-section__text">Inspired by Japanese aesthetics, Wabi-Sabi celebrates imperfection, simplicity, and the natural passage of time. Weathered wood, handmade ceramics, imperfect surfaces, raw textures, and muted earthy colors create authentic spaces that feel calm, humble, and deeply connected to nature.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/wabi-sabi.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Wabi-Sabi style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=wabi-sabi" data-style-link="wabi-sabi" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-mediterranean" data-style="mediterranean" aria-labelledby="title-mediterranean">
+        <h3 class="style-section__title" id="title-mediterranean">Mediterranean Style</h3>
+        <p class="style-section__text">Mediterranean design reflects the relaxed lifestyle of coastal regions surrounding the Mediterranean Sea. It features warm earthy colors, textured plaster walls, natural stone, terracotta, wooden elements, arched openings, and airy spaces that connect indoor living with the outdoors.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/mediterranean.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Mediterranean style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=mediterranean" data-style-link="mediterranean" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+    </div>
+    <div class="styles-group" id="rustic-country" role="tabpanel" aria-labelledby="tab-rustic-country" hidden>
+      <h2 class="styles-group__title">Rustic & Country</h2>
+      <nav class="style-chips" aria-label="Rustic & Country styles">
+        <ul class="style-chips__list">
+          <li><a class="style-chip is-active" href="#style-rustic" data-style="rustic" aria-current="true">Rustic</a></li>
+          <li><a class="style-chip" href="#style-farmhouse" data-style="farmhouse">Farmhouse</a></li>
+          <li><a class="style-chip" href="#style-french-country" data-style="french-country">French Country</a></li>
+          <li><a class="style-chip" href="#style-english-country" data-style="english-country">English Country</a></li>
+          <li><a class="style-chip" href="#style-cottage" data-style="cottage">Cottage</a></li>
+        </ul>
+      </nav>
+
+      <section class="style-section" id="style-rustic" data-style="rustic" aria-labelledby="title-rustic">
+        <h3 class="style-section__title" id="title-rustic">Rustic Style</h3>
+        <p class="style-section__text">Rustic design highlights the natural beauty and texture of raw, aged, and imperfect materials. Exposed wooden beams, natural stone, reclaimed timber, handcrafted furniture, and earthy colors create a grounded, cozy atmosphere inspired by traditional rural environments.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/rustic.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Rustic style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=rustic" data-style-link="rustic" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-farmhouse" data-style="farmhouse" aria-labelledby="title-farmhouse">
+        <h3 class="style-section__title" id="title-farmhouse">Farmhouse Style</h3>
+        <p class="style-section__text">Farmhouse design is inspired by the warmth and practicality of traditional country homes. It combines simple, comfortable furniture, natural wood, functional details, rustic accents, and soft neutral colors to create welcoming spaces with a relaxed and lived-in character.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/farmhouse.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Farmhouse style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=farmhouse" data-style-link="farmhouse" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-french-country" data-style="french-country" aria-labelledby="title-french-country">
+        <h3 class="style-section__title" id="title-french-country">French Country Style</h3>
+        <p class="style-section__text">French Country design blends the rustic charm of the French countryside with timeless elegance. It features antique-inspired furniture, distressed wood finishes, natural stone, soft muted colors, delicate floral patterns, and graceful decorative details, creating a warm and romantic atmosphere.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/french-country.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in French Country style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=french-country" data-style-link="french-country" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-english-country" data-style="english-country" aria-labelledby="title-english-country">
+        <h3 class="style-section__title" id="title-english-country">English Country Style</h3>
+        <p class="style-section__text">English Country design reflects the cozy elegance of traditional British country homes. It combines classic wooden furniture, floral and botanical patterns, rich fabrics, layered textures, warm color palettes, and vintage accents to create inviting spaces with a timeless and lived-in character.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/english-country.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in English Country style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=english-country" data-style-link="english-country" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-cottage" data-style="cottage" aria-labelledby="title-cottage">
+        <h3 class="style-section__title" id="title-cottage">Cottage Style</h3>
+        <p class="style-section__text">Cottage Style embraces a relaxed, charming, and intimate approach to interior design. It features comfortable furniture, soft pastel colors, floral fabrics, natural wood, vintage accessories, and delicate decorative details, creating a light and welcoming atmosphere inspired by cozy countryside cottages.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/cottage.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Cottage style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=cottage" data-style-link="cottage" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+    </div>
+    <div class="styles-group" id="artistic-expressive" role="tabpanel" aria-labelledby="tab-artistic-expressive" hidden>
+      <h2 class="styles-group__title">Artistic & Expressive</h2>
+      <nav class="style-chips" aria-label="Artistic & Expressive styles">
+        <ul class="style-chips__list">
+          <li><a class="style-chip is-active" href="#style-bohemian" data-style="bohemian" aria-current="true">Bohemian</a></li>
+          <li><a class="style-chip" href="#style-eclectic" data-style="eclectic">Eclectic</a></li>
+          <li><a class="style-chip" href="#style-artistic-modern" data-style="artistic-modern">Artistic Modern</a></li>
+          <li><a class="style-chip" href="#style-postmodern" data-style="postmodern">Postmodern</a></li>
+          <li><a class="style-chip" href="#style-maximalist" data-style="maximalist">Maximalist</a></li>
+        </ul>
+      </nav>
+
+      <section class="style-section" id="style-bohemian" data-style="bohemian" aria-labelledby="title-bohemian">
+        <h3 class="style-section__title" id="title-bohemian">Bohemian Style</h3>
+        <p class="style-section__text">Bohemian design celebrates individuality and creative freedom through layered textiles, patterned rugs, natural materials, handcrafted accessories, and earthy colors. It creates relaxed, expressive spaces filled with personality and artistic character.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/bohemian.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Bohemian style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=bohemian" data-style-link="bohemian" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-eclectic" data-style="eclectic" aria-labelledby="title-eclectic">
+        <h3 class="style-section__title" id="title-eclectic">Eclectic Style</h3>
+        <p class="style-section__text">Eclectic design combines furniture, colors, patterns, and decorative elements from different styles and periods. Through intentional contrasts and thoughtful coordination, it creates distinctive spaces that feel diverse yet visually cohesive.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/eclectic.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Eclectic style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=eclectic" data-style-link="eclectic" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-artistic-modern" data-style="artistic-modern" aria-labelledby="title-artistic-modern">
+        <h3 class="style-section__title" id="title-artistic-modern">Artistic Modern Style</h3>
+        <p class="style-section__text">Artistic Modern combines contemporary interiors with expressive artwork, sculptural furniture, unexpected forms, and distinctive color accents. It treats furniture and decorative objects as artistic elements while maintaining a modern foundation.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/artistic-modern.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Artistic Modern style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=artistic-modern" data-style-link="artistic-modern" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-postmodern" data-style="postmodern" aria-labelledby="title-postmodern">
+        <h3 class="style-section__title" id="title-postmodern">Postmodern Style</h3>
+        <p class="style-section__text">Postmodern design challenges traditional ideas of simplicity and functionality through unexpected shapes, contrasting materials, bold colors, and playful references to historical styles. It creates unconventional interiors with strong visual identity.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/postmodern.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Postmodern style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=postmodern" data-style-link="postmodern" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="style-section" id="style-maximalist" data-style="maximalist" aria-labelledby="title-maximalist">
+        <h3 class="style-section__title" id="title-maximalist">Maximalist Style</h3>
+        <p class="style-section__text">Maximalist design embraces bold colors, rich patterns, layered textures, statement furniture, and abundant decorative details. It celebrates visual richness and personal expression, creating energetic interiors where more is more.</p>
+        <img class="style-section__img" src="{% static 'assets/images/styles/maximalist.jpg' %}" width="1238" height="592" loading="lazy" alt="A living room in Maximalist style">
+        <div class="style-section__actions">
+          <a class="style-btn" href="designers.html?style=maximalist" data-style-link="maximalist" data-needs-login>
+            <span>Find designers for this style</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+    </div>
+    </div>
+  </main>
+
+  <site-footer></site-footer>
+
+  {% include 'nestro/partials/nestro_config.html' %}
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/styles.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Processing Payment | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;600&family=Inter:wght@400;600&family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/payment.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script>
+    /* Payment needs an account: visitors go to login */
+    (function () {
+      var L = window.NestroLayout;
+      if (L && L.role === "visitor") {
+        var here = window.NESTRO_CONFIG ? location.pathname : location.pathname.split("/").pop();
+        location.replace(L.LINKS.login + "?next=" + encodeURIComponent(here + location.search));
+      }
+    })();
+  </script>
+</head>
+<body class="checkout-page pay-page" data-page="processing">
+  <header class="site-header co-header pay-header">
+    <div class="site-header__inner">
+      <a class="site-header__logo" id="coLogo" href="{% url 'home' %}" aria-label="Nestro Home — home page">
+        <span id="coLogoIcon"></span>
+        <span class="brand">Nestro Home</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="pay-status" role="status" aria-live="polite">
+    <div class="pay-spinner" aria-hidden="true"></div>
+    <h1>Processing Payment</h1>
+    <p>Please wait while we securely process your payment. Do not close or refresh this page</p>
+  </main>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/payment.js' %}"></script>
+</body>
+</html>

@@ -17,11 +17,25 @@
 .hero {
   position: relative;
   height: 854px;
-  background: #3b3128 url("../assets/images/home/hero.jpg") left top / cover no-repeat;
+  background: #3b3128 url("../assets/images/home/hero.jpg") center center / cover no-repeat;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.15) 25%,
+    rgba(0, 0, 0, 0) 45%
+  );
+  pointer-events: none;
 }
 
 .hero__inner {
   position: relative;
+  z-index: 1;  
   max-width: var(--page-width);
   height: 100%;
   margin: 0 auto;
@@ -584,7 +598,7 @@
     height: auto;
     min-height: 0;
     padding: 48px 0;
-    background-position: 60% top;
+    background-position:60% bottom;
   }
 
   .hero__card {

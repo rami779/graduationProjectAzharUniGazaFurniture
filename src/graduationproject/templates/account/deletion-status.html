@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deletion request | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;500;600&family=Inter:wght@400&family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/account.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+  <script src="{% static 'js/layout.js' %}"></script>
+</head>
+<body class="acc-page acc-page--deletion-status" data-page="deletion-status">
+  <site-header search></site-header>
+
+  <main class="status-main" id="main">
+    <section class="status-box" id="statusBox" aria-live="polite"></section>
+  </main>
+
+  <site-footer></site-footer>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/account.js' %}"></script>
+</body>
+</html>

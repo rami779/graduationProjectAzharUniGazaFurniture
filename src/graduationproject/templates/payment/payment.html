@@ -1,0 +1,162 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;600&family=Inter:wght@400;600&family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/payment.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script>
+    /* Payment needs an account: visitors go to login */
+    (function () {
+      var L = window.NestroLayout;
+      if (L && L.role === "visitor") {
+        var here = window.NESTRO_CONFIG ? location.pathname : location.pathname.split("/").pop();
+        location.replace(L.LINKS.login + "?next=" + encodeURIComponent(here + location.search));
+      }
+    })();
+  </script>
+</head>
+<body class="checkout-page pay-page" data-page="payment">
+  <header class="site-header co-header pay-header">
+    <div class="site-header__inner">
+      <a class="site-header__logo" id="coLogo" href="{% url 'home' %}" aria-label="Nestro Home — home page">
+        <span id="coLogoIcon"></span>
+        <span class="brand">Nestro Home</span>
+      </a>
+      <a class="co-header__help" id="coHelp" href="{% url 'contact' %}">Need Help ?</a>
+    </div>
+  </header>
+
+  <main class="co-main">
+    <nav class="co-stepper" aria-label="Checkout progress">
+      <a class="co-step co-step--done" id="stepCart" href="{% url 'cart' %}">
+        <span class="co-step__circle"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8.5 7.2 13.5 18 2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="co-step__label">Cart</span>
+      </a>
+      <span class="co-step__line"></span>
+      <a class="co-step co-step--done" id="stepCheckout" href="{% url 'checkout' %}">
+        <span class="co-step__circle"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8.5 7.2 13.5 18 2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="co-step__label">Checkout</span>
+      </a>
+      <span class="co-step__line"></span>
+      <div class="co-step co-step--current" aria-current="step">
+        <span class="co-step__circle">3</span>
+        <span class="co-step__label">Payment</span>
+      </div>
+      <span class="co-step__line"></span>
+      <div class="co-step">
+        <span class="co-step__circle">4</span>
+        <span class="co-step__label">Confirmation</span>
+      </div>
+    </nav>
+
+    <div class="co-reserve" role="timer" aria-live="off">
+      <svg class="co-reserve__icon" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="2.4"/>
+        <path d="M14 7v7.5l4.5 3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <p class="co-reserve__text">Your items are reserved for <strong id="reservationTime">15:00 min</strong></p>
+    </div>
+
+    <div class="co-layout">
+      <section class="pay-card" aria-labelledby="payTitle">
+        <header class="pay-card__head">
+          <svg viewBox="0 0 41 31" aria-hidden="true"><rect width="41" height="31" rx="5" fill="currentColor"/><rect y="7" width="41" height="5" fill="#fff"/><rect x="29" y="22" width="7" height="3" rx="1.5" fill="#fff"/></svg>
+          <div>
+            <h1 id="payTitle">Payment Details</h1>
+            <p>Pay securely with your credit or debit card</p>
+          </div>
+        </header>
+
+        <p class="pay-method">
+          <svg viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1" y="1" width="26" height="20" rx="3"/><path d="M1 7h26M18 15h5" stroke-linecap="round"/></svg>
+          Credit or debit card
+        </p>
+
+        <form class="pay-form" id="payForm" novalidate>
+          <div class="pay-field">
+            <label class="pay-label" for="cardName">Cardholder name <span class="req">*</span></label>
+            <input class="pay-input" id="cardName" name="cardName" type="text" autocomplete="cc-name" maxlength="60" placeholder="Name on card">
+          </div>
+
+          <div class="pay-field">
+            <label class="pay-label" for="cardNumber">Card number <span class="req">*</span></label>
+            <div class="pay-input-wrap">
+              <input class="pay-input" id="cardNumber" name="cardNumber" type="text" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="&#8226;&#8226;&#8226;&#8226;  &#8226;&#8226;&#8226;&#8226;  &#8226;&#8226;&#8226;&#8226;  &#8226;&#8226;&#8226;&#8226;">
+              <svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="3"/><path d="M1 6.5h24M16 13.5h5" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="pay-row">
+            <div class="pay-field">
+              <label class="pay-label" for="cardExpiry">Expiry date <span class="req">*</span></label>
+              <input class="pay-input" id="cardExpiry" name="cardExpiry" type="text" inputmode="numeric" autocomplete="cc-exp" maxlength="7" placeholder="MM / YY">
+            </div>
+            <div class="pay-field">
+              <label class="pay-label" for="cardCvc">CVC <span class="req">*</span></label>
+              <div class="pay-input-wrap">
+                <input class="pay-input" id="cardCvc" name="cardCvc" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="&#8226;&#8226;&#8226;">
+                <span class="pay-tip" tabindex="0" aria-label="What is CVC?">
+                  <svg viewBox="0 0 17 17" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="7.7" stroke="currentColor" stroke-width="1.2"/><path d="M8.5 7.5v4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8.5" cy="5.2" r=".9" fill="currentColor"/></svg>
+                  <span class="pay-tip__text" role="tooltip">The 3 digits on the back of your card (4 digits on the front for American Express).</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <p class="pay-secure">
+            <svg viewBox="0 0 27 30" aria-hidden="true"><path d="M13.5 1 25 5.5v8.3c0 7-4.8 12.8-11.5 15.2C6.8 26.6 2 20.8 2 13.8V5.5z" fill="#8c8c8c"/><path d="M8.5 15l3.4 3.4L18.8 11" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Your cart details are securely processed by our payment providor
+          </p>
+
+          <button class="pay-btn" type="submit">
+            <svg viewBox="0 0 22 27" aria-hidden="true"><path d="M5 11V7.5a6 6 0 0 1 12 0V11" fill="none" stroke="currentColor" stroke-width="3"/><rect y="11" width="22" height="16" rx="2.5" fill="currentColor"/></svg>
+            <span id="payAmount">Pay</span>
+            <span class="pay-btn__spin" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <a class="pay-back" id="backToReview" href="{% url 'checkout' %}">
+          <svg viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9H2M9 1.5 1.5 9 9 16.5"/></svg>
+          <span>Back to review</span>
+        </a>
+      </section>
+
+      <aside class="co-summary" aria-labelledby="sumTitle">
+        <header class="co-summary__head">
+          <h2 id="sumTitle">Order Summary</h2>
+          <span class="co-summary__count" id="itemCount">0 Items</span>
+          <a class="co-summary__edit" id="editCart" href="{% url 'cart' %}">Edit Cart</a>
+        </header>
+        <ul class="co-items" id="itemList"></ul>
+        <dl class="co-totals">
+          <div class="co-totals__row"><dt>Subtotal</dt><dd id="subtotal">$0.00</dd></div>
+          <div class="co-totals__row"><dt>Shipping fees</dt><dd id="shippingFees">$0.00</dd></div>
+          <div class="co-totals__row co-totals__row--total"><dt>Total</dt><dd id="total">$0.00</dd></div>
+        </dl>
+        <div class="pay-ship">
+          <svg viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 26s-9.5-8.6-9.5-15.5a9.5 9.5 0 0 1 19 0C21.5 17.4 12 26 12 26z" stroke-linejoin="round"/><circle cx="12" cy="10.5" r="3.3"/></svg>
+          <p id="shipTo"></p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="co-footer">Copyright © 2026 Nestro.com. All rights reserved.</footer>
+
+  <div class="pay-wait" id="payWait" role="status" aria-label="Checking your card" hidden>
+    <div class="pay-wait__ring"></div>
+  </div>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/payment.js' %}"></script>
+</body>
+</html>

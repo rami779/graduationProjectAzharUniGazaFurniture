@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmation | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;600&family=Inter:wght@400;600&family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/payment.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script>
+    /* Payment needs an account: visitors go to login */
+    (function () {
+      var L = window.NestroLayout;
+      if (L && L.role === "visitor") {
+        var here = window.NESTRO_CONFIG ? location.pathname : location.pathname.split("/").pop();
+        location.replace(L.LINKS.login + "?next=" + encodeURIComponent(here + location.search));
+      }
+    })();
+  </script>
+</head>
+<body class="checkout-page pay-page" data-page="confirmation">
+  <site-header search></site-header>
+
+  <main class="oc-main">
+    <nav class="co-stepper" aria-label="Checkout progress">
+      <div class="co-step co-step--done"><span class="co-step__circle"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8.5 7.2 13.5 18 2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="co-step__label">Cart</span></div>
+      <span class="co-step__line"></span>
+      <div class="co-step co-step--done"><span class="co-step__circle"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8.5 7.2 13.5 18 2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="co-step__label">Checkout</span></div>
+      <span class="co-step__line"></span>
+      <div class="co-step co-step--done"><span class="co-step__circle"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8.5 7.2 13.5 18 2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="co-step__label">Payment</span></div>
+      <span class="co-step__line"></span>
+      <div class="co-step co-step--done"><span class="co-step__circle"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8.5 7.2 13.5 18 2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="co-step__label">Confirmation</span></div>
+    </nav>
+
+    <section class="oc-card" aria-labelledby="ocTitle">
+      <div class="oc-ok" aria-hidden="true"><svg viewBox="0 0 46 36" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l13 13L43 4"/></svg></div>
+      <h1 id="ocTitle">Thank you ! Your order has been placed</h1>
+      <p class="oc-number">Order Number : <b id="ocNumber"></b></p>
+
+      <div class="oc-box">
+        <div><span>Amount paid</span><strong id="ocAmount"></strong></div>
+        <div><span>Order status</span><span class="oc-pill oc-pill--pending">Pending</span></div>
+        <div><span>Payment status</span><span class="oc-pill oc-pill--paid">Paid</span></div>
+      </div>
+
+      <div class="oc-items">
+        <h2>Order items</h2>
+        <div id="ocItems"></div>
+      </div>
+
+      <div class="oc-actions">
+        <a class="oc-btn oc-btn--fill" id="ocView" href="{% url 'order_details' %}">View Order</a>
+        <a class="oc-btn oc-btn--line" id="ocShop" href="{% url 'shop' %}">Continue Shopping</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="co-footer">Copyright © 2026 Nestro.com. All rights reserved.</footer>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/payment.js' %}"></script>
+</body>
+</html>

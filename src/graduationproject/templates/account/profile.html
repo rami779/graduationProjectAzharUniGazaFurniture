@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;500;600&family=Inter:wght@400&family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/account.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+  <script src="{% static 'js/layout.js' %}"></script>
+</head>
+<body class="acc-page acc-page--profile" data-page="profile">
+  <site-header search></site-header>
+
+  <div class="acc-shell">
+    <main class="acc-main" id="main">
+      <h1 class="acc-welcome" data-welcome>Welcome Back</h1>
+      <div class="acc-grid">
+        <aside class="acc-sidebar" data-account-sidebar data-active="profile"></aside>
+
+        <div class="acc-content">
+          <section class="acc-card profile-card" aria-labelledby="infoTitle">
+            <h2 class="acc-card__title" id="infoTitle"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12.5" fill="currentColor"/><circle cx="15" cy="11.5" r="4.4" fill="#fff"/><path d="M7.4 23.2c1.6-3.4 4.4-5.1 7.6-5.1s6 1.7 7.6 5.1A11.2 11.2 0 0 1 15 26.3a11.2 11.2 0 0 1-7.6-3.1z" fill="#fff"/></svg>Personal information</h2>
+            <form class="profile-form" id="profileForm" novalidate>
+              <div class="acc-field">
+                <label class="acc-label" for="username">Username <span class="req">*</span></label>
+                <input class="acc-input" id="username" name="username" autocomplete="name" maxlength="60" required>
+              </div>
+              <div class="acc-field">
+                <label class="acc-label" for="email">Email</label>
+                <div class="acc-input-wrap">
+                  <input class="acc-input" id="email" name="email" type="email" readonly aria-describedby="emailHint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="11" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/></svg>
+                </div>
+                <p class="acc-hint" id="emailHint">Your email address can’t be changed.</p>
+              </div>
+              <div class="acc-field" style="margin-top:28px">
+                <label class="acc-label" for="phone">Phone number <span class="opt">(Optional)</span></label>
+                <input class="acc-input" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="Enter your Phone Number">
+              </div>
+              <div class="acc-actions">
+                <button class="acc-btn acc-btn--outline" type="button" id="profileCancel">Cancel</button>
+                <button class="acc-btn acc-btn--green" type="submit">Save changes</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="acc-card profile-card" aria-labelledby="secTitle">
+            <h2 class="acc-card__title" id="secTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="11" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/></svg>Security</h2>
+            <div class="security-row">
+              <div>
+                <h3>Password</h3>
+                <p>To keep your account safe, password changes are handled by our support team.</p>
+              </div>
+              <a class="acc-btn acc-btn--outline" id="emailSupport" href="#"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="18" height="13" rx="1.5"/><path d="M2.5 5.5L11 12l8.5-6.5"/></svg>Email Support</a>
+            </div>
+            <div class="security-steps">
+              <p class="security-steps__lead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="11" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/></svg>We will never ask for your current password.</p>
+              <ol>
+                <li>Email <b data-support-email>NestroHome.Help@gmail.com</b> from the address registered on your account.</li>
+                <li>Our team will verify your identity securely.</li>
+                <li>We will help you change your password.</li>
+              </ol>
+            </div>
+          </section>
+
+          <section class="acc-card danger-card" aria-labelledby="delTitle">
+            <div>
+              <h3 id="delTitle">Delete Account</h3>
+              <p>Send a request to delete your account. Our team will review it.</p>
+            </div>
+            <a class="danger-link" id="deleteAccountLink" href="{% url 'delete_account' %}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 2.5h6l1 1.5h4.5v2.5h-17V4H8zM5 8h14l-1.2 13.2a1.6 1.6 0 0 1-1.6 1.3H7.8a1.6 1.6 0 0 1-1.6-1.3zm4.2 3v8h1.8v-8zm3.8 0v8h1.8v-8z"/></svg>Delete my account</a>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div class="acc-panel" aria-hidden="true">
+      <div class="acc-panel__frame">
+        <img class="acc-panel__img" src="{% static 'assets/images/account-side-panel.jpg' %}" width="353" height="688" alt="">
+      </div>
+    </div>
+  </div>
+
+  <site-footer></site-footer>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/account.js' %}"></script>
+</body>
+</html>

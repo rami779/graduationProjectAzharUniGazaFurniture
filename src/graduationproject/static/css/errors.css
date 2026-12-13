@@ -1,0 +1,185 @@
+/* Nestro Home — error and status pages
+   404, 500, 403, Something went wrong, Account suspended, Session expired, No internet */
+
+.err-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--color-white);
+  color: var(--color-brown);
+  font-family: var(--font-poppins);
+}
+
+.err-main {
+  flex: 1;
+  padding: 61px 24px 80px;
+}
+
+/*  Card  */
+.err-card {
+  max-width: 691px;
+  margin: 0 auto;
+  padding: 46px 40px 93px;
+  border: 1px solid #adadad;
+  background: var(--color-white);
+  text-align: center;
+}
+
+.err-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 136px;
+  height: 136px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--color-cream);
+  color: var(--color-brown);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.err-badge svg { display: block; }
+
+.err-title {
+  margin: 22px 0 0;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 42px;
+}
+
+.err-text {
+  max-width: 560px;
+  margin: 39px auto 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 31px;
+}
+
+.err-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 43px;
+  margin-top: 50px;
+}
+
+.err-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 218px;
+  height: 58px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-brown);
+  color: var(--color-white);
+  font-family: var(--font-poppins);
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.err-btn:hover { background: var(--color-brown-hover); transform: translateY(-2px); }
+.err-btn--lg { min-width: 276px; }
+
+/* Something went wrong, Session expired, No internet (icon in the circle) */
+.err-card--icon .err-title { margin-top: 19px; }
+.err-card--icon .err-text { margin-top: 36px; font-size: 22px; line-height: 33px; }
+.err-card--icon .err-actions { margin-top: 61px; }
+.err-card--icon { padding-bottom: 84px; }
+
+/* Try Again pressed while still offline */
+.err-btn.is-shake { animation: err-shake 0.4s ease; }
+
+@keyframes err-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/*  Account suspended  */
+.err-card--wide {
+  max-width: 1167px;
+  padding: 72px 44px 84px;
+}
+
+.err-card--wide .err-badge {
+  width: 125px;
+  height: 125px;
+}
+
+.err-card--wide .err-title {
+  margin-top: 32px;
+  font-size: 40px;
+  line-height: 52px;
+}
+
+.err-subtitle {
+  margin: 20px 0 0;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 36px;
+}
+
+.err-note {
+  max-width: 600px;
+  margin: 48px auto 0;
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 27px;
+}
+
+.err-reason {
+  max-width: 1070px;
+  min-height: 171px;
+  margin: 64px auto 0;
+  padding: 13px 24px 24px;
+  border-radius: 12px;
+  background: var(--color-cream);
+}
+
+.err-reason__title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 44px;
+}
+
+.err-reason__text {
+  margin: 23px 0 0;
+  font-size: 24px;
+  line-height: 34px;
+  overflow-wrap: anywhere;
+}
+
+.err-card--wide .err-actions { margin-top: 152px; }
+.err-card--wide .err-btn { min-width: 260px; }
+
+/*  Smaller screens  */
+@media (max-width: 760px) {
+  .err-main { padding: 40px 16px 64px; }
+  .err-card,
+  .err-card--wide { padding: 36px 20px 48px; }
+  .err-badge,
+  .err-card--wide .err-badge { width: 112px; height: 112px; font-size: 26px; }
+  .err-title,
+  .err-card--wide .err-title { font-size: 26px; line-height: 36px; }
+  .err-subtitle { font-size: 20px; line-height: 30px; }
+  .err-text,
+  .err-card--icon .err-text { margin-top: 24px; font-size: 17px; line-height: 27px; }
+  .err-note { margin-top: 28px; font-size: 16px; line-height: 25px; }
+  .err-reason { margin-top: 36px; min-height: 0; padding: 16px; }
+  .err-reason__title { font-size: 24px; line-height: 34px; }
+  .err-reason__text { margin-top: 12px; font-size: 18px; line-height: 27px; }
+  .err-actions,
+  .err-card--icon .err-actions,
+  .err-card--wide .err-actions { flex-direction: column; gap: 16px; margin-top: 36px; }
+  .err-btn,
+  .err-btn--lg,
+  .err-card--wide .err-btn { width: 100%; min-width: 0; }
+}

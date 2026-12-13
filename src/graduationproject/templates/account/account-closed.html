@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account closed | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;500;600&family=Inter:wght@400&family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/account.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+  <script src="{% static 'js/layout.js' %}"></script>
+</head>
+<body class="acc-page acc-page--account-closed" data-page="account-closed">
+  <header class="plain-header">
+    <div class="plain-header__inner">
+      <a class="plain-header__logo" href="{% url 'home' %}" aria-label="Nestro Home — home page"><span class="brand">Nestro Home</span></a>
+    </div>
+  </header>
+
+  <main class="status-main" id="main" style="padding-top:61px">
+    <section class="status-box closed-box">
+      <div class="status-box__icon status-box__icon--green"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 33l13 13 27-28"/></svg></div>
+      <h1>Your account has been closed</h1>
+      <p class="status-box__text">Eligible data has been deleted or anonymized. Some records are kept as required by law.</p>
+      <a class="acc-btn acc-btn--brown" id="newAccount" href="{% url 'register' %}">Create new account</a>
+    </section>
+  </main>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/account.js' %}"></script>
+</body>
+</html>

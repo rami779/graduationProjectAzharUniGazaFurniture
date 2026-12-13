@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;500;600&family=Inter:wght@400&family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/account.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+  <script src="{% static 'js/layout.js' %}"></script>
+</head>
+<body class="acc-page acc-page--orders" data-page="orders">
+  <site-header search></site-header>
+
+  <div class="acc-shell">
+    <main class="acc-main" id="main">
+      <div class="acc-grid">
+        <aside class="acc-sidebar" data-account-sidebar data-active="orders"></aside>
+
+        <div class="acc-content">
+          <h1 class="acc-title">My Orders</h1>
+          <p class="acc-sub">Your past and current orders. Amounts and addresses stay as they were when you placed each order.</p>
+
+          <div class="order-filters" id="orderFilters" role="group" aria-label="Filter orders by status">
+            <button class="order-filter is-active" type="button" data-filter="all" aria-pressed="true">All</button><button class="order-filter" type="button" data-filter="pending" aria-pressed="false">Pending</button><button class="order-filter" type="button" data-filter="processing" aria-pressed="false">Processing</button><button class="order-filter" type="button" data-filter="shipping" aria-pressed="false">Shipping</button><button class="order-filter" type="button" data-filter="delivered" aria-pressed="false">Delivered</button><button class="order-filter" type="button" data-filter="completed" aria-pressed="false">Completed</button><button class="order-filter" type="button" data-filter="cancelled" aria-pressed="false">Cancelled</button>
+          </div>
+
+          <div class="order-list" id="orderList"></div>
+          <nav class="pager" id="pager" aria-label="Orders pages" hidden></nav>
+
+          <div class="empty-box" id="ordersEmpty" hidden>
+            <svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" aria-hidden="true"><circle cx="42" cy="44" r="27"/><path d="M72 8 12 78"/></svg>
+            <p>There are no orders yet</p>
+            <a class="acc-btn acc-btn--brown" id="goShop" href="{% url 'shop' %}">Go to the Shop</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="acc-panel" aria-hidden="true">
+      <div class="acc-panel__frame">
+        <img class="acc-panel__img" src="{% static 'assets/images/account-side-panel.jpg' %}" width="353" height="688" alt="">
+      </div>
+    </div>
+  </div>
+
+  <site-footer></site-footer>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/account.js' %}"></script>
+</body>
+</html>
