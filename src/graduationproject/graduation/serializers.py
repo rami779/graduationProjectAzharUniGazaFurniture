@@ -6,7 +6,8 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, Color, OrderDetail,
                      OrderHeader, OrderIssue, Payment, Product, ProductImage, ProductVariant, Review,
                      ApplicationDocument, DesignerApplication, DesignerAvailability, PortfolioItem, 
-                     PortfolioMedia, DesignerStatusHistory)
+                     PortfolioMedia, DesignerStatusHistory, AnswerOption, Consultation, Question,
+                     ConsultationFile, ConsultationMessage)
 from datetime import timedelta
 from django.db.models import F
 from django.utils import timezone
@@ -747,3 +748,131 @@ class ModeratePortfolioSerializer(serializers.Serializer):
 
 class RemoveMediaSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=1000)
+
+class IntakeOptionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AnswerOption
+        fields = ('id', 'text', 'is_exclusive')
+
+
+class IntakeQuestionSerializer(serializers.ModelSerializer):
+    options = IntakeOptionSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Question
+        fields = ('id', 'text', 'question_type', 'is_required', 'min_choices', 'max_choices', 'max_length', 'shown_if_option', 'options')
+        read_only_fields = fields
+
+
+class IntakeAnswerSerializer(serializers.Serializer):
+    question = serializers.IntegerField()
+    options = serializers.ListField(child=serializers.IntegerField(), required=False, max_length=30)
+    text = serializers.CharField(required=False, allow_blank=True, max_length=5000)
+
+
+class ConsultationRequestSerializer(serializers.Serializer):
+    designer = serializers.IntegerField()
+    answers = IntakeAnswerSerializer(many=True)
+
+    def validate_answers(self, value):
+        if len(value) > 30:
+            raise serializers.ValidationError('Too many answers.')
+        return value
+
+
+def person(user, fallback):
+    return {'id': user.id, 'name': user.get_full_name().strip() or fallback}   
+
+
+class ConsultationListSerializer(serializers.ModelSerializer):
+    customer = serializers.SerializerMethodField()
+    designer = serializers.SerializerMethodField()
+    status_label = serializers.CharField(source='get_status_display', read_only=True)
+    payment_status_label = serializers.CharField(source='get_payment_status_display', read_only=True)
+
+    class Meta:
+        model = Consultation
+        fields = ('id', 'customer', 'designer', 'status', 'status_label',
+                  'payment_status', 'payment_status_label', 'created_at')
+
+    def get_customer(self, obj):
+        return person(obj.customer, 'Customer')
+
+    def get_designer(self, obj):
+        return person(obj.designer, 'Designer')
+
+
+class ConsultationDetailSerializer(ConsultationListSerializer):
+    answers = serializers.SerializerMethodField()
+
+    class Meta(ConsultationListSerializer.Meta):
+        fields = ConsultationListSerializer.Meta.fields + ('answers',)
+
+    def get_answers(self, obj):
+        grouped = {}
+        for row in obj.answers.all():            
+            entry = grouped.setdefault(row.question_id, {
+                'question': row.question_id, 'question_text': row.question_text_snapshot,
+                'answers': []})
+            entry['answers'].append(row.answer_text)
+        return list(grouped.values())
+
+PROJECT_FILE_SIGNATURES = {
+    '.pdf': lambda head: head.startswith(b'%PDF'),
+    '.png': lambda head: head.startswith(b'\x89PNG'),
+    '.jpg': lambda head: head.startswith(b'\xff\xd8\xff'),
+    '.jpeg': lambda head: head.startswith(b'\xff\xd8\xff'),
+    '.webp': lambda head: head[:4] == b'RIFF' and head[8:12] == b'WEBP',
+    '.docx': lambda head: head.startswith(b'PK\x03\x04'),
+    '.xlsx': lambda head: head.startswith(b'PK\x03\x04'),
+}
+MAX_PROJECT_FILE_BYTES = 10 * 1024 * 1024
+
+
+def validate_project_file(upload):
+    name = (upload.name or 'file')[:60]
+    extension = os.path.splitext(name.lower())[1]
+    check = PROJECT_FILE_SIGNATURES.get(extension)
+    if check is None:
+        raise serializers.ValidationError(
+            f'"{name}": only PDF, JPG, PNG, WebP, DOCX or XLSX files are accepted.')
+    if upload.size > MAX_PROJECT_FILE_BYTES:
+        raise serializers.ValidationError(f'"{name}" is larger than 10 MB.')
+    head = upload.read(12)
+    upload.seek(0)
+    if not check(head):
+        raise serializers.ValidationError(f'"{name}" does not look like a valid {extension[1:].upper()} file.')
+
+
+class SendMessageSerializer(serializers.Serializer):
+    body = serializers.CharField(max_length=2000)
+
+
+class ConsultationMessageSerializer(serializers.ModelSerializer):
+    sender = serializers.SerializerMethodField()
+    mine = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ConsultationMessage
+        fields = ('id', 'sender', 'mine', 'body', 'created_at')      
+    def get_sender(self, obj):
+        return person(obj.sender, 'User')
+
+    def get_mine(self, obj):
+        return obj.sender_id == self.context['request'].user.id
+
+
+class UploadFilesSerializer(serializers.Serializer):
+    files = serializers.ListField(
+        child=serializers.FileField(validators=[validate_project_file]),
+        min_length=1, max_length=5, allow_empty=False)
+
+
+class ConsultationFileSerializer(serializers.ModelSerializer):
+    uploader = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ConsultationFile
+        fields = ('id', 'file_name', 'file_type', 'file_size', 'uploader', 'created_at')   
+    def get_uploader(self, obj):
+        return person(obj.uploader, 'User')
