@@ -7,7 +7,7 @@ from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, 
                      OrderHeader, OrderIssue, Payment, Product, ProductImage, ProductVariant, Review,
                      ApplicationDocument, DesignerApplication, DesignerAvailability, PortfolioItem, 
                      PortfolioMedia, DesignerStatusHistory, AnswerOption, Consultation, Question,
-                     ConsultationFile, ConsultationMessage)
+                     ConsultationFile, ConsultationMessage, ConsultationTerms)
 from datetime import timedelta
 from django.db.models import F
 from django.utils import timezone
@@ -876,3 +876,37 @@ class ConsultationFileSerializer(serializers.ModelSerializer):
         fields = ('id', 'file_name', 'file_type', 'file_size', 'uploader', 'created_at')   
     def get_uploader(self, obj):
         return person(obj.uploader, 'User')
+
+class TermsProposalSerializer(serializers.Serializer):
+    price = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal('1.00'), max_value=Decimal('50000.00'))
+    currency = serializers.ChoiceField(choices=Product.Currency.choices, default=Product.Currency.USD)
+    scope = serializers.CharField(min_length=10, max_length=2000)
+    duration = serializers.CharField(max_length=100)
+    deliverables = serializers.CharField(min_length=5, max_length=2000)
+    scheduling_details = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+
+
+class TermsAcceptSerializer(serializers.Serializer):
+    version_number = serializers.IntegerField(min_value=1)
+
+
+class TermsSerializer(serializers.ModelSerializer):
+    status_label = serializers.CharField(source='get_status_display', read_only=True)
+    proposed_by = serializers.SerializerMethodField()
+    accepted_by = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ConsultationTerms
+        fields = ('version_number', 'price', 'currency', 'scope', 'duration', 'deliverables',
+                  'scheduling_details', 'status', 'status_label', 'proposed_by', 'accepted_by',
+                  'created_at')
+
+    def _role(self, user_id):
+        return 'designer' if user_id == self.context['consultation'].designer_id else 'customer'
+
+    def get_proposed_by(self, obj):
+        return self._role(obj.proposed_by_id)
+
+    def get_accepted_by(self, obj):
+        rows = sorted(obj.acceptances.all(), key=lambda a: a.accepted_at)
+        return [{'role': self._role(a.user_id), 'accepted_at': a.accepted_at} for a in rows]
