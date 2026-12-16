@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Interior Designers | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/designers.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+</head>
+<body>
+
+  <!-- Header -->
+  <site-header active="designers" search></site-header>
+
+  <main class="dsg" id="designersPage">
+
+    <!-- Hero  -->
+    <section class="dsg-hero" aria-labelledby="dsgTitle">
+      <div class="dsg-hero__inner">
+        <h1 class="dsg-hero__title" id="dsgTitle">Explore Interior Designers</h1>
+
+        <div class="dsg-hero__intro">
+          <img class="dsg-hero__avatars" src="{% static 'assets/images/designers/hero-avatars.png' %}" width="140" height="52" alt="">
+          <p class="dsg-hero__text">Browse approved designers, explore their portfolios, and choose the one who can best help you design your space</p>
+        </div>
+
+        <form class="dsg-search" id="dsgSearchForm" role="search" autocomplete="off">
+          <svg class="dsg-search__icon" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="12.5" cy="12.5" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19 19l5.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <label class="visually-hidden" for="dsgSearchInput">Search designers by name or speciality</label>
+          <input class="dsg-search__input" id="dsgSearchInput" name="q" type="search" placeholder="Search designers by name or speciality">
+        </form>
+
+        <a class="dsg-hero__link" id="dsgStylesLink" href="{% url 'styles' %}">Looking for inspiration?&nbsp; Discover My Style</a>
+      </div>
+    </section>
+
+    <div class="dsg-body">
+
+      <!-- Sidebar -->
+      <aside class="dsg-filters" id="dsgFilters" aria-label="Sort and filters">
+        <div class="dsg-filters__head">
+          <h2 class="dsg-filters__title">Sort & Filters</h2>
+          <button class="dsg-filters__toggle" type="button" id="dsgFiltersToggle" aria-expanded="false" aria-controls="dsgFiltersPanel">Show filters</button>
+        </div>
+
+        <div class="dsg-filters__panel" id="dsgFiltersPanel">
+          <div class="dsg-active">
+            <button class="dsg-active__clear" type="button" id="dsgClearFilters">Clear Filters</button>
+            <p class="dsg-active__empty" id="dsgNoFilters">Add some filters</p>
+            <ul class="dsg-chips" id="dsgChips"></ul>
+          </div>
+
+          <section class="dsg-group" id="dsgSpecGroup" aria-labelledby="dsgSpecTitle">
+            <h3 class="dsg-group__title" id="dsgSpecTitle">Specialization</h3>
+            <div class="dsg-options" id="dsgSpecOptions"></div>
+            <button class="dsg-more" type="button" id="dsgSpecMore" aria-expanded="false">
+              <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Show more</span>
+            </button>
+          </section>
+
+          <section class="dsg-group dsg-group--style" aria-labelledby="dsgStyleTitle">
+            <h3 class="dsg-group__title" id="dsgStyleTitle">Style</h3>
+            <div id="dsgStyleGroups"></div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Designers -->
+      <section class="dsg-results" aria-label="Designers">
+        <ul class="dsg-list" id="dsgList"></ul>
+
+        <div class="dsg-empty" id="dsgEmpty" role="status" hidden>
+          <svg class="dsg-empty__icon" viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><circle cx="36" cy="38" r="23" fill="none" stroke="currentColor" stroke-width="6"/><path d="M8 66L66 6" stroke="currentColor" stroke-width="6" stroke-linecap="square"/></svg>
+          <p class="dsg-empty__title" id="dsgEmptyTitle"></p>
+          <p class="dsg-empty__text" id="dsgEmptyText"></p>
+        </div>
+
+        <!-- Pages: hover only for now -->
+        <nav class="dsg-pager" id="dsgPager" aria-label="Pages">
+          <button class="dsg-pager__arrow" type="button" disabled>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13 8H3M7.5 3.5L3 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Previous
+          </button>
+          <button type="button" aria-current="page">1</button>
+          <button type="button">2</button>
+          <button type="button">3</button>
+          <span class="dsg-pager__gap" aria-hidden="true">...</span>
+          <button type="button">115</button>
+          <button type="button">116</button>
+          <button class="dsg-pager__arrow" type="button">
+            Next
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </nav>
+      </section>
+    </div>
+
+    <!-- Track requests -->
+    <section class="dsg-track" aria-labelledby="dsgTrackTitle">
+      <div class="dsg-track__box">
+        <img class="dsg-track__img" src="{% static 'assets/images/Consultation/consultation-track.jpg' %}" width="450" height="311" alt="A designer and a client reviewing a project on a laptop">
+        <div class="dsg-track__content">
+          <h2 class="dsg-track__title" id="dsgTrackTitle">Already sent a consultation request ?</h2>
+          <p class="dsg-track__text">Track your requests and stay updated on their status.</p>
+          <a class="dsg-track__link" id="dsgTrackLink" href="{% url 'my_consultations' %}">
+            View my consultations
+            <svg viewBox="0 0 22 18" width="22" height="18" fill="none" aria-hidden="true"><path d="M1 9h19M12 1.5L20 9l-8 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <site-footer></site-footer>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/designers.js' %}"></script>
+</body>
+</html>

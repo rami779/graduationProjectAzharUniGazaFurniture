@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consultation Request | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;500;600&family=Inter:wght@400;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/consultation-request.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+</head>
+<body class="cr-page" data-page="consultation-request">
+
+  <site-header active="consultation" search></site-header>
+
+  <main class="cr">
+    <div class="cr__inner">
+      <a class="cr-back" id="crBack" href="{% url 'designers' %}">
+        <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M14.6 9H3.4M8.3 4.1L3.4 9l4.9 4.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to Designer Profile
+      </a>
+
+      <form class="cr-card cr-form" id="crForm" novalidate>
+        <h1 class="cr-form__title">Tell the designer about your project</h1>
+        <p class="cr-form__note">Fields marked * are required.</p>
+
+        <div class="cr-row">
+          <div class="cr-field" data-field="projectType">
+            <span class="cr-label" id="projectTypeLabel">Project type *</span>
+            <div class="cr-select" id="projectType">
+              <div class="cr-control">
+                <button class="cr-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="projectTypeLabel projectTypeValue" aria-describedby="projectTypeError"></button>
+                <span class="cr-value" id="projectTypeValue"></span>
+                <svg class="cr-chevron" viewBox="0 0 14 9" width="14" height="9" aria-hidden="true"><path d="M2 2l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <p class="cr-error" id="projectTypeError" hidden><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="currentColor"/><path d="M6 3v3.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><circle cx="6" cy="8.7" r=".75" fill="#fff"/></svg>Please choose project type</p>
+          </div>
+
+          <div class="cr-field" data-field="spaceTypes">
+            <span class="cr-label" id="spaceTypesLabel">Space type *</span>
+            <div class="cr-select" id="spaceTypes">
+              <div class="cr-control">
+                <button class="cr-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="spaceTypesLabel spaceTypesValue" aria-describedby="spaceTypesError"></button>
+                <span class="cr-value" id="spaceTypesValue"></span>
+                <svg class="cr-chevron" viewBox="0 0 14 9" width="14" height="9" aria-hidden="true"><path d="M2 2l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <p class="cr-error" id="spaceTypesError" hidden><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="currentColor"/><path d="M6 3v3.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><circle cx="6" cy="8.7" r=".75" fill="#fff"/></svg>Please choose space type</p>
+          </div>
+        </div>
+
+        <div class="cr-field cr-field--styles" data-field="styles">
+          <span class="cr-label" id="stylesLabel">Design styles preferences *</span>
+          <div class="cr-select cr-select--chips" id="styles">
+            <div class="cr-control">
+              <button class="cr-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="stylesLabel stylesCount" aria-describedby="stylesHint stylesError"></button>
+              <span class="cr-chips" id="stylesValue"></span>
+              <span class="cr-count" id="stylesCount">0 / 3</span>
+              <svg class="cr-chevron" viewBox="0 0 14 9" width="14" height="9" aria-hidden="true"><path d="M2 2l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <p class="cr-hint" id="stylesHint">Choose up to 3 styles. Search the list to find yours.</p>
+          <p class="cr-error" id="stylesError" hidden><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="currentColor"/><path d="M6 3v3.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><circle cx="6" cy="8.7" r=".75" fill="#fff"/></svg>Please choose up to 3 styles</p>
+        </div>
+
+        <div class="cr-field cr-field--budget" data-field="budget">
+          <label class="cr-label" for="budget">Budget *</label>
+          <input class="cr-input" id="budget" name="budget" type="text" maxlength="40" autocomplete="off" placeholder="Choose your budget" aria-describedby="budgetHint budgetError">
+          <div class="cr-messages">
+            <p class="cr-error" id="budgetError" hidden><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="currentColor"/><path d="M6 3v3.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><circle cx="6" cy="8.7" r=".75" fill="#fff"/></svg>Please choose your budget</p>
+            <p class="cr-hint" id="budgetHint">An estimate to help the designer. It isn't the consultation price.</p>
+          </div>
+        </div>
+
+        <div class="cr-field cr-field--details" data-field="details">
+          <label class="cr-label" for="details">Project details *</label>
+          <textarea class="cr-textarea" id="details" name="details" maxlength="2000" placeholder="Tell the designer more details about your project" aria-describedby="detailsError"></textarea>
+          <p class="cr-error" id="detailsError" hidden><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="currentColor"/><path d="M6 3v3.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><circle cx="6" cy="8.7" r=".75" fill="#fff"/></svg>Please tell the designer about your project</p>
+        </div>
+
+        <div class="cr-field cr-field--timing">
+          <label class="cr-label" for="timing">Preferred timing <span>(optional)</span></label>
+          <input class="cr-input" id="timing" name="timing" type="text" maxlength="80" autocomplete="off" placeholder="e.g. within the next two monthes">
+        </div>
+
+        <button class="cr-send" type="submit" data-opens-toast>
+          Send request
+          <svg viewBox="0 0 17 17" width="17" height="17" aria-hidden="true"><path d="M3.4 8.5h10.4M9.2 3.9l4.6 4.6-4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <site-footer></site-footer>
+
+  <!-- Figma "Frame 25": review before sending -->
+  <div class="cr-modal" id="reviewModal" hidden>
+    <div class="cr-modal__box cr-review" role="dialog" aria-modal="true" aria-labelledby="reviewTitle" aria-describedby="reviewText">
+      <button class="cr-modal__close" type="button" data-close aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <h2 class="cr-review__title" id="reviewTitle">Review your request</h2>
+      <p class="cr-review__text" id="reviewText"></p>
+      <dl class="cr-review__list" id="reviewList"></dl>
+      <div class="cr-review__actions">
+        <button class="cr-btn cr-btn--outline" type="button" data-close>Edit request</button>
+        <button class="cr-btn cr-btn--brown" type="button" id="confirmSend">Confirm and send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Figma "Frame 4 request not submited" -->
+  <div class="toast cr-toast" id="sendErrorToast" role="alert" hidden>
+    <span>Something went wrong. Please try again.</span>
+  </div>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/designers-data.js' %}"></script>
+  <script src="{% static 'js/account.js' %}"></script>
+  <script src="{% static 'js/consultation-request.js' %}"></script>
+</body>
+</html>

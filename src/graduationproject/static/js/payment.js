@@ -38,7 +38,8 @@
   };
 
   var CART_KEY = "nestroCart";
-  var ADDR_KEY = "nestroAddresses";
+  var ACCOUNT_ID = (window.NestroLayout && window.NestroLayout.accountId) || "";
+  var ADDR_KEY = "nestroAddresses" + (ACCOUNT_ID ? "." + ACCOUNT_ID : "");   /* own addresses for every account */
   var RESERVE_KEY = "nestroReservationEnd";
   var CHOSEN_KEY = "nestroCheckoutAddress";
   var ATTEMPT_KEY = "nestroPaymentAttempt";
@@ -322,7 +323,7 @@
     write(sessionStorage, LAST_ORDER_KEY, order);
     var placed = read(localStorage, PLACED_KEY);
     if (!Array.isArray(placed)) placed = [];
-    placed.push({ role: ROLE, order: order });
+    placed.push({ role: ROLE, account: ACCOUNT_ID, order: order });
     write(localStorage, PLACED_KEY, placed);
 
     /* the cart is paid: empty it and end the reservation */

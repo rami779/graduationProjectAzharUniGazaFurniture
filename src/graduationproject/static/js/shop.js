@@ -67,82 +67,10 @@
   var VISIBLE_OPTIONS = 5; //  "Show more"
   var VISIBLE_COLORS = 6;
 
-  /* Products 
-     Demo data. Later, change getProducts() to call the backend:
-       return fetch("/api/products/").then(function (r) { return r.json(); });
-     Every product needs these fields.
+  /* Products come from the backend: nestro_config.html → api.products.
+     Every product needs: id, name, type, room, price, oldPrice, stock ("in" | "low" | "out"),
+     material, shape, colors, rating, reviews, addedAt, img.
      "img" is optional: if the image is missing, the type image is shown. */
-  var P = function (name, type, room, price, oldPrice, stock, material, shape, colors, rating, reviews, img) {
-    return { name: name, type: type, room: room, price: price, oldPrice: oldPrice, stock: stock,
-      material: material, shape: shape, colors: colors, rating: rating, reviews: reviews, img: img };
-  };
-  var DEMO_PRODUCTS = [
-    // Living Room
-    P("Soft Summer Sofa", "sofas", "living-room", 700, 0, "in", "Fabric", "Straight", ["Beige", "Light brown", "Gray", "Black"], 5.0, "12.6k", "soft-summer-sofa.jpg"),
-    P("Luxury life Sofas", "sofas", "living-room", 850, 0, "low", "Velvet", "Curved", ["Beige", "Light brown", "Orange", "Gray"], 5.0, "15.6k", "luxury-life-sofa.jpg"),
-    P("Elegant Living Sectional", "sectionals", "living-room", 1100, 0, "out", "Performance", "L-shaped", ["Beige", "Gray", "Pink", "Cyan"], 5.0, "32.6k", "elegant-living-sectional.jpg"),
-    P("Cloud Leather Loveseat", "sofas", "living-room", 2650, 3100, "in", "Leather", "Straight", ["Brown", "Black"], 4.8, "3.1k"),
-    P("Velvet Wave Sectional", "sectionals", "living-room", 2400, 0, "low", "Velvet", "U-shaped", ["Green", "Blue", "Beige"], 4.7, "8.4k"),
-    P("Modular Comfort Sectional", "sectionals", "living-room", 1850, 2100, "in", "Fabric", "L-shaped", ["Gray", "Beige", "White"], 4.9, "6.7k"),
-    P("Oslo Lounge Chair", "lounge-chairs", "living-room", 420, 520, "in", "Velvet", "Curved", ["Blue", "Gray", "Beige"], 4.9, "6.2k"),
-    P("Round Oak Coffee Table", "living-tables", "living-room", 360, 0, "in", "Wood", "Circular", ["Light brown", "Brown"], 4.6, "2.3k"),
-    P("Stone Side Table", "living-tables", "living-room", 290, 0, "out", "Ceramic", "Circular", ["White", "Beige"], 4.5, "1.4k"),
-    P("Walnut Media Console", "tv-units", "living-room", 780, 0, "in", "Wood", "Rectangular", ["Brown", "Light brown"], 4.8, "4.9k"),
-    P("Linen Entry Bench", "benches", "living-room", 240, 0, "low", "Fabric", "Straight", ["Beige", "Gray"], 4.4, "980"),
-    P("Globe Pendant Light", "lighting", "living-room", 190, 240, "in", "Metal", "Circular", ["Light brown", "Black"], 4.7, "5.5k"),
-    P("Framed Wool Rug", "rugs", "living-room", 330, 0, "in", "Fabric", "Rectangular", ["Beige", "Gray"], 4.6, "2.8k"),
-    P("Textured Pillow Set", "pillows", "living-room", 60, 0, "in", "Fabric", "Square", ["Green", "Beige", "Brown"], 4.9, "11.2k"),
-    P("Round Wood Mirror", "mirrors", "living-room", 210, 0, "low", "Wood", "Circular", ["Light brown"], 4.8, "3.7k"),
-    P("Ceramic Floor Planter", "planters", "living-room", 75, 0, "in", "Ceramic", "Circular", ["Beige", "White"], 4.7, "4.1k"),
-
-    // Bedroom
-    P("Bedroom Reading Chair", "lounge-chairs", "bedroom", 380, 0, "low", "Fabric", "Curved", ["Beige", "Blue"], 4.5, "1.1k"),
-    P("Velvet Bed Bench", "benches", "bedroom", 320, 380, "in", "Velvet", "Straight", ["Pink", "Green", "Gray"], 4.7, "2.4k"),
-    P("Arch Floor Mirror", "mirrors", "bedroom", 260, 0, "in", "Wood", "Oval", ["Light brown", "Black"], 4.8, "5.1k"),
-    P("Soft Bedside Rug", "rugs", "bedroom", 140, 0, "in", "Fabric", "Oval", ["Beige", "White"], 4.6, "1.9k"),
-    P("Linen Pillow Pair", "pillows", "bedroom", 45, 0, "out", "Fabric", "Rectangular", ["White", "Beige", "Gray"], 4.4, "870"),
-    P("Bedside Table Lamp", "lighting", "bedroom", 95, 120, "in", "Ceramic", "Curved", ["White", "Beige"], 4.8, "3.6k"),
-    P("Bedroom TV Stand", "tv-units", "bedroom", 540, 0, "low", "Wood", "Rectangular", ["White", "Light brown"], 4.5, "1.2k"),
-    P("Cozy Bedroom Loveseat", "sofas", "bedroom", 690, 0, "in", "Velvet", "Curved", ["Pink", "Beige"], 4.7, "2.2k"),
-
-    // Dining & Kitchen
-    P("Rattan Dining Bench", "benches", "dining-kitchen", 310, 0, "in", "Rattan", "Straight", ["Light brown"], 4.4, "760"),
-    P("Oval Breakfast Table", "living-tables", "dining-kitchen", 1450, 0, "in", "Wood", "Oval", ["Brown", "Light brown"], 4.8, "3.3k"),
-    P("Kitchen Pendant Trio", "lighting", "dining-kitchen", 260, 320, "low", "Metal", "Circular", ["Black", "Light brown"], 4.6, "2.0k"),
-    P("Kitchen Runner Rug", "rugs", "dining-kitchen", 110, 0, "in", "Fabric", "Rectangular", ["Gray", "Beige"], 4.3, "640"),
-    P("Open Kitchen Shelves", "shelves", "dining-kitchen", 130, 0, "in", "Wood", "Rectangular", ["Light brown", "White"], 4.5, "1.6k"),
-    P("Herb Planter Set", "planters", "dining-kitchen", 55, 0, "out", "Ceramic", "Square", ["White", "Green"], 4.6, "2.7k"),
-
-    // Home Office
-    P("Floating Wall Shelves", "shelves", "home-office", 85, 0, "in", "Wood", "Rectangular", ["White", "Light brown"], 4.5, "1.9k"),
-    P("Desk Task Lamp", "lighting", "home-office", 75, 0, "in", "Metal", "Curved", ["Black", "White", "Green"], 4.5, "3.4k"),
-    P("Office Lounge Chair", "lounge-chairs", "home-office", 560, 640, "low", "Leather", "Curved", ["Brown", "Black"], 4.8, "2.5k"),
-    P("Office Accent Rug", "rugs", "home-office", 180, 0, "in", "Fabric", "Rectangular", ["Blue", "Gray"], 4.4, "820"),
-    P("Desk Planter", "planters", "home-office", 35, 0, "in", "Ceramic", "Circular", ["White", "Beige"], 4.7, "3.0k"),
-    P("Compact Media Shelf", "tv-units", "home-office", 470, 0, "out", "Metal", "Rectangular", ["Black"], 4.3, "540"),
-
-    // Outdoor
-    P("Patio Rattan Sofa", "sofas", "outdoor", 1250, 0, "in", "Rattan", "Straight", ["Light brown", "Beige"], 4.7, "2.0k"),
-    P("Garden Lounge Chair", "lounge-chairs", "outdoor", 330, 0, "out", "Rattan", "Curved", ["Light brown", "Gray"], 4.3, "870"),
-    P("Outdoor Coffee Table", "living-tables", "outdoor", 260, 300, "in", "Metal", "Square", ["Black", "Gray"], 4.4, "640"),
-    P("Patio Corner Sectional", "sectionals", "outdoor", 2900, 3400, "low", "Performance", "L-shaped", ["Gray", "Beige"], 4.8, "1.7k"),
-    P("Garden Bench", "benches", "outdoor", 290, 0, "in", "Wood", "Straight", ["Brown"], 4.5, "1.1k"),
-    P("Terracotta Planter", "planters", "outdoor", 65, 0, "in", "Ceramic", "Circular", ["Orange", "Light brown"], 4.6, "2.9k"),
-    P("Outdoor Pillow Set", "pillows", "outdoor", 70, 90, "in", "Performance", "Square", ["Blue", "White", "Green"], 4.5, "1.3k"),
-
-    // Gaming Room
-    P("Gamer Lounge Sofa", "sofas", "gaming-room", 980, 0, "in", "Performance", "Straight", ["Black", "Gray", "Blue"], 4.8, "4.4k"),
-    P("Gaming Media Wall", "tv-units", "gaming-room", 1150, 0, "low", "Wood", "Rectangular", ["Black", "Brown"], 4.6, "1.3k"),
-    P("LED Strip Shelf", "shelves", "gaming-room", 130, 0, "in", "Metal", "Straight", ["Black", "White"], 4.4, "2.1k"),
-    P("Gaming Floor Pouf", "pillows", "gaming-room", 95, 120, "in", "Leather", "Circular", ["Black", "Blue", "Green"], 4.6, "1.8k"),
-    P("Ambient Game Light", "lighting", "gaming-room", 150, 0, "out", "Metal", "Curved", ["Black", "Blue"], 4.7, "3.2k"),
-    P("Gaming Room Rug", "rugs", "gaming-room", 210, 0, "in", "Fabric", "Rectangular", ["Black", "Gray", "Blue"], 4.5, "990"),
-    P("Gamer U Sectional", "sectionals", "gaming-room", 3600, 0, "in", "Performance", "U-shaped", ["Black", "Gray"], 4.9, "2.6k")
-  ].map(function (p, i) {
-    p.id = i + 1;
-    p.addedAt = Date.UTC(2026, 0, 1) + ((i * 37) % 50) * 86400000 * 5; // demo date for "Newest"
-    return p;
-  });
 
   function getProducts() {
     // Django: products from the backend
@@ -151,9 +79,8 @@
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (data) { return Array.isArray(data) ? data : (data.results || data.products || []); });
     }
-    // now: demo products (shop.html?empty=shop shows the empty shop)
-    if (new URLSearchParams(location.search).get("empty") === "shop") return Promise.resolve([]);
-    return Promise.resolve(DEMO_PRODUCTS);
+    // no products API yet: the shop is empty
+    return Promise.resolve([]);
   }
 
   function detailsLink(id) {

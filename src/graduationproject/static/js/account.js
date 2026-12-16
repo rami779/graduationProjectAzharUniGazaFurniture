@@ -158,7 +158,8 @@
   }
 
   /*  Mock data (replace with the API later)  */
-  var KEY = "nestro.account." + ROLE;
+  var ACCOUNT_ID = LAYOUT.accountId || "";   /* email of a registered account, "" = demo account */
+  var KEY = LAYOUT.accountKey || "nestro.account." + ROLE;
 
   var P = {
     sofa: { pid: 1, name: "Soft Summer Sofa", attrs: "Beige · Fabric · Armchair", img: "cart/sofa.jpg" },
@@ -257,28 +258,42 @@
     ];
   }
 
+  /* A registered account starts empty: only what this user does is shown.
+     The sample data (seed) is for the demo accounts only. */
+  function emptyAccount() {
+    var s = (NESTRO.MockAuth && NESTRO.MockAuth.getSession()) || {};
+    return {
+      user: { fullName: s.name || "", email: s.email || ACCOUNT_ID, phone: "" },
+      orders: [], addresses: [], reviews: [], consultations: [],
+      consVersion: CONS_DATA_VERSION,
+      deletion: null
+    };
+  }
+  function initialData() { return ACCOUNT_ID ? emptyAccount() : seed(); }
+
   var store = {
     data: null,
     load: function () {
       try { this.data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { this.data = null; }
-      if (!this.data || !this.data.user) { this.data = seed(); this.save(); }
+      if (!this.data || !this.data.user) { this.data = initialData(); this.save(); }
       try {
         var placed = JSON.parse(localStorage.getItem("nestroPlacedOrders")) || [];
-        var mine = placed.filter(function (p) { return p.role === ROLE; });
+        var isMine = function (p) { return p.role === ROLE && (p.account || "") === ACCOUNT_ID; };
+        var mine = placed.filter(isMine);
         if (mine.length) {
           var data = this.data;
           mine.forEach(function (p) {
             if (!data.orders.some(function (o) { return o.id === p.order.id; })) data.orders.unshift(p.order);
           });
-          localStorage.setItem("nestroPlacedOrders", JSON.stringify(placed.filter(function (p) { return p.role !== ROLE; })));
+          localStorage.setItem("nestroPlacedOrders", JSON.stringify(placed.filter(function (p) { return !isMine(p); })));
           this.save();
         }
       } catch (e) { }
       /* ?demo=empty shows the empty pages, ?demo=reset brings the mock data back */
       var demo = param("demo");
-      if (demo === "reset") { this.data = seed(); this.save(); }
+      if (demo === "reset") { this.data = initialData(); this.save(); }
       /* CONS_DATA_VERSION: bump it when the mock consultations change so saved browser data is refreshed */
-      if (!Array.isArray(this.data.consultations) || this.data.consVersion !== CONS_DATA_VERSION) {
+      if (!ACCOUNT_ID && (!Array.isArray(this.data.consultations) || this.data.consVersion !== CONS_DATA_VERSION)) {
         this.data.consultations = seedConsultations(); this.data.consVersion = CONS_DATA_VERSION; this.save();
       }
       if (demo === "empty") { this.data.orders = []; this.data.addresses = []; this.data.reviews = []; this.data.consultations = []; }
