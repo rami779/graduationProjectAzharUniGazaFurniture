@@ -30,7 +30,7 @@ from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSeri
                           SuspendDesignerSerializer, VerifyDesignerSerializer, ConsultationDetailSerializer, 
                           ConsultationListSerializer, ConsultationRequestSerializer, IntakeQuestionSerializer,
                           ConsultationFileSerializer, ConsultationMessageSerializer, SendMessageSerializer, 
-                          UploadFilesSerializer)
+                          UploadFilesSerializer, TermsAcceptSerializer, TermsProposalSerializer, TermsSerializer)
 from django.http import Http404, FileResponse
 from django.shortcuts import get_object_or_404
 from .services import (get_request_cart, merge_guest_cart, build_checkout, place_order, 
@@ -40,7 +40,8 @@ from .services import (get_request_cart, merge_guest_cart, build_checkout, place
                        remove_portfolio_media, set_designer_verified, suspend_designer, ConsultationError, 
                        IntakeAnswersInvalid, active_questions, available_designers, create_consultation_request,
                        CONTACT_NOTICE, MessagingBlocked, MessagingError, add_consultation_files,
-                       messaging_state, participant_consultation, send_message)
+                       messaging_state, participant_consultation, send_message, TermsError, accept_terms, 
+                       propose_terms, terms_overview)
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 from .payment_providers import CardDetails, CardError
@@ -921,3 +922,59 @@ class ConsultationFileDownloadView(APIView):
         response['X-Content-Type-Options'] = 'nosniff'
         response['Cache-Control'] = 'private, no-store'
         return response
+
+def terms_error_response(error):
+    message = str(error)
+    if message.endswith('not found.'):
+        status = 404
+    elif message.startswith('Only the designer'):
+        status = 403
+    else:
+        status = 409
+    return Response({'detail': message}, status=status)
+
+
+def terms_data(consultation, request):
+    current, history, awaiting, payable = terms_overview(consultation)
+    context = {'consultation': consultation, 'request': request}
+    return {
+        'current': TermsSerializer(current, context=context).data if current else None,
+        'history': TermsSerializer(history, many=True, context=context).data,
+        'awaiting': awaiting,         
+        'payable': payable,           
+    }
+
+
+class ConsultationTermsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        try:
+            consultation = participant_consultation(request.user, pk)
+        except MessagingError as error:
+            return messaging_error_response(error)
+        return Response(terms_data(consultation, request))
+
+    def post(self, request, pk):
+        serializer = TermsProposalSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            propose_terms(request.user, pk, serializer.validated_data)
+        except TermsError as error:
+            return terms_error_response(error)
+        consultation = participant_consultation(request.user, pk)
+        return Response(terms_data(consultation, request), status=201)
+
+
+class ConsultationTermsAcceptView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        serializer = TermsAcceptSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            accept_terms(request.user, pk, serializer.validated_data['version_number'])
+        except TermsError as error:
+            return terms_error_response(error)
+        consultation = participant_consultation(request.user, pk)
+        return Response(terms_data(consultation, request))

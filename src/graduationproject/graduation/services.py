@@ -11,7 +11,7 @@ from .models import (Cart, CartItem, OrderDetail, OrderHeader, OrderStatusHistor
                      DesignerApplication, DesignerStatusHistory, Notification, PortfolioItem, 
                      PortfolioMedia, User, Consultation, ConsultationAnswer, 
                      ConsultationStatusHistory, Question, ConsultationFile, ConsultationMessage, 
-                     ContactSharingFlag, ModerationAction)
+                     ContactSharingFlag, ModerationAction, ConsultationTerms, TermsAcceptance)
 from .payment_providers import get_provider
 import os
 
@@ -1008,3 +1008,106 @@ def add_consultation_files(user, consultation_id, uploads):
             consultation=consultation, uploader=user, file=upload,
             file_name=(upload.name or '')[:255], file_type=extension, file_size=upload.size))
     return created
+
+class TermsError(Exception):
+    """The terms can't be proposed or accepted. The message is safe to show."""
+
+
+MAX_TERMS_VERSIONS = 20
+
+
+def _terms_consultation(user, consultation_id):
+    try:
+        consultation = participant_consultation(user, consultation_id)
+    except MessagingError:
+        raise TermsError('Consultation not found.')
+    return Consultation.objects.select_for_update().get(pk=consultation.pk)
+
+
+def _ensure_terms_open(consultation):
+    if consultation.status == Consultation.Status.CANCELLED:
+        raise TermsError('This consultation was cancelled.')
+    if consultation.status != Consultation.Status.NOT_CONFIRMED:
+        raise TermsError('The consultation is already confirmed, so the terms can no longer be changed.')
+
+
+def current_terms(consultation):
+    return (consultation.terms.exclude(status=ConsultationTerms.Status.SUPERSEDED).order_by('-version_number').first())
+
+
+@transaction.atomic
+def propose_terms(user, consultation_id, data):
+    consultation = _terms_consultation(user, consultation_id)
+    if consultation.designer_id != user.id:
+        raise TermsError('Only the designer can propose the terms.')
+    _ensure_terms_open(consultation)
+
+    cleaned = {
+        'price': data['price'], 'currency': data['currency'],
+        'scope': data['scope'].strip(), 'duration': data['duration'].strip(),
+        'deliverables': data['deliverables'].strip(),
+        'scheduling_details': data.get('scheduling_details', '').strip(),
+    }
+    current = current_terms(consultation)
+    if current and all(getattr(current, key) == value for key, value in cleaned.items()):
+        raise TermsError('These terms are the same as the current version.')
+    latest = consultation.terms.order_by('-version_number').first()
+    number = latest.version_number + 1 if latest else 1
+    if number > MAX_TERMS_VERSIONS:
+        raise TermsError('Too many revisions. Please agree on the terms in the messages first.')
+
+    consultation.terms.exclude(
+        status=ConsultationTerms.Status.SUPERSEDED).update(status=ConsultationTerms.Status.SUPERSEDED)
+    terms = ConsultationTerms.objects.create(
+        consultation=consultation, version_number=number, proposed_by=user, **cleaned)
+    TermsAcceptance.objects.create(terms=terms, user=user)    
+    AuditLog.objects.create(
+        actor=user, action='consultation_terms_proposed', target_type='Consultation',
+        target_id=consultation.pk, details={'version': number})
+    _notify(consultation.customer, 'consultation_terms_proposed',
+            'The designer proposed consultation terms for you to review.',
+            'Consultation', consultation.pk)
+    return terms
+
+
+@transaction.atomic
+def accept_terms(user, consultation_id, version_number):
+    consultation = _terms_consultation(user, consultation_id)
+    _ensure_terms_open(consultation)
+    terms = current_terms(consultation)
+    if terms is None:
+        raise TermsError('No terms have been proposed yet.')
+    if version_number != terms.version_number:        
+        raise TermsError('These terms have changed. Please review the latest version before accepting.')
+
+    _, created = TermsAcceptance.objects.get_or_create(terms=terms, user=user)
+    if created:
+        AuditLog.objects.create(
+            actor=user, action='consultation_terms_accepted', target_type='Consultation',
+            target_id=consultation.pk, details={'version': terms.version_number})
+        other = consultation.designer if user.id == consultation.customer_id else consultation.customer
+        _notify(other, 'consultation_terms_accepted', 'The other party accepted the consultation terms.',
+                'Consultation', consultation.pk)
+    accepted = set(terms.acceptances.values_list('user_id', flat=True))
+    if ({consultation.customer_id, consultation.designer_id} <= accepted
+            and terms.status != ConsultationTerms.Status.ACCEPTED):
+        terms.status = ConsultationTerms.Status.ACCEPTED
+        terms.save(update_fields=['status'])
+        AuditLog.objects.create(
+            actor=user, action='consultation_terms_agreed', target_type='Consultation',
+            target_id=consultation.pk, details={'version': terms.version_number})
+    return terms
+
+
+def terms_overview(consultation):
+    """Returns (current terms, older versions, who still has to accept, whether payment can start)."""
+    all_terms = list(consultation.terms.select_related('proposed_by').prefetch_related('acceptances').order_by('-version_number'))
+    current = next((t for t in all_terms if t.status != ConsultationTerms.Status.SUPERSEDED), None)
+    history = [t for t in all_terms if t is not current]
+    awaiting, payable = [], False
+    if current is not None:
+        accepted = {a.user_id for a in current.acceptances.all()}
+        awaiting = [role for role, uid in (('customer', consultation.customer_id), ('designer', consultation.designer_id))
+                    if uid not in accepted]
+        payable = not awaiting and consultation.status == Consultation.Status.NOT_CONFIRMED
+    return current, history, awaiting, payable
