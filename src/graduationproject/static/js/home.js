@@ -19,30 +19,10 @@
     { name: "Gaming Room", image: "General catalog gamming room.jpeg", href: SHOP + "?room=gaming-room" }
   ];
 
-  var PRODUCTS = [
-    { name: "Harmony Living Chairs", category: "Dining chairs", rating: "5.0", reviews: "10.3k",
-      oldPrice: 1760, price: 1260, inStock: true, image: "Homepage best products 1.jpeg",
-      colors: ["#5f3d22", "#7a7a7a", "#f0dcd4", "#d9d9d9"], href: productLink(1) },
-    { name: "Soft dreams Bed", category: "Beds & Daybeds", rating: "5.0", reviews: "9.8k",
-      oldPrice: 1820, price: 1360, inStock: true, image: "Homepage best products 2.jpeg",
-      colors: ["#5f3d22", "#6fb35f", "#f0dcd4", "#d9d9d9"], href: productLink(2) },
-    { name: "Hawaii Sofas", category: "Sofas & Loveseats", rating: "5.0", reviews: "12.6k",
-      oldPrice: 1180, price: 890, inStock: true, image: "Homepage best products 3.jpeg",
-      colors: ["#e6d9cc", "#b98762", "#c75b33", "#5fc1c8"], href: productLink(3) },
-    { name: "Shining living lights", category: "Lighting", rating: "5.0", reviews: "9.3k",
-      oldPrice: 200, price: 150, inStock: true, image: "Homepage best products 4.jpeg",
-      colors: ["#b56e35", "#7a7a7a", "#d9d9d9"], href: productLink(4) },
-    { name: "Timeless Rug", category: "Rugs & Rummers", rating: "5.0", reviews: "10.3k",
-      oldPrice: 350, price: 250, inStock: true, image: "Homepage best products 5 .jpeg",
-      colors: ["#8099d9", "#8fd47f", "#f0dcd4", "#d9d9d9"], href: productLink(5) },
-    { name: "Relaxation Outdoor Chair", category: "Lounge Chairs", rating: "5.0", reviews: "10.3k",
-      oldPrice: 450, price: 300, inStock: true, image: "Homepage best products 6.jpeg",
-      colors: ["#e6d9cc", "#f2bb8b", "#a9f0a0", "#ddad7f"], href: productLink(6) }
-  ];
+  var PRODUCTS = [];   /* filled from the database later */
 
   /* ---------- demo switch for the empty states ---------- */
   var empty = new URLSearchParams(location.search).get("empty");
-  if (empty === "products" || empty === "all") PRODUCTS = [];
   if (empty === "categories" || empty === "all") CATEGORIES = [];
 
   /* ---------- icons ---------- */

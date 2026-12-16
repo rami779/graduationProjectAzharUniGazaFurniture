@@ -2,7 +2,8 @@
   "use strict";
 
   var CART_KEY = "nestroCart";
-  var ADDR_KEY = "nestroAddresses";
+  var ACCOUNT_ID = (window.NestroLayout && window.NestroLayout.accountId) || "";
+  var ADDR_KEY = "nestroAddresses" + (ACCOUNT_ID ? "." + ACCOUNT_ID : "");   /* own addresses for every account */
   var RESERVE_KEY = "nestroReservationEnd";
   var RESERVE_MINUTES = 15;
 

@@ -412,6 +412,20 @@
   var ROLE = getRole();
   document.documentElement.setAttribute("data-role", ROLE);
 
+  /* Which account is logged in (until the login API is connected): every registered account
+     keeps its own orders, consultations, addresses and reviews, saved under its email.
+     "" = demo account (sample data) or visitor. */
+  var DEMO_EMAILS = ["sarah345@gmail.com", "designer@nestro.com"];
+  function getAccountId() {
+    if (ROLE === "visitor") return "";
+    try {
+      var s = JSON.parse(localStorage.getItem("nestro.mockSession"));
+      return s && s.email && s.role === ROLE && DEMO_EMAILS.indexOf(s.email) < 0 ? s.email : "";
+    } catch (e) { return ""; }
+  }
+  var ACCOUNT_ID = getAccountId();
+  var ACCOUNT_KEY = "nestro.account." + (ACCOUNT_ID || ROLE);
+
    function applyRoleVisibility() {
     document.querySelectorAll("[data-hide-for]").forEach(function (el) {
       el.hidden = el.getAttribute("data-hide-for").split(/\s+/).indexOf(ROLE) > -1;
@@ -451,7 +465,7 @@
       var saved = localStorage.getItem("nestroConsultationAlerts");
       if (saved !== null) return Number(saved) || 0;
       /* no count saved yet: read the account data directly (account.js) */
-      var data = JSON.parse(localStorage.getItem("nestro.account." + ROLE));
+      var data = JSON.parse(localStorage.getItem(ACCOUNT_KEY));
       return data && Array.isArray(data.consultations)
         ? data.consultations.filter(function (c) { return c.unread; }).length : 0;
     } catch (e) { return 0; }
@@ -513,6 +527,8 @@
     ICONS: ICONS,
     homeLink: homeLink,
     role: ROLE,
+    accountId: ACCOUNT_ID,
+    accountKey: ACCOUNT_KEY,
     /* NestroLayout.refreshCart() → re-reads the cart and updates the number */
     refreshCart: refreshCart,
     cartCount: cartCount,

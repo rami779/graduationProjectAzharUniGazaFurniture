@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waiting Room | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;500;600&family=Inter:wght@400;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/consultation-request.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+</head>
+<body class="cr-page" data-page="consultation-waiting-room">
+
+  <site-header active="consultation" search></site-header>
+
+  <main class="cr cr--status">
+    <div class="cr__inner">
+      <a class="cr-back" id="crBack" href="{% url 'designers' %}">
+        <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M14.6 9H3.4M8.3 4.1L3.4 9l4.9 4.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to Designer Profile
+      </a>
+
+      <!-- Figma "Customer Waiting room" -->
+      <section class="cr-card cr-status cr-status--waiting" id="waitingCard" aria-labelledby="waitingTitle" hidden>
+        <span class="cr-status__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="49" height="49"><path fill="currentColor" d="M10.63 14.1a7 7 0 0 1 9.27-3.47a7 7 0 0 1 3.47 9.27A6.98 6.98 0 0 1 17 24c-2.7 0-5.17-1.56-6.33-4H1v-2c.06-1.14.84-2.07 2.34-2.82S6.72 14.04 9 14c.57 0 1.11.05 1.63.1M9 4c1.12.03 2.06.42 2.81 1.17S12.93 6.86 12.93 8s-.37 2.08-1.12 2.83s-1.69 1.12-2.81 1.12s-2.06-.37-2.81-1.12S5.07 9.14 5.07 8s.37-2.08 1.12-2.83S7.88 4.03 9 4m8 18a5 5 0 0 0 5-5a5 5 0 0 0-5-5a5 5 0 0 0-5 5a5 5 0 0 0 5 5m-1-8h1.5v2.82l2.44 1.41l-.75 1.3L16 17.69z"/></svg>
+        </span>
+        <p class="cr-status__time" id="sentTime"></p>
+        <h1 class="cr-status__title" id="waitingTitle"></h1>
+        <p class="cr-status__text" id="waitingText"></p>
+        <div class="cr-status__actions">
+          <a class="cr-btn cr-btn--brown" data-edit href="{% url 'consultation_request' %}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-1"/><path d="M20.385 6.585a2.1 2.1 0 0 0-2.97-2.97L9 12v3h3zM16 5l3 3"/></g></svg> Edit request</a>
+          <button class="cr-btn cr-btn--red-outline" type="button" id="cancelRequest">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Cancel request
+          </button>
+        </div>
+      </section>
+
+      <!-- Figma "Customer request rejected" -->
+      <section class="cr-card cr-status cr-status--rejected" id="rejectedCard" aria-labelledby="rejectedTitle" hidden>
+        <span class="cr-status__icon" aria-hidden="true">
+          <svg viewBox="0 0 26 26" width="26" height="26"><path d="M1.5 1.5l23 23M24.5 1.5l-23 23" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+        </span>
+        <h1 class="cr-status__title" id="rejectedTitle">Your request was declined</h1>
+        <p class="cr-status__text"><strong>The designer <span id="rejectedName"></span></strong> has reviewed your consultation request and decide not to proceed.</p>
+        <div class="cr-reason" id="reasonBox">
+          <h2 class="cr-reason__title">Rejection reason</h2>
+          <p class="cr-reason__text" id="reasonText"></p>
+        </div>
+        <div class="cr-status__actions">
+          <a class="cr-btn cr-btn--brown" data-edit href="{% url 'consultation_request' %}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-1"/><path d="M20.385 6.585a2.1 2.1 0 0 0-2.97-2.97L9 12v3h3zM16 5l3 3"/></g></svg> Edit request</a>
+          <a class="cr-btn cr-btn--outline" id="otherDesigner" href="{% url 'designers' %}">Choose another designer</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <site-footer></site-footer>
+
+  <!-- Figma "cancel request" -->
+  <div class="cr-modal" id="cancelModal" hidden>
+    <div class="cr-modal__box cr-cancel" role="dialog" aria-modal="true" aria-labelledby="cancelTitle" aria-describedby="cancelText">
+      <button class="cr-modal__close" type="button" data-close aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <h2 class="cr-cancel__title" id="cancelTitle">Cancel the request ?</h2>
+      <p class="cr-cancel__text" id="cancelText">Are you sure that you want to cancel this consultation request ?</p>
+      <button class="cr-btn cr-btn--red" type="button" id="confirmCancel">Cancel request</button>
+    </div>
+  </div>
+
+  <div class="toast cr-toast" id="sendErrorToast" role="alert" hidden>
+    <span>Something went wrong. Please try again.</span>
+  </div>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/designers-data.js' %}"></script>
+  <script src="{% static 'js/account.js' %}"></script>
+  <script src="{% static 'js/consultation-request.js' %}"></script>
+</body>
+</html>

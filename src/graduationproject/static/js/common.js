@@ -160,6 +160,8 @@
         }
         var session = { email: user.email, name: user.name, role: user.role, loggedInAt: new Date().toISOString(), mock: true };
         storage.set(SESSION_KEY, session);
+        /* the red dot belongs to the last account: count it again for this one */
+        storage.remove("nestroConsultationAlerts");
         /* tell the shared header who is logged in (layout.js reads "nestroRole") */
         try { window.localStorage.setItem("nestroRole", user.role); } catch (e) {  }
         return { ok: true, user: session };
