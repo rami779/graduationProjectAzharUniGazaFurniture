@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Designer Profile | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/designer-profile.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+</head>
+<body>
+
+  <site-header active="designers" search></site-header>
+
+  <main class="dp" id="designerProfile">
+    <div class="dp__inner">
+
+      <a class="dp-back" id="dpBack" href="{% url 'designers' %}">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 8h-11M7 3.5L2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to Designers
+      </a>
+
+      <!-- Profile card -->
+      <section class="dp-card" aria-labelledby="dpName">
+        <img class="dp-card__photo" id="dpPhoto" src="" width="188" height="221" alt="">
+
+        <div class="dp-card__info">
+          <div class="dp-card__name-row">
+            <h1 class="dp-card__name" id="dpName"></h1>
+            <svg class="dp-card__verify" id="dpVerify" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="Verified designer" hidden></svg>
+          </div>
+          <p class="dp-card__title" id="dpTitle"></p>
+
+          <p class="dp-card__exp" id="dpExpRow">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 6.5V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M2.5 12.5h19" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span id="dpExp"></span>
+          </p>
+
+          <div class="dp-card__row">
+            <span class="dp-card__label">Specialized in</span>
+            <ul class="dp-tags" id="dpSpecs"></ul>
+          </div>
+          <div class="dp-card__row">
+            <span class="dp-card__label">Design Styles</span>
+            <ul class="dp-tags" id="dpStyles"></ul>
+          </div>
+        </div>
+
+        <div class="dp-card__action" id="dpAction"></div>
+      </section>
+
+      <!-- About + working hours -->
+      <div class="dp-mid">
+        <section class="dp-about" aria-labelledby="dpAboutTitle">
+          <h2 class="dp-heading" id="dpAboutTitle">About the designer</h2>
+          <div class="dp-about__text" id="dpAbout"></div>
+        </section>
+
+        <aside class="dp-hours" aria-labelledby="dpHoursTitle">
+          <h2 class="dp-hours__title" id="dpHoursTitle">
+            <svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><circle cx="15" cy="15" r="12.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 8.5V15l3.8 3.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Working Hours
+          </h2>
+          <ul class="dp-hours__list" id="dpHours"></ul>
+          <p class="dp-hours__tz" id="dpTz"></p>
+        </aside>
+      </div>
+
+      <!-- Projects -->
+      <section class="dp-projects" aria-labelledby="dpProjectsTitle">
+        <div class="dp-projects__head">
+          <h2 class="dp-heading" id="dpProjectsTitle">Designer Projects</h2>
+          <span class="dp-projects__count" id="dpCount"></span>
+        </div>
+
+        <div class="dp-slider">
+          <button class="dp-slider__arrow dp-slider__arrow--prev" type="button" id="dpPrev" aria-label="Previous projects">
+            <svg viewBox="0 0 10 18" width="10" height="18" aria-hidden="true"><path d="M8.5 1.5L1.5 9l7 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+
+          <div class="dp-slider__view">
+            <ul class="dp-slider__track" id="dpTrack"></ul>
+          </div>
+
+          <button class="dp-slider__arrow dp-slider__arrow--next" type="button" id="dpNext" aria-label="Next projects">
+            <svg viewBox="0 0 10 18" width="10" height="18" aria-hidden="true"><path d="M1.5 1.5L8.5 9l-7 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <site-footer></site-footer>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/designers-data.js' %}"></script>
+  {% if designer_data %}
+  {{ designer_data|json_script:"designer-data" }}
+  <script>window.NESTRO_DESIGNER = JSON.parse(document.getElementById("designer-data").textContent);</script>
+  {% endif %}
+  <script src="{% static 'js/designer-profile.js' %}"></script>
+</body>
+</html>

@@ -4,6 +4,7 @@
     staticUrl: "{% static '' %}",
     csrfToken: "{{ csrf_token }}",
     {% if user.is_authenticated %}role: "{% if user.designer_status == 'approved' %}designer{% else %}customer{% endif %}",{% endif %}
+    {% if user.is_authenticated and user.designer_status == 'approved' %}currentDesignerId: "{{ user.pk|stringformat:'d' }}",{% endif %}
     links: {
       home: "{% url 'home' %}",
       shop: "{% url 'shop' %}",

@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Details | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/portfolio-item.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+</head>
+<body>
+
+  <site-header active="designers" search></site-header>
+
+  <main class="pi" id="portfolioItem">
+    <div class="pi__inner">
+
+      <div class="pi-top">
+        <a class="pi-back" id="piBack" href="{% url 'designer_profile' %}">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 8h-11M7 3.5L2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Back to Profile
+        </a>
+        <h1 class="pi-top__title" id="piTopTitle"></h1>
+      </div>
+
+      <!-- Gallery -->
+      <section class="pi-gallery" aria-roledescription="carousel" aria-label="Project photos">
+        <button class="pi-gallery__arrow pi-gallery__arrow--prev" type="button" id="piPrev" aria-label="Previous photo">
+          <svg viewBox="0 0 10 18" width="10" height="18" aria-hidden="true"><path d="M8 2L2 9l6 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <div class="pi-gallery__frame">
+          <ul class="pi-gallery__track" id="piTrack"></ul>
+          <span class="pi-gallery__count" id="piCount" aria-live="polite"></span>
+        </div>
+
+        <button class="pi-gallery__arrow pi-gallery__arrow--next" type="button" id="piNext" aria-label="Next photo">
+          <svg viewBox="0 0 10 18" width="10" height="18" aria-hidden="true"><path d="M2 2l6 7-6 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </section>
+      <div class="pi-dots" id="piDots" role="tablist" aria-label="Choose photo"></div>
+
+      <!-- Details -->
+      <article class="pi-card">
+        <h2 class="pi-card__title" id="piTitle"></h2>
+        <p class="pi-card__desc" id="piDesc"></p>
+
+        <section class="pi-spec" id="piSpec" aria-labelledby="piSpecTitle">
+          <h3 class="pi-spec__title" id="piSpecTitle">Project Specification</h3>
+          <dl class="pi-spec__list" id="piSpecList"></dl>
+        </section>
+      </article>
+
+      <!-- Previous / next project -->
+      <nav class="pi-nav" id="piNav" aria-label="Other projects"></nav>
+    </div>
+  </main>
+
+  <site-footer></site-footer>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/designers-data.js' %}"></script>
+  {% if designer_data %}
+  {{ designer_data|json_script:"designer-data" }}
+  <script>window.NESTRO_DESIGNER = JSON.parse(document.getElementById("designer-data").textContent);</script>
+  {% endif %}
+  <script src="{% static 'js/portfolio-item.js' %}"></script>
+</body>
+</html>

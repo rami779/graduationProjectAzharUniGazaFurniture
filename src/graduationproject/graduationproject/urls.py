@@ -6,7 +6,7 @@ from django.contrib.auth.views import LogoutView
 from django.conf import settings
 from django.conf.urls.static import static
 
-from graduation import storefront
+from graduation import designer_pages, storefront
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -16,11 +16,11 @@ urlpatterns = [
     path('forgot-password/', TemplateView.as_view(template_name='accounts/forgot-password.html'), name='forgot_password'),
     path('about/', TemplateView.as_view(template_name='about.html'), name='about'),
     path('consultation/', TemplateView.as_view(template_name='consultation.html'), name='consultation'),
-    path('consultation/request/', TemplateView.as_view(template_name='consultation/consultation-request.html'), name='consultation_request'),
+    path('consultation/request/', designer_pages.consultation_request_page, name='consultation_request'),
     path('consultation/waiting-room/', TemplateView.as_view(template_name='consultation/consultation-waiting-room.html'), name='waiting_room'),
-    path('designers/', TemplateView.as_view(template_name='designers/designers.html'), name='designers'),
-    path('designers/profile/', TemplateView.as_view(template_name='designers/designer-profile.html'), name='designer_profile'),
-    path('designers/project/', TemplateView.as_view(template_name='designers/portfolio-item.html'), name='portfolio_item'),
+    path('designers/', designer_pages.designers_page, name='designers'),
+    path('designers/profile/', designer_pages.designer_profile_page, name='designer_profile'),
+    path('designers/project/', designer_pages.portfolio_item_page, name='portfolio_item'),
     path('shop/', TemplateView.as_view(template_name='shop.html'), name='shop'),
     path('product/<int:product_id>/', storefront.product_page, name='product'),
     path('api/shop/products/', storefront.shop_products, name='api_shop_products'),
