@@ -25,7 +25,7 @@
     "Huda Ali", "Karim Zaid", "Nour Hassan", "Emma Clark", "Tariq Mansour", "Dana Issa", "Leo Martin",
     "Rana Fares", "Ziad Barakat", "Maya Aziz", "Jad Yassin", "Hana Saeed", "Noah Evans", "Reem Taha",
     "Ali Hamdan", "Laila Amin", "Sami Rizk", "Grace Hill"];
-  let reviews = params.get("reviews") === "0" ? [] : SAMPLE.concat(
+  let reviews = Array.isArray(product.reviews) ? product.reviews : params.get("reviews") === "0" ? [] : SAMPLE.concat(
     EXTRA_NAMES.map((n, i) => ({ name: n, rating: 5, text: SAMPLE[i % 3].text }))
   );
   const PER_PAGE = 3;

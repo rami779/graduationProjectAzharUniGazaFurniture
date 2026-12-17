@@ -46,6 +46,8 @@
       accountSuspended: "{% url 'account_suspended' %}",
       product: "{% url 'product' 0 %}".replace("/0/", "/{id}/"),
     },
-    api: {}
+    api: {
+      products: "{% url 'api_shop_products' %}"
+    }
   };
 </script>
