@@ -120,6 +120,10 @@
   <script src="{% static 'js/layout.js' %}"></script>
   <script src="{% static 'js/designers-data.js' %}"></script>
   <script src="{% static 'js/account.js' %}"></script>
+  {% if designer_data %}
+  {{ designer_data|json_script:"designer-data" }}
+  <script>window.NESTRO_DESIGNER = JSON.parse(document.getElementById("designer-data").textContent);</script>
+  {% endif %}
   <script src="{% static 'js/consultation-request.js' %}"></script>
 </body>
 </html>

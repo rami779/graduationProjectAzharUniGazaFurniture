@@ -121,6 +121,8 @@
 
   <script src="{% static 'js/common.js' %}"></script>
   <script src="{% static 'js/layout.js' %}"></script>
+  {{ designers_data|json_script:"designers-data" }}
+  <script>window.NESTRO_DESIGNERS = JSON.parse(document.getElementById("designers-data").textContent);</script>
   <script src="{% static 'js/designers.js' %}"></script>
 </body>
 </html>
