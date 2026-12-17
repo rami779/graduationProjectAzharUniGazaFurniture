@@ -6,7 +6,8 @@ from django.contrib.auth.views import LogoutView
 from django.conf import settings
 from django.conf.urls.static import static
 
-urlpatterns = [...] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+from graduation import storefront
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', TemplateView.as_view(template_name='home.html'), name='home'),
@@ -21,7 +22,8 @@ urlpatterns = [
     path('designers/profile/', TemplateView.as_view(template_name='designers/designer-profile.html'), name='designer_profile'),
     path('designers/project/', TemplateView.as_view(template_name='designers/portfolio-item.html'), name='portfolio_item'),
     path('shop/', TemplateView.as_view(template_name='shop.html'), name='shop'),
-    path('product/<int:product_id>/', TemplateView.as_view(template_name='product.html'), name='product'),
+    path('product/<int:product_id>/', storefront.product_page, name='product'),
+    path('api/shop/products/', storefront.shop_products, name='api_shop_products'),
     path('contact/', TemplateView.as_view(template_name='contact.html'), name='contact'),
     path('logout/', LogoutView.as_view(), name='logout'),
     path('cart/', TemplateView.as_view(template_name='cart.html'), name='cart'),
@@ -50,3 +52,5 @@ urlpatterns = [
     path('errors/500/', TemplateView.as_view(template_name='500.html'), name='error_500'),
     path('errors/403/', TemplateView.as_view(template_name='403.html'), name='error_403'),
 ]
+
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
