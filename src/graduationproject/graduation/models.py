@@ -339,7 +339,7 @@ class Payment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     consultation = models.ForeignKey('Consultation', null=True, blank=True, on_delete=models.PROTECT, related_name='payments')
-
+    terms = models.ForeignKey('ConsultationTerms', null=True, blank=True, on_delete=models.PROTECT, related_name='payments')
     class Meta:
         constraints = [
             models.CheckConstraint(

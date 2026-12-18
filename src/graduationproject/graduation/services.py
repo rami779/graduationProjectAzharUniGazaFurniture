@@ -11,7 +11,8 @@ from .models import (Cart, CartItem, OrderDetail, OrderHeader, OrderStatusHistor
                      DesignerApplication, DesignerStatusHistory, Notification, PortfolioItem, 
                      PortfolioMedia, User, Consultation, ConsultationAnswer, 
                      ConsultationStatusHistory, Question, ConsultationFile, ConsultationMessage, 
-                     ContactSharingFlag, ModerationAction, ConsultationTerms, TermsAcceptance)
+                     ContactSharingFlag, ModerationAction, ConsultationTerms, TermsAcceptance,
+                     DesignerEarning, Refund)
 from .payment_providers import get_provider
 import os
 
@@ -372,6 +373,71 @@ def _clear_cart_lines(order):
         cart.items.filter(product_id=line.product_id, variant_id=line.variant_id).delete()
 
 
+def _settle_order(payment, succeeded):
+    order = OrderHeader.objects.select_for_update().get(pk=payment.order_header_id)
+    if succeeded:
+        order.payment_status = OrderHeader.PaymentStatus.PAID
+        _deduct_stock(order)
+        order.stock_reservations.filter(
+            status__in=[StockReservation.Status.ACTIVE, StockReservation.Status.EXPIRED]
+        ).update(status=StockReservation.Status.CONSUMED)
+        _clear_cart_lines(order)
+        action = 'payment_succeeded'
+    else:
+        order.payment_status = OrderHeader.PaymentStatus.FAILED
+        release_reservations(order)
+        action = 'payment_failed'
+    order.save(update_fields=['payment_status'])
+    return action, {'order': order.order_number, 'amount': str(payment.amount)}
+
+
+def commission_rate():
+    setting = SystemSetting.objects.filter(setting_key='commission_rate').first()
+    try:
+        rate = Decimal(setting.setting_value) if setting else Decimal('0.10')
+    except (ArithmeticError, ValueError):
+        rate = Decimal('0.10')
+    return min(max(rate, Decimal('0')), Decimal('1'))
+
+
+def _settle_consultation(payment, succeeded):
+    consultation = Consultation.objects.select_for_update().get(pk=payment.consultation_id)
+    details = {'consultation': consultation.pk, 'amount': str(payment.amount)}
+
+    if not succeeded:
+        consultation.payment_status = Consultation.PaymentStatus.FAILED
+        consultation.save(update_fields=['payment_status'])
+        return 'consultation_payment_failed', details
+
+    consultation.payment_status = Consultation.PaymentStatus.PAID
+    if consultation.status != Consultation.Status.NOT_CONFIRMED:
+        # Paid after the consultation was cancelled: do not confirm it, ask for a refund instead.
+        consultation.save(update_fields=['payment_status'])
+        Refund.objects.create(payment=payment, amount=payment.amount,
+                              currency=payment.currency, requested_by=payment.user)
+        return 'consultation_payment_unconfirmed', details
+
+    previous = consultation.status
+    consultation.status = Consultation.Status.CONFIRMED
+    consultation.confirmed_at = timezone.now()
+    consultation.save(update_fields=['payment_status', 'status', 'confirmed_at'])
+    ConsultationStatusHistory.objects.create(
+        consultation=consultation, old_status=previous, new_status=consultation.status,
+        changed_by=payment.user)
+
+    commission = (payment.amount * commission_rate()).quantize(Decimal('0.01'))
+    DesignerEarning.objects.create(
+        consultation=consultation, payment=payment, designer=consultation.designer,
+        gross_amount=payment.amount, commission_amount=commission,
+        net_amount=payment.amount - commission, currency=payment.currency,
+        status=DesignerEarning.Status.PENDING)
+    _notify(consultation.designer, 'consultation_confirmed',
+            'A consultation was paid and confirmed.', 'Consultation', consultation.pk)
+    _notify(consultation.customer, 'consultation_confirmed',
+            'Your consultation is confirmed.', 'Consultation', consultation.pk)
+    return 'consultation_payment_succeeded', details
+
+
 @transaction.atomic
 def confirm_payment(payment_id, result):
     """
@@ -386,36 +452,26 @@ def confirm_payment(payment_id, result):
         provider_event_id=result.event_id,
         defaults=dict(
             payment=payment, event_type=f'payment.{result.status}',
-            payload={'status': result.status, 'transaction_id': result.transaction_id,
-                     'failure_reason': result.failure_reason}))   
+            payload={'status': result.status, 'transaction_id': result.transaction_id, 'failure_reason': result.failure_reason}))  
     if not is_new_event:
         return payment
 
-    order = OrderHeader.objects.select_for_update().get(pk=payment.order_header_id)
+    succeeded = result.status == 'succeeded'
     payment.provider_transaction_id = result.transaction_id
-
-    if result.status == 'succeeded':
+    if succeeded:
         payment.status = Payment.Status.SUCCEEDED
         payment.paid_at = timezone.now()
-        order.payment_status = OrderHeader.PaymentStatus.PAID
-        _deduct_stock(order)
-        order.stock_reservations.filter(
-            status__in=[StockReservation.Status.ACTIVE, StockReservation.Status.EXPIRED]
-        ).update(status=StockReservation.Status.CONSUMED)
-        _clear_cart_lines(order)
-        action = 'payment_succeeded'
     else:
         payment.status = Payment.Status.FAILED
         payment.failure_reason = result.failure_reason[:255]
-        order.payment_status = OrderHeader.PaymentStatus.FAILED
-        release_reservations(order)
-        action = 'payment_failed'
+
+    if payment.payment_type == Payment.PaymentType.CONSULTATION:
+        action, details = _settle_consultation(payment, succeeded)
+    else:
+        action, details = _settle_order(payment, succeeded)
 
     payment.save()
-    order.save(update_fields=['payment_status'])
-    AuditLog.objects.create(
-        actor=payment.user, action=action, target_type='Payment', target_id=payment.pk,
-        details={'order': order.order_number, 'amount': str(payment.amount)})
+    AuditLog.objects.create(actor=payment.user, action=action, target_type='Payment', target_id=payment.pk, details=details)
     return payment
 
 
@@ -1041,6 +1097,8 @@ def propose_terms(user, consultation_id, data):
     if consultation.designer_id != user.id:
         raise TermsError('Only the designer can propose the terms.')
     _ensure_terms_open(consultation)
+    if consultation.payments.filter(status=Payment.Status.PENDING).exists():
+        raise TermsError('A payment is in progress, so the terms cannot be changed right now.')
 
     cleaned = {
         'price': data['price'], 'currency': data['currency'],
@@ -1111,3 +1169,77 @@ def terms_overview(consultation):
                     if uid not in accepted]
         payable = not awaiting and consultation.status == Consultation.Status.NOT_CONFIRMED
     return current, history, awaiting, payable
+
+def payment_blocker(consultation):
+    """Why this consultation can't be paid right now, or None. Also returns the current terms."""
+    if consultation.status == Consultation.Status.CANCELLED:
+        return 'This consultation was cancelled.', None
+    if (consultation.status != Consultation.Status.NOT_CONFIRMED
+            or consultation.payment_status == Consultation.PaymentStatus.PAID):
+        return 'This consultation is already paid and confirmed.', None
+    current, _history, awaiting, _payable = terms_overview(consultation)
+    if current is None:
+        return 'The designer has not proposed terms yet.', None
+    if awaiting:
+        return 'Both sides must accept the current terms before payment.', current
+    if consultation.payments.filter(status=Payment.Status.PENDING).exists():
+        return 'A payment for this consultation is already in progress.', current
+    return None, current
+
+
+def consultation_payment_info(consultation):
+    """What the customer sees before paying: the exact amount and currency."""
+    reason, current = payment_blocker(consultation)
+    attempts = [{'status': p.status, 'failure_reason': p.failure_reason,
+                 'created_at': p.created_at, 'paid_at': p.paid_at}
+                for p in consultation.payments.order_by('-created_at', '-id')]
+    return {'payable': reason is None, 'blocked_reason': reason,
+            'amount': current.price if current else None,
+            'currency': current.currency if current else None,
+            'terms_version': current.version_number if current else None,
+            'payment_status': consultation.payment_status, 'attempts': attempts}
+
+
+@transaction.atomic
+def start_consultation_payment(user, consultation_id, idempotency_key, terms_version):
+    """Create (or return) the pending payment. Returns (payment, created)."""
+    if not IDEMPOTENCY_KEY_RE.match(idempotency_key or ''):
+        raise PaymentError('Invalid payment key.')
+    try:
+        consultation = participant_consultation(user, consultation_id)
+    except MessagingError:
+        raise PaymentError('Consultation not found.')
+    if consultation.customer_id != user.id:
+        raise PaymentError('Only the customer can pay.')
+    consultation = Consultation.objects.select_for_update().get(pk=consultation.pk)
+
+    existing = Payment.objects.filter(idempotency_key=idempotency_key).first()
+    if existing is not None:                
+        if existing.consultation_id != consultation.id or existing.user_id != user.id:
+            raise PaymentError('Invalid payment request.')
+        return existing, False
+
+    reason, terms = payment_blocker(consultation)
+    if reason:
+        raise PaymentError(reason)
+    if terms_version != terms.version_number:   
+        raise PaymentError('These terms have changed. Please review the latest version before paying.')
+
+    payment = Payment.objects.create(
+        payment_type=Payment.PaymentType.CONSULTATION, consultation=consultation, user=user,
+        provider=get_provider().name, amount=terms.price, currency=terms.currency,
+        terms=terms, idempotency_key=idempotency_key)
+    Consultation.objects.filter(pk=consultation.pk).update(
+        payment_status=Consultation.PaymentStatus.PENDING)
+    return payment, True
+
+
+def pay_consultation(user, consultation_id, idempotency_key, terms_version, card):
+    """Charge the card for a consultation. Raises CardError or PaymentError (safe to show)."""
+    provider = get_provider()
+    provider.validate_card(card)              
+    payment, _ = start_consultation_payment(user, consultation_id, idempotency_key, terms_version)
+    if payment.status != Payment.Status.PENDING:
+        return payment                        
+    result = provider.charge(int((payment.amount * 100).to_integral_value()), payment.currency, card, payment.idempotency_key)
+    return confirm_payment(payment.pk, result)

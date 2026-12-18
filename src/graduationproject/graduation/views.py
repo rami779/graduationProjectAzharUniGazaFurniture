@@ -30,7 +30,7 @@ from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSeri
                           SuspendDesignerSerializer, VerifyDesignerSerializer, ConsultationDetailSerializer, 
                           ConsultationListSerializer, ConsultationRequestSerializer, IntakeQuestionSerializer,
                           ConsultationFileSerializer, ConsultationMessageSerializer, SendMessageSerializer, 
-                          UploadFilesSerializer, TermsAcceptSerializer, TermsProposalSerializer, TermsSerializer)
+                          UploadFilesSerializer, TermsAcceptSerializer, TermsProposalSerializer, TermsSerializer, PayConsultationSerializer)
 from django.http import Http404, FileResponse
 from django.shortcuts import get_object_or_404
 from .services import (get_request_cart, merge_guest_cart, build_checkout, place_order, 
@@ -41,7 +41,7 @@ from .services import (get_request_cart, merge_guest_cart, build_checkout, place
                        IntakeAnswersInvalid, active_questions, available_designers, create_consultation_request,
                        CONTACT_NOTICE, MessagingBlocked, MessagingError, add_consultation_files,
                        messaging_state, participant_consultation, send_message, TermsError, accept_terms, 
-                       propose_terms, terms_overview)
+                       propose_terms, terms_overview, consultation_payment_info, pay_consultation)
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 from .payment_providers import CardDetails, CardError
@@ -978,3 +978,46 @@ class ConsultationTermsAcceptView(APIView):
             return terms_error_response(error)
         consultation = participant_consultation(request.user, pk)
         return Response(terms_data(consultation, request))
+
+def consultation_payment_error(error):
+    message = str(error)
+    if message.endswith('not found.'):
+        status = 404
+    elif message.startswith('Only the customer'):
+        status = 403
+    else:
+        status = 409
+    return Response({'detail': message}, status=status)
+
+
+@method_decorator(sensitive_post_parameters('card_number', 'cvv'), name='dispatch')
+class ConsultationPaymentView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        """The exact amount and currency before paying, and the payment history (both participants)."""
+        try:
+            consultation = participant_consultation(request.user, pk)
+        except MessagingError as error:
+            return messaging_error_response(error)
+        return Response(consultation_payment_info(consultation))
+
+    def post(self, request, pk):
+        serializer = PayConsultationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        card = CardDetails(data['card_number'], data['card_holder'], data['expiry_month'], data['expiry_year'], data['cvv'])
+        try:
+            payment = pay_consultation(request.user, pk, data['idempotency_key'], data['terms_version'], card)
+        except CardError as error:
+            return Response({'detail': str(error)}, status=400)
+        except PaymentError as error:
+            return consultation_payment_error(error)
+
+        consultation = participant_consultation(request.user, pk)
+        succeeded = payment.status == Payment.Status.SUCCEEDED
+        return Response({'payment_status': payment.status,
+                         'failure_reason': payment.failure_reason,
+                         'consultation': ConsultationListSerializer(consultation).data,
+                         'payment': consultation_payment_info(consultation)},
+                        status=200 if succeeded else 402)
