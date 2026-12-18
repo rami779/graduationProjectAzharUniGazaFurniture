@@ -910,3 +910,6 @@ class TermsSerializer(serializers.ModelSerializer):
     def get_accepted_by(self, obj):
         rows = sorted(obj.acceptances.all(), key=lambda a: a.accepted_at)
         return [{'role': self._role(a.user_id), 'accepted_at': a.accepted_at} for a in rows]
+
+class PayConsultationSerializer(PayOrderSerializer):
+    terms_version = serializers.IntegerField(min_value=1)   
