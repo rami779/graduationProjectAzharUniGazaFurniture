@@ -15,7 +15,7 @@ from .filters import (ProductFilter, DesignerFilter, ProductFilter)
 from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, Color, Material,
                      OrderHeader, Payment, Product, ProductVariant, Review, Shape, DesignerApplication,
                      ApplicationDocument, AuditLog, PortfolioItem, DesignerAvailability, PortfolioMedia,
-                     DesignerStatusHistory, Consultation, ConsultationAnswer, ConsultationFile)
+                     DesignerStatusHistory, Consultation, ConsultationAnswer, ConsultationFile, Dispute)
 from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSerializer, 
                           ProductListSerializer, PlaceOrderSerializer, AddCartItemSerializer, 
                           CartSerializer, UpdateCartItemSerializer, EmailTokenObtainPairSerializer, 
@@ -31,7 +31,8 @@ from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSeri
                           ConsultationListSerializer, ConsultationRequestSerializer, IntakeQuestionSerializer,
                           ConsultationFileSerializer, ConsultationMessageSerializer, SendMessageSerializer, 
                           UploadFilesSerializer, TermsAcceptSerializer, TermsProposalSerializer, TermsSerializer, PayConsultationSerializer,
-                          ConsultationResponseSerializer)
+                          ConsultationResponseSerializer, CancelConsultationSerializer, DisputeCreateSerializer, DisputeSerializer,
+                          ReportCreateSerializer)
 from django.http import Http404, FileResponse
 from django.shortcuts import get_object_or_404
 from .services import (get_request_cart, merge_guest_cart, build_checkout, place_order, 
@@ -42,7 +43,8 @@ from .services import (get_request_cart, merge_guest_cart, build_checkout, place
                        IntakeAnswersInvalid, active_questions, available_designers, create_consultation_request,
                        CONTACT_NOTICE, MessagingBlocked, MessagingError, add_consultation_files,
                        messaging_state, participant_consultation, send_message, TermsError, accept_terms, 
-                       propose_terms, terms_overview, consultation_payment_info, pay_consultation, respond_to_consultation)
+                       propose_terms, terms_overview, consultation_payment_info, pay_consultation, respond_to_consultation,
+                       cancel_consultation, complete_consultation, deliver_consultation, open_dispute, report_in_consultation)
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 from .payment_providers import CardDetails, CardError
@@ -759,6 +761,30 @@ def consultation_queryset():
     return (Consultation.objects.select_related('customer', 'designer')
             .prefetch_related(Prefetch('answers', queryset=ConsultationAnswer.objects.order_by('id'))))
 
+def consultation_detail_queryset():
+    return consultation_queryset().prefetch_related(
+        'payments', 'cancellation_requests',
+        Prefetch('disputes', queryset=Dispute.objects.prefetch_related('refunds')
+                 .order_by('-created_at', '-id')))
+
+
+def consultation_error_response(error):
+    message = str(error)
+    if message.endswith('not found.'):
+        status = 404
+    elif message.startswith('Only'):
+        status = 403
+    elif message.startswith('A reason'):
+        status = 400
+    else:
+        status = 409
+    return Response({'detail': message}, status=status)
+
+
+def consultation_detail_data(pk, request):
+    consultation = consultation_detail_queryset().get(pk=pk)
+    return ConsultationDetailSerializer(consultation, context={'request': request}).data
+
 
 class IntakeQuestionsView(generics.ListAPIView):
     serializer_class = IntakeQuestionSerializer
@@ -819,7 +845,7 @@ class ConsultationDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return consultation_queryset().filter(Q(customer=user) | Q(designer=user))   
+        return consultation_detail_queryset().filter(Q(customer=user) | Q(designer=user))   # others: 404
 
 def messaging_error_response(error):
     status = 404 if str(error).endswith('not found.') else 400
@@ -1049,3 +1075,68 @@ class ConsultationRespondView(APIView):
             return Response({'detail': message}, status=status)
         consultation = consultation_queryset().get(pk=pk)
         return Response(ConsultationDetailSerializer(consultation).data)
+
+class ConsultationCancelView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        serializer = CancelConsultationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            outcome = cancel_consultation(request.user, pk, serializer.validated_data.get('reason', ''))
+        except ConsultationError as error:
+            return consultation_error_response(error)
+        return Response({**outcome, 'consultation': consultation_detail_data(pk, request)})
+
+
+class ConsultationDeliverView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            deliver_consultation(request.user, pk)
+        except ConsultationError as error:
+            return consultation_error_response(error)
+        return Response(consultation_detail_data(pk, request))
+
+
+class ConsultationCompleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            complete_consultation(request.user, pk)
+        except ConsultationError as error:
+            return consultation_error_response(error)
+        return Response(consultation_detail_data(pk, request))
+
+
+class ConsultationDisputeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        serializer = DisputeCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        try:
+            dispute = open_dispute(request.user, pk, data['dispute_type'], data['reason'])
+        except ConsultationError as error:
+            return consultation_error_response(error)
+        return Response({
+            'detail': 'Your request was sent to our team. We will review it and update the status here.',
+            'dispute': DisputeSerializer(dispute, context={'consultation': dispute.consultation}).data},
+            status=201)
+
+
+class ConsultationReportView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        serializer = ReportCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        try:
+            report = report_in_consultation(request.user, pk, data['reason'], data.get('details', ''), data.get('message'))
+        except ConsultationError as error:
+            return consultation_error_response(error)
+        return Response({'detail': 'Thank you. Your report was submitted and our team will review it.', 'report_id': report.pk}, status=201)
