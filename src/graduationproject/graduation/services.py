@@ -1097,6 +1097,8 @@ def propose_terms(user, consultation_id, data):
     if consultation.designer_id != user.id:
         raise TermsError('Only the designer can propose the terms.')
     _ensure_terms_open(consultation)
+    if consultation.designer_response != Consultation.DesignerResponse.ACCEPTED:
+        raise TermsError('Please accept the consultation request before proposing terms.')
     if consultation.payments.filter(status=Payment.Status.PENDING).exists():
         raise TermsError('A payment is in progress, so the terms cannot be changed right now.')
 
@@ -1243,3 +1245,43 @@ def pay_consultation(user, consultation_id, idempotency_key, terms_version, card
         return payment                        
     result = provider.charge(int((payment.amount * 100).to_integral_value()), payment.currency, card, payment.idempotency_key)
     return confirm_payment(payment.pk, result)
+
+@transaction.atomic
+def respond_to_consultation(user, consultation_id, decision, reason=''):
+    """The designer accepts or declines a request. Final, and only possible once."""
+    try:
+        participant = participant_consultation(user, consultation_id)
+    except MessagingError:
+        raise ConsultationError('Consultation not found.')
+    if participant.designer_id != user.id:
+        raise ConsultationError('Only the designer can respond to this request.')
+    designer = participant.designer                       # read fresh from the database
+    consultation = Consultation.objects.select_for_update().get(pk=participant.pk)
+
+    if consultation.status != Consultation.Status.NOT_CONFIRMED:
+        raise ConsultationError('This request can no longer be answered.')
+    if consultation.designer_response != Consultation.DesignerResponse.PENDING:
+        raise ConsultationError('You have already responded to this request.')
+
+    consultation.responded_at = timezone.now()
+    if decision == 'accept':
+        if (designer.designer_status != User.DesignerStatus.APPROVED
+                or designer.status != User.Status.ACTIVE):
+            raise ConsultationError('Your designer account cannot accept new requests right now.')
+        consultation.designer_response = Consultation.DesignerResponse.ACCEPTED
+        consultation.save(update_fields=['designer_response', 'responded_at'])
+        action, message = 'consultation_accepted', 'Your consultation request was accepted.'
+    else:
+        previous = consultation.status
+        consultation.designer_response = Consultation.DesignerResponse.DECLINED
+        consultation.decline_reason = (reason or '').strip()[:500]
+        consultation.status = Consultation.Status.CANCELLED
+        consultation.save(update_fields=['designer_response', 'decline_reason', 'status', 'responded_at'])
+        ConsultationStatusHistory.objects.create(
+            consultation=consultation, old_status=previous,
+            new_status=consultation.status, changed_by=user)
+        action, message = 'consultation_declined', 'Your consultation request was declined.'
+
+    AuditLog.objects.create(actor=user, action=action, target_type='Consultation', target_id=consultation.pk)
+    _notify(consultation.customer, action, message, 'Consultation', consultation.pk)
+    return consultation

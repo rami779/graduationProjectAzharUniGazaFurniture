@@ -793,7 +793,8 @@ class ConsultationListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Consultation
         fields = ('id', 'customer', 'designer', 'status', 'status_label',
-                  'payment_status', 'payment_status_label', 'created_at')
+                  'payment_status', 'payment_status_label',
+                  'designer_response', 'decline_reason', 'created_at')
 
     def get_customer(self, obj):
         return person(obj.customer, 'Customer')
@@ -913,3 +914,7 @@ class TermsSerializer(serializers.ModelSerializer):
 
 class PayConsultationSerializer(PayOrderSerializer):
     terms_version = serializers.IntegerField(min_value=1)   
+
+class ConsultationResponseSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=['accept', 'decline'])
+    reason = serializers.CharField(max_length=500, required=False, allow_blank=True)

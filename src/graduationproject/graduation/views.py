@@ -30,7 +30,8 @@ from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSeri
                           SuspendDesignerSerializer, VerifyDesignerSerializer, ConsultationDetailSerializer, 
                           ConsultationListSerializer, ConsultationRequestSerializer, IntakeQuestionSerializer,
                           ConsultationFileSerializer, ConsultationMessageSerializer, SendMessageSerializer, 
-                          UploadFilesSerializer, TermsAcceptSerializer, TermsProposalSerializer, TermsSerializer, PayConsultationSerializer)
+                          UploadFilesSerializer, TermsAcceptSerializer, TermsProposalSerializer, TermsSerializer, PayConsultationSerializer,
+                          ConsultationResponseSerializer)
 from django.http import Http404, FileResponse
 from django.shortcuts import get_object_or_404
 from .services import (get_request_cart, merge_guest_cart, build_checkout, place_order, 
@@ -41,7 +42,7 @@ from .services import (get_request_cart, merge_guest_cart, build_checkout, place
                        IntakeAnswersInvalid, active_questions, available_designers, create_consultation_request,
                        CONTACT_NOTICE, MessagingBlocked, MessagingError, add_consultation_files,
                        messaging_state, participant_consultation, send_message, TermsError, accept_terms, 
-                       propose_terms, terms_overview, consultation_payment_info, pay_consultation)
+                       propose_terms, terms_overview, consultation_payment_info, pay_consultation, respond_to_consultation)
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 from .payment_providers import CardDetails, CardError
@@ -803,6 +804,12 @@ class ConsultationListView(generics.ListAPIView):
             queryset = queryset.filter(Q(customer=user) | Q(designer=user))
         else:
             raise ValidationError({'as': 'Use customer or designer.'})
+
+        response = self.request.query_params.get('response')
+        if response:
+            if response not in Consultation.DesignerResponse.values:
+                raise ValidationError({'response': 'Unknown value.'})
+            queryset = queryset.filter(designer_response=response)
         return queryset.order_by('-created_at', '-id')
 
 
@@ -1021,3 +1028,24 @@ class ConsultationPaymentView(APIView):
                          'consultation': ConsultationListSerializer(consultation).data,
                          'payment': consultation_payment_info(consultation)},
                         status=200 if succeeded else 402)
+
+class ConsultationRespondView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        serializer = ConsultationResponseSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        try:
+            respond_to_consultation(request.user, pk, data['decision'], data.get('reason', ''))
+        except ConsultationError as error:
+            message = str(error)
+            if message.endswith('not found.'):
+                status = 404
+            elif message.startswith('Only the designer'):
+                status = 403
+            else:
+                status = 409
+            return Response({'detail': message}, status=status)
+        consultation = consultation_queryset().get(pk=pk)
+        return Response(ConsultationDetailSerializer(consultation).data)
