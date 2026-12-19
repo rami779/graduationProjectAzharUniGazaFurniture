@@ -12,7 +12,7 @@ from .models import (Cart, CartItem, OrderDetail, OrderHeader, OrderStatusHistor
                      PortfolioMedia, User, Consultation, ConsultationAnswer, 
                      ConsultationStatusHistory, Question, ConsultationFile, ConsultationMessage, 
                      ContactSharingFlag, ModerationAction, ConsultationTerms, TermsAcceptance,
-                     DesignerEarning, Refund)
+                     DesignerEarning, Refund, CancellationRequest, Dispute, Report)
 from .payment_providers import get_provider
 import os
 
@@ -1097,6 +1097,8 @@ def propose_terms(user, consultation_id, data):
     if consultation.designer_id != user.id:
         raise TermsError('Only the designer can propose the terms.')
     _ensure_terms_open(consultation)
+    if consultation.designer_response != Consultation.DesignerResponse.ACCEPTED:
+        raise TermsError('Please accept the consultation request before proposing terms.')
     if consultation.payments.filter(status=Payment.Status.PENDING).exists():
         raise TermsError('A payment is in progress, so the terms cannot be changed right now.')
 
@@ -1243,3 +1245,274 @@ def pay_consultation(user, consultation_id, idempotency_key, terms_version, card
         return payment                        
     result = provider.charge(int((payment.amount * 100).to_integral_value()), payment.currency, card, payment.idempotency_key)
     return confirm_payment(payment.pk, result)
+
+@transaction.atomic
+def respond_to_consultation(user, consultation_id, decision, reason=''):
+    """The designer accepts or declines a request. Final, and only possible once."""
+    try:
+        participant = participant_consultation(user, consultation_id)
+    except MessagingError:
+        raise ConsultationError('Consultation not found.')
+    if participant.designer_id != user.id:
+        raise ConsultationError('Only the designer can respond to this request.')
+    designer = participant.designer                       # read fresh from the database
+    consultation = Consultation.objects.select_for_update().get(pk=participant.pk)
+
+    if consultation.status != Consultation.Status.NOT_CONFIRMED:
+        raise ConsultationError('This request can no longer be answered.')
+    if consultation.designer_response != Consultation.DesignerResponse.PENDING:
+        raise ConsultationError('You have already responded to this request.')
+
+    consultation.responded_at = timezone.now()
+    if decision == 'accept':
+        if (designer.designer_status != User.DesignerStatus.APPROVED
+                or designer.status != User.Status.ACTIVE):
+            raise ConsultationError('Your designer account cannot accept new requests right now.')
+        consultation.designer_response = Consultation.DesignerResponse.ACCEPTED
+        consultation.save(update_fields=['designer_response', 'responded_at'])
+        action, message = 'consultation_accepted', 'Your consultation request was accepted.'
+    else:
+        previous = consultation.status
+        consultation.designer_response = Consultation.DesignerResponse.DECLINED
+        consultation.decline_reason = (reason or '').strip()[:500]
+        consultation.status = Consultation.Status.CANCELLED
+        consultation.save(update_fields=['designer_response', 'decline_reason', 'status', 'responded_at'])
+        ConsultationStatusHistory.objects.create(
+            consultation=consultation, old_status=previous,
+            new_status=consultation.status, changed_by=user)
+        action, message = 'consultation_declined', 'Your consultation request was declined.'
+
+    AuditLog.objects.create(actor=user, action=action, target_type='Consultation', target_id=consultation.pk)
+    _notify(consultation.customer, action, message, 'Consultation', consultation.pk)
+    return consultation
+
+REFUND_WINDOW_DAYS = 14
+AUTO_COMPLETE_DAYS = 7
+REPORT_REASONS = {
+    'harassment': 'Harassment or abusive language',
+    'inappropriate_content': 'Inappropriate content',
+    'contact_sharing': 'Sharing contact details outside the platform',
+    'scam': 'Scam or suspicious behavior',
+    'other': 'Other',
+}
+
+
+def _notify_admins(kind, message, related_type='', related_id=None,
+                   severity=Notification.Severity.ROUTINE):
+    admins = User.objects.filter(role__in=[User.Role.ADMIN, User.Role.SUPER_ADMIN], status=User.Status.ACTIVE)
+    Notification.objects.bulk_create([
+        Notification(recipient=admin, notification_type=kind, severity=severity, message=message[:255], related_type=related_type, related_id=related_id)
+        for admin in admins])
+
+
+def _lock_consultation(user, consultation_id):
+    try:
+        participant = participant_consultation(user, consultation_id)
+    except MessagingError:
+        raise ConsultationError('Consultation not found.')       # outsiders can't tell it exists
+    return Consultation.objects.select_for_update().get(pk=participant.pk)
+
+
+def _other_party(consultation, user):
+    return consultation.designer if user.id == consultation.customer_id else consultation.customer
+
+
+def _open_issue(consultation):
+    """A cancellation request or dispute that is still waiting for an admin."""
+    return (consultation.cancellation_requests.filter(
+                status=CancellationRequest.Status.REQUESTED).exists()
+            or consultation.disputes.exclude(status=Dispute.Status.RESOLVED).exists())
+
+
+@transaction.atomic
+def cancel_consultation(user, consultation_id, reason=''):
+    """FR-CUS-47. Unpaid: cancelled at once. Paid: a request for an admin to decide."""
+    consultation = _lock_consultation(user, consultation_id)
+    reason = (reason or '').strip()
+    if consultation.status == Consultation.Status.CANCELLED:
+        raise ConsultationError('This consultation is already cancelled.')
+    if consultation.status == Consultation.Status.COMPLETED:
+        raise ConsultationError('A completed consultation cannot be cancelled. '
+                                'You can open a refund request or dispute instead.')
+    if consultation.payments.filter(status=Payment.Status.PENDING).exists():
+        raise ConsultationError('A payment is in progress, so the consultation cannot be cancelled right now.')
+    other = _other_party(consultation, user)
+
+    if consultation.payment_status == Consultation.PaymentStatus.PAID:
+        if not reason:
+            raise ConsultationError('A reason is required to cancel a paid consultation.')
+        if consultation.cancellation_requests.filter(
+                status=CancellationRequest.Status.REQUESTED).exists():
+            raise ConsultationError('A cancellation request is already waiting for review.')
+        CancellationRequest.objects.create(
+            consultation=consultation, requested_by=user, reason=reason)
+        AuditLog.objects.create(
+            actor=user, action='consultation_cancellation_requested', target_type='Consultation',
+            target_id=consultation.pk)
+        _notify_admins('consultation_cancellation_requested',
+                       'A cancellation was requested for a paid consultation.',
+                       'Consultation', consultation.pk, Notification.Severity.URGENT)
+        _notify(other, 'consultation_cancellation_requested',
+                'A cancellation was requested for your consultation.', 'Consultation', consultation.pk)
+        return {'outcome': 'review',
+                'message': 'Your cancellation request was sent to our team. We will review it and '
+                           'update the status here. Any refund is tracked separately.'}
+
+    previous = consultation.status
+    consultation.status = Consultation.Status.CANCELLED
+    consultation.save(update_fields=['status'])
+    ConsultationStatusHistory.objects.create(
+        consultation=consultation, old_status=previous, new_status=consultation.status, changed_by=user)
+    CancellationRequest.objects.create(
+        consultation=consultation, requested_by=user, reason=reason,
+        status=CancellationRequest.Status.APPROVED, decided_at=timezone.now())
+    AuditLog.objects.create(
+        actor=user, action='consultation_cancelled', target_type='Consultation',
+        target_id=consultation.pk)
+    _notify(other, 'consultation_cancelled', 'A consultation was cancelled.',
+            'Consultation', consultation.pk)
+    return {'outcome': 'cancelled',
+            'message': 'The consultation was cancelled. No payment was taken.'}
+
+
+@transaction.atomic
+def deliver_consultation(user, consultation_id):
+    consultation = _lock_consultation(user, consultation_id)
+    if consultation.designer_id != user.id:
+        raise ConsultationError('Only the designer can mark the work as delivered.')
+    if (consultation.status != Consultation.Status.CONFIRMED
+            or consultation.payment_status != Consultation.PaymentStatus.PAID):
+        raise ConsultationError('This consultation must be paid and confirmed before it can be delivered.')
+    if consultation.delivered_at is not None:
+        raise ConsultationError('The work is already marked as delivered.')
+    consultation.delivered_at = timezone.now()
+    consultation.save(update_fields=['delivered_at'])
+    AuditLog.objects.create(
+        actor=user, action='consultation_delivered', target_type='Consultation',
+        target_id=consultation.pk)
+    _notify(consultation.customer, 'consultation_delivered',
+            'Your designer marked the work as delivered. Please review it and confirm.',
+            'Consultation', consultation.pk)
+    return consultation
+
+
+def _complete(consultation, actor, automatic=False):
+    previous = consultation.status
+    consultation.status = Consultation.Status.COMPLETED
+    consultation.completed_at = timezone.now()
+    consultation.save(update_fields=['status', 'completed_at'])
+    ConsultationStatusHistory.objects.create(
+        consultation=consultation, old_status=previous, new_status=consultation.status,
+        changed_by=actor)
+    AuditLog.objects.create(
+        actor=actor, action='consultation_completed', target_type='Consultation',
+        target_id=consultation.pk, details={'automatic': automatic})
+    _notify(consultation.designer, 'consultation_completed', 'A consultation was completed.',
+            'Consultation', consultation.pk)
+    if automatic:
+        _notify(consultation.customer, 'consultation_completed',
+                'Your consultation was completed automatically.', 'Consultation', consultation.pk)
+
+
+@transaction.atomic
+def complete_consultation(user, consultation_id):
+    consultation = _lock_consultation(user, consultation_id)
+    if consultation.customer_id != user.id:
+        raise ConsultationError('Only the customer can confirm that the work is complete.')
+    if consultation.status == Consultation.Status.COMPLETED:
+        raise ConsultationError('This consultation is already completed.')
+    if consultation.status != Consultation.Status.CONFIRMED:
+        raise ConsultationError('This consultation cannot be completed right now.')
+    if consultation.delivered_at is None:
+        raise ConsultationError('The designer has not marked the work as delivered yet.')
+    if _open_issue(consultation):
+        raise ConsultationError('You have an open request that must be resolved first.')
+    _complete(consultation, user)
+    return consultation
+
+
+def complete_overdue_consultations(days=AUTO_COMPLETE_DAYS):
+    """Complete consultations delivered more than `days` ago. Run daily by a scheduled job."""
+    cutoff = timezone.now() - timedelta(days=days)
+    ids = list(Consultation.objects.filter(
+        status=Consultation.Status.CONFIRMED, payment_status=Consultation.PaymentStatus.PAID,
+        delivered_at__isnull=False, delivered_at__lte=cutoff).values_list('pk', flat=True))
+    done = 0
+    for pk in ids:
+        with transaction.atomic():
+            consultation = Consultation.objects.select_for_update().get(pk=pk)
+            if consultation.status != Consultation.Status.CONFIRMED or _open_issue(consultation):
+                continue
+            _complete(consultation, None, automatic=True)
+            done += 1
+    return done
+
+
+@transaction.atomic
+def open_dispute(user, consultation_id, dispute_type, reason):
+    """FR-CUS-48. A refund request also creates the Refund record, in the Requested state."""
+    consultation = _lock_consultation(user, consultation_id)
+    reason = (reason or '').strip()
+    is_refund = dispute_type == Dispute.DisputeType.REFUND
+    if is_refund and consultation.customer_id != user.id:
+        raise ConsultationError('Only the customer can request a refund.')
+    if consultation.status == Consultation.Status.NOT_CONFIRMED:
+        raise ConsultationError('There is nothing to dispute yet because the consultation has not been confirmed.')
+    if (consultation.status == Consultation.Status.COMPLETED and consultation.completed_at
+            and timezone.now() > consultation.completed_at + timedelta(days=REFUND_WINDOW_DAYS)):
+        raise ConsultationError(
+            f'The {REFUND_WINDOW_DAYS}-day period for refund requests and disputes has ended.')
+    payment = consultation.payments.filter(status=Payment.Status.SUCCEEDED).order_by('-id').first()
+    if is_refund and payment is None:
+        raise ConsultationError('There is no payment to refund for this consultation.')
+    if (consultation.disputes.filter(raised_by=user, dispute_type=dispute_type)
+            .exclude(status=Dispute.Status.RESOLVED).exists()):
+        raise ConsultationError('You already have an open request of this kind for this consultation.')
+    if is_refund and Refund.objects.filter(
+            payment=payment, status__in=[Refund.Status.REQUESTED, Refund.Status.APPROVED,
+                                         Refund.Status.PROCESSED]).exists():
+        raise ConsultationError('A refund for this payment has already been requested or issued.')
+
+    dispute = Dispute.objects.create(
+        consultation=consultation, raised_by=user, dispute_type=dispute_type, reason=reason)
+    if is_refund:
+        Refund.objects.create(payment=payment, dispute=dispute, amount=payment.amount, currency=payment.currency, requested_by=user)
+    AuditLog.objects.create(
+        actor=user, action='dispute_opened', target_type='Consultation', target_id=consultation.pk,
+        details={'dispute_id': dispute.pk, 'type': dispute_type})
+    _notify_admins('new_dispute', 'A refund request or dispute needs review.',
+                   'Consultation', consultation.pk, Notification.Severity.URGENT)
+    _notify(_other_party(consultation, user), 'dispute_opened',
+            'A dispute was opened on your consultation.', 'Consultation', consultation.pk)
+    return dispute
+
+
+@transaction.atomic
+def report_in_consultation(user, consultation_id, reason, details='', message_id=None):
+    """FR-CUS-49. Always possible, even when the consultation is cancelled or messaging is restricted."""
+    try:
+        consultation = participant_consultation(user, consultation_id)
+    except MessagingError:
+        raise ConsultationError('Consultation not found.')
+    message = None
+    if message_id is not None:
+        message = consultation.messages.filter(pk=message_id).first()
+        if message is None:
+            raise ConsultationError('Message not found.')
+        if message.sender_id == user.id:
+            raise ConsultationError('You can only report messages from the other person.')
+        if Report.objects.filter(reporter=user, message=message).exists():
+            raise ConsultationError('You have already reported this message.')
+    elif (Report.objects.filter(reporter=user, consultation=consultation, message__isnull=True)
+          .exclude(status=Report.Status.RESOLVED).exists()):
+        raise ConsultationError('You already have an open report about this consultation.')
+
+    report = Report.objects.create(
+        reporter=user, reported_user=_other_party(consultation, user), consultation=consultation,
+        message=message, reason=reason, details=(details or '').strip())
+    AuditLog.objects.create(
+        actor=user, action='consultation_reported', target_type='Consultation',
+        target_id=consultation.pk, details={'report_id': report.pk, 'reason': reason})
+    _notify_admins('consultation_reported', 'A consultation was reported.',
+                   'Consultation', consultation.pk)
+    return report

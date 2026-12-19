@@ -18,7 +18,7 @@ from graduation.models import (
     OrderStatusHistory, Payment, PaymentEvent, Payout, PayoutItem, PayoutMethod, PortfolioItem,
     PortfolioMedia, Product, ProductImage, ProductVariant, Question, Refund, Report, Review, Shape,
     ShippingZone, ShippingZoneDestination, SpaceType, Specialization, SupportTicket, SystemSetting,
-    TermsAcceptance, WeightBracket,
+    TermsAcceptance, WeightBracket, Consultation
 )
 from graduation.services import calculate_shipping, find_contact_sharing
 
@@ -510,10 +510,9 @@ class Command(BaseCommand):
                     document.save()
 
     # ---------- consultations ----------
-    def make_consultation(self, marker, customer, designer, status, payment_status, days_ago):
+    def make_consultation(self, marker, customer, designer, status, payment_status, days_ago, response='accepted'):
         consultation, created = Consultation.objects.get_or_create(
-            project_info=marker, defaults=dict(customer=customer, designer=designer, status=status,
-                                               payment_status=payment_status))
+            project_info=marker, defaults=dict(customer=customer, designer=designer, status=status, payment_status=payment_status, designer_response=response))
         if not created:
             return consultation, False
         when = timezone.now() - timedelta(days=days_ago)
@@ -534,6 +533,9 @@ class Command(BaseCommand):
                 consultation=consultation, old_status=previous, new_status=step,
                 changed_by=customer if not previous else None)
             previous = step
+
+        Consultation.objects.filter(terms__isnull=False).update(designer_response='accepted')
+        Consultation.objects.exclude(status='not_confirmed').update(designer_response='accepted')
         return consultation, True
 
     def answers_for(self, consultation, project, spaces, styles, budget, details, timing=''):
@@ -649,6 +651,7 @@ class Command(BaseCommand):
                              ['Industrial Style', 'Modern Style', 'Minimalist Style'],
                              'USD 5,000 - 8,000',
                              'A new three-bedroom apartment that we want to furnish completely.')
+            response='pending'
 
         # 5. Cancelled before it was confirmed
         c5, new = self.make_consultation('seed-c5', c3, d2, status.CANCELLED, pay.UNPAID, 15)
@@ -661,6 +664,14 @@ class Command(BaseCommand):
                 consultation=c5, requested_by=c3, reason='The project was postponed.',
                 status=CancellationRequest.Status.APPROVED, decided_by=self.admin,
                 decided_at=timezone.now())
+
+        # 6. Declined by the designer
+        c6, new = self.make_consultation('seed-c6', c4, d2, status.CANCELLED, pay.UNPAID, 5, response='declined')
+        if new:
+            Consultation.objects.filter(pk=c6.pk).update(decline_reason='I am fully booked this month.')
+            self.answers_for(c6, 'New Interior Design', ['Living room'],
+                             ['Modern Style', 'Minimalist Style', 'Japandi Style'],
+                             'USD 1,000', 'A small living room in a new flat.')
 
     # ---------- the admin's queue ----------
     def seed_admin_queue(self):
