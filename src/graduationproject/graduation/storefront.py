@@ -138,6 +138,33 @@ def describe(product):
     }
 
 
+HOME_PRODUCTS = 6
+
+
+@require_GET
+def home_page(request):
+    """Best Products on sales: products with a sale price, in stock and best rated first."""
+    cards = []
+    for product in products():
+        d = describe(product)
+        if d['sale'] is None:
+            continue
+        cards.append({
+            'name': product.name,
+            'category': product.category.name,
+            'image': d['images'][0],
+            'inStock': d['stock'] > 0,
+            'rating': d['rating'],
+            'reviews': product.review_count,
+            'oldPrice': d['price'],
+            'price': d['sale'],
+            'colors': list(d['colors'].values())[:4],
+            'href': reverse('product', args=[product.pk]),
+        })
+    cards.sort(key=lambda c: (c['inStock'], c['rating'], c['reviews']), reverse=True)
+    return render(request, 'home.html', {'home_products': cards[:HOME_PRODUCTS]})
+
+
 @require_GET
 def shop_products(request):
     low = low_stock_threshold()

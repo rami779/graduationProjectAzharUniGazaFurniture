@@ -1,0 +1,2 @@
+{% load nestro %}{% nestro_account as account %}{% if account %}{{ account|json_script:"nestroAccount" }}
+  <script>window.NESTRO_ACCOUNT = JSON.parse(document.getElementById("nestroAccount").textContent);</script>{% endif %}

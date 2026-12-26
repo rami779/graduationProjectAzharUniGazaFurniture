@@ -10,14 +10,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/common.css' %}">
   <link rel="stylesheet" href="{% static 'css/portfolio-item.css' %}">
+  {% if preview %}<link rel="stylesheet" href="{% static 'css/designer-workspace.css' %}">{% endif %}
   {% include 'nestro/partials/nestro_config.html' %}
 </head>
-<body>
+<body{% if preview %} class="dw-previewing"{% endif %}>
 
   <site-header active="designers" search></site-header>
 
   <main class="pi" id="portfolioItem">
     <div class="pi__inner">
+      {% if preview %}{% include 'workspace/preview_bar.html' %}{% endif %}
 
       <div class="pi-top">
         <a class="pi-back" id="piBack" href="{% url 'designer_profile' %}">

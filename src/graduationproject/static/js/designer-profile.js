@@ -32,7 +32,7 @@
     return;
   }
 
-  /*  Demo data (Figma: Ameer Ghaben, Mera Deep)  */
+  /*  Demo data (Ameer Ghaben, Mera Deep)  */
   var IMG = STATIC + "assets/images/";
   var D = IMG + "designers/";
 

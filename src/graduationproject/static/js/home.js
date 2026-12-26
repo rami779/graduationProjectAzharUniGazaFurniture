@@ -19,7 +19,7 @@
     { name: "Gaming Room", image: "General catalog gamming room.jpeg", href: SHOP + "?room=gaming-room" }
   ];
 
-  var PRODUCTS = [];   /* filled from the database later */
+  var PRODUCTS = window.NESTRO_HOME_PRODUCTS || [];   /* from the database: storefront.home_page */
 
   /* ---------- demo switch for the empty states ---------- */
   var empty = new URLSearchParams(location.search).get("empty");
@@ -84,7 +84,7 @@
   function productCard(p) {
     return '<li class="product-card">' +
       '<div class="product-card__media">' +
-        '<img src="' + IMG + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' +
+        '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' +
         '<span class="product-card__badge' + (p.inStock ? "" : " product-card__badge--out") + '">' +
           (p.inStock ? "In Stock" : "Out of Stock") + "</span>" +
       "</div>" +

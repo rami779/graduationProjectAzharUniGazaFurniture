@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="{% static 'css/checkout.css' %}">
   <link rel="stylesheet" href="{% static 'css/payment.css' %}">
   {% include 'nestro/partials/nestro_config.html' %}
-  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/layout.js' %}?v=5"></script>
   <script>
     /* Payment needs an account: visitors go to login */
     (function () {
@@ -39,7 +39,7 @@
     <section class="pay-problem" id="problemBox" role="alert"></section>
   </main>
 
-  <script src="{% static 'js/common.js' %}"></script>
-  <script src="{% static 'js/payment.js' %}"></script>
+  <script src="{% static 'js/common.js' %}?v=5"></script>
+  <script src="{% static 'js/payment.js' %}?v=5"></script>
 </body>
 </html>

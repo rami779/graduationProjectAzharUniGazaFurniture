@@ -9,7 +9,7 @@ from django.shortcuts import render
 from django.templatetags.static import static
 from django.utils.text import slugify
 
-from .models import DesignerAvailability, PortfolioItem
+from .models import DesignerAvailability, DesignStyle, PortfolioItem
 from .services import available_designers
 from .storefront import ROOM_IMAGES
 
@@ -170,3 +170,14 @@ def portfolio_item_page(request):
 def consultation_request_page(request):
     return render(request, 'consultation/consultation-request.html', {
         'designer_data': find_designer(request.GET.get('designer', ''))})
+
+def become_designer_page(request):
+    """Apply for a Designer Account, in the shape become-designer.js expects (window.NESTRO_APPLICATION)."""
+    application = {}
+    user = request.user
+    if user.is_authenticated:
+        application = {'fullName': user.get_full_name(), 'email': user.email, 'phone': user.phone_number}
+    names = DesignStyle.objects.order_by('id').values_list('name', flat=True)
+    return render(request, 'designers/become-designer.html', {
+        'application_data': application,
+        'design_styles': [name.removesuffix(' Style') for name in names]})

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="{% static 'css/common.css' %}">
   <link rel="stylesheet" href="{% static 'css/consultation-request.css' %}">
   {% include 'nestro/partials/nestro_config.html' %}
+  {% include 'nestro/partials/account_data.html' %}
 </head>
 <body class="cr-page" data-page="consultation-request">
 
@@ -97,7 +98,7 @@
 
   <site-footer></site-footer>
 
-  <!-- Figma "Frame 25": review before sending -->
+  <!-- Review before sending -->
   <div class="cr-modal" id="reviewModal" hidden>
     <div class="cr-modal__box cr-review" role="dialog" aria-modal="true" aria-labelledby="reviewTitle" aria-describedby="reviewText">
       <button class="cr-modal__close" type="button" data-close aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -111,19 +112,19 @@
     </div>
   </div>
 
-  <!-- Figma "Frame 4 request not submited" -->
+  <!-- Request not submitted -->
   <div class="toast cr-toast" id="sendErrorToast" role="alert" hidden>
     <span>Something went wrong. Please try again.</span>
   </div>
 
-  <script src="{% static 'js/common.js' %}"></script>
-  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/common.js' %}?v=5"></script>
+  <script src="{% static 'js/layout.js' %}?v=5"></script>
   <script src="{% static 'js/designers-data.js' %}"></script>
-  <script src="{% static 'js/account.js' %}"></script>
+  <script src="{% static 'js/account.js' %}?v=5"></script>
   {% if designer_data %}
   {{ designer_data|json_script:"designer-data" }}
   <script>window.NESTRO_DESIGNER = JSON.parse(document.getElementById("designer-data").textContent);</script>
   {% endif %}
-  <script src="{% static 'js/consultation-request.js' %}"></script>
+  <script src="{% static 'js/consultation-request.js' %}?v=5"></script>
 </body>
 </html>

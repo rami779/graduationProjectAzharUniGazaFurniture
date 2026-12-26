@@ -1,0 +1,38 @@
+{% extends 'workspace/base.html' %}
+{% block title %}My Portfolio{% endblock %}
+{% block content %}
+{{ editable|json_script:"dwProjects" }}
+<section class="dw-card dw-projects" aria-labelledby="projectsTitle">
+  <div class="dw-head"><h1 class="dw-serif dw-serif--big" id="projectsTitle">Portfolio Projects</h1>
+    <button class="dw-btn dw-btn--green dw-btn--small" type="button" id="addProject"><b>+</b>&nbsp;&nbsp; Add new project</button></div>
+  {% if projects %}{% include 'workspace/slider.html' with manage=True %}{% else %}<p class="dw-none">No projects yet. Add your first project.</p>{% endif %}
+</section>
+
+<form class="dw-card dw-form dw-project-form" id="projectForm" data-min="{{ min_photos }}" data-max="{{ max_photos }}" novalidate hidden>
+  <h2 id="projectFormTitle" tabindex="-1">Add a Project to Your Portfolio</h2>
+  <div class="dw-field"><span>Project cover *</span>
+    <div class="dw-photos"><div class="dw-photos__cover" id="coverBox"></div></div></div>
+  <div class="dw-field"><span>Project photos * ({{ min_photos }}-{{ max_photos }} photos ) <small id="photoCount"></small></span>
+    <div class="dw-photos dw-photos--list"><label class="dw-drop">{% include 'workspace/icons.html' with name='plus' %}<span class="visually-hidden">Add project photos</span><input class="visually-hidden" type="file" id="photosInput" accept="image/jpeg,image/png,image/webp" multiple></label><ul id="photosBox"></ul></div></div>
+  <label>Project name *<input class="dw-input" name="title" maxlength="200" placeholder="Enter project name"></label>
+  <label>Project description * &nbsp;(Max 80 words) <small id="wordCount"></small><textarea class="dw-input" name="description" rows="4" placeholder="Describe your project"></textarea></label>
+  <div class="dw-grid">
+    <label>Space type *<select class="dw-input" name="space_type"><option value="">Choose a space type</option>{% for item in spaces %}<option value="{{ item.pk }}">{{ item.name }}</option>{% endfor %}</select></label>
+    <label>Design Style *<select class="dw-input" name="design_style"><option value="">Choose a design style</option>{% for item in styles %}<option value="{{ item.pk }}">{{ item.name }}</option>{% endfor %}</select></label>
+    <label>Area (m²) *<input class="dw-input" name="area" type="number" min="0.01" max="999999" step="0.01"></label>
+    <label>Completion year *<input class="dw-input" name="completion_year" type="number" min="1950" max="{{ this_year }}"></label>
+  </div>
+  <p class="dw-form-error" role="alert" hidden></p>
+  <div class="dw-form__end"><button class="dw-btn dw-btn--line" type="button" id="projectCancel">Cancel</button><button class="dw-btn dw-btn--brown dw-btn--large" type="submit">Add this Project</button></div>
+</form>
+{% endblock %}
+{% block dialogs %}{% include 'workspace/unsaved.html' %}
+<div class="dw-modal" id="deleteModal" hidden>
+  <div class="dw-modal__box" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <button class="dw-modal__close" type="button" data-close aria-label="Close">{% include 'workspace/icons.html' with name='close' %}</button>
+    <h2 id="deleteTitle">Delete project ?</h2>
+    <p>Are you sure you want to delete this project completely from your portfolio ?</p>
+    <p class="dw-form-error" role="alert" hidden></p>
+    <div class="dw-modal__actions"><button class="dw-btn dw-btn--line" type="button" data-close>Cancel</button><button class="dw-btn dw-btn--red" type="button" id="deleteYes">Delete project</button></div>
+  </div>
+</div>{% endblock %}

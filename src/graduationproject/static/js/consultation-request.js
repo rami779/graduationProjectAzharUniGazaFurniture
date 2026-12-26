@@ -94,9 +94,21 @@
       headers: { "Content-Type": "application/json", "X-CSRFToken": CFG.csrfToken || "" },
       body: JSON.stringify(body)
     }).then(function (res) {
-      if (!res.ok) throw new Error("Request failed: " + res.status);
-      return res.json().catch(function () { return {}; });
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok) return data;
+        var error = new Error("Request failed: " + res.status);
+        error.forUser = data.message || "";
+        throw error;
+      });
     });
+  }
+
+  /* the server's own message when there is one, else "Something went wrong" */
+  var TOAST_TEXT = document.querySelector("#sendErrorToast span:not([class])");
+  var DEFAULT_ERROR = TOAST_TEXT ? TOAST_TEXT.textContent : "";
+  function showError(error) {
+    if (TOAST_TEXT) TOAST_TEXT.textContent = (error && error.forUser) || DEFAULT_ERROR;
+    window.Nestro.showToast("sendErrorToast");
   }
 
   /* save in My Consultations, and make sure the browser really kept it */
@@ -421,10 +433,10 @@
       modal.busy(true);
       send().then(function (id) {
         location.href = link(LINKS.waitingRoom, "id", id);
-      }).catch(function () {
+      }).catch(function (error) {
         modal.busy(false);
         modal.close();
-        window.Nestro.showToast("sendErrorToast");
+        showError(error);
       });
     });
 
@@ -494,7 +506,7 @@
 
     if (c.status === "rejected") {
       document.title = "Request Declined | Nestro Home";
-      /* the first demo consultations have no saved reason: use the Figma text */
+      /* the first demo consultations have no saved reason: use a sample text */
       var reason = c.reason || (c.request || window.NESTRO_CONSULTATION ? "" :
         "Unfortunately, my current schedule is fully booked, and I won't be able to dedicate the time needed to deliver your " +
         String(c.room || "").toLowerCase() + " redesign within your requested timeframe.");
@@ -526,10 +538,10 @@
         /* short message shown by account.js on My Consultations */
         try { sessionStorage.setItem("nestro.flash", JSON.stringify({ type: "success", text: "Your request has been cancelled." })); } catch (e) { /* ignore */ }
         location.replace(LINKS.consultations);
-      }).catch(function () {
+      }).catch(function (error) {
         modal.busy(false);
         modal.close();
-        window.Nestro.showToast("sendErrorToast");
+        showError(error);
       });
     });
 

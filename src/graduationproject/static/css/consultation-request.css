@@ -1,5 +1,5 @@
 /* Nestro Home — Consultation request + waiting room (customer + designer)
-   Sizes follow the Figma frames (1440px wide). Colors and fonts come from common.css. */
+   Sizes are for a 1440px wide page. Colors and fonts come from common.css. */
 
 .cr-page { background: #fdf2eb; }
 
@@ -434,7 +434,7 @@
 .cr-cancel__text { margin-top: 12px !important; font-size: 14px; font-weight: 500; line-height: 21px; }
 .cr-cancel .cr-btn { display: flex; width: 191px; height: 45px; margin: 63px 0 0 auto; font-size: 17px; }
 
-/* Figma size of the error message (the shared toast stays the same on other pages) */
+/* Size of the error message (the shared toast stays the same on other pages) */
 .cr-toast { min-width: 553px; min-height: 75px; padding: 10px 16px 10px 24px; gap: 20px; border-left-width: 7px; border-left-color: #c2282b; }
 .cr-toast > span:not(.toast__badge) { font-size: 15px; }
 .cr-toast .toast__badge { flex-basis: 40px; width: 40px; height: 40px; background: #ffdada; color: #c2282b; }

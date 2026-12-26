@@ -1,0 +1,43 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Design Workspace{% endblock %} | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  {% block styles %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/designer-workspace.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+</head>
+<body class="dw-page" data-api="{% url 'workspace_action' 'action' %}">
+
+  <site-header search></site-header>
+
+  <main class="dw" id="main">
+    <nav class="dw-nav" aria-label="Design Workspace">
+      <a href="{% url 'workspace' %}"{% if active == 'dashboard' %} aria-current="page"{% endif %}>
+        <span class="dw-nav__icon">{% if active == 'dashboard' %}{% include 'workspace/icons.html' with name='dashboard' on=True %}{% else %}{% include 'workspace/icons.html' with name='dashboard' on=False %}{% endif %}</span>My Dashboard</a>
+      <a href="{% url 'workspace_profile' %}"{% if active == 'profile' %} aria-current="page"{% endif %}>
+        <span class="dw-nav__icon">{% if active == 'profile' %}{% include 'workspace/icons.html' with name='profile' on=True %}{% else %}{% include 'workspace/icons.html' with name='profile' on=False %}{% endif %}</span>My Profile</a>
+      <a href="{% url 'workspace_portfolio' %}"{% if active == 'portfolio' %} aria-current="page"{% endif %}>
+        <span class="dw-nav__icon">{% if active == 'portfolio' %}{% include 'workspace/icons.html' with name='portfolio' on=True %}{% else %}{% include 'workspace/icons.html' with name='portfolio' on=False %}{% endif %}</span>My Portfolio</a>
+      <a href="{% url 'workspace_consultations' %}"{% if active == 'consultations' %} aria-current="page"{% endif %}>
+        <span class="dw-nav__icon">{% if active == 'consultations' %}{% include 'workspace/icons.html' with name='consultations' on=True %}{% else %}{% include 'workspace/icons.html' with name='consultations' on=False %}{% endif %}{% if updates and not c %}<i class="dw-nav__badge">{{ updates }}</i>{% endif %}</span>Consultations workspace</a>
+      <a href="{% url 'workspace_earnings' %}"{% if active == 'earnings' %} aria-current="page"{% endif %}>
+        <span class="dw-nav__icon">{% if active == 'earnings' %}{% include 'workspace/icons.html' with name='earnings' on=True %}{% else %}{% include 'workspace/icons.html' with name='earnings' on=False %}{% endif %}</span>Earnings &amp; Payouts</a>
+    </nav>
+    {% block content %}{% endblock %}
+  </main>
+
+  <site-footer></site-footer>
+  {% block dialogs %}{% endblock %}
+  <div class="dw-toast" id="dwToast" role="status" aria-live="polite" hidden></div>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/layout.js' %}"></script>
+  <script src="{% static 'js/designer-workspace.js' %}"></script>
+</body>
+</html>

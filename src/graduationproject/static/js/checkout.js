@@ -55,6 +55,10 @@
 
   var addresses = read(localStorage, ADDR_KEY);             
   if (!Array.isArray(addresses)) addresses = [];
+  if (window.NESTRO_ACCOUNT) {                               /* Django: the addresses in the database */
+    addresses = window.NESTRO_ACCOUNT.addresses;
+    write(localStorage, ADDR_KEY, addresses);
+  }
 
   var reservationEnd = Number(read(sessionStorage, RESERVE_KEY));
   if (!reservationEnd) {
@@ -426,7 +430,23 @@
   }
 
   /* Django later: set NESTRO_CONFIG.api.addressSave and the address is saved on the server first */
+  var serverList = null;   /* all the addresses after a save (Django) */
   function saveOnServer(address, isNew) {
+    if (window.NESTRO_ACCOUNT && API.account) {
+      var body = Object.assign({}, address, { id: isNew ? "" : address.id, isDefault: address.isDefault && !!SHIPPING[address.country] });
+      return fetch(API.account.replace("/action/", "/address/"), {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": CFG.csrfToken || "" },
+        body: JSON.stringify(body)
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) { var error = new Error(r.status); error.forUser = d.message; throw error; }
+          serverList = d.account.addresses;
+          return serverList.filter(function (a) { return a.id === d.id; })[0];
+        });
+      });
+    }
     if (!API.addressSave) return Promise.resolve(address);
     return fetch(API.addressSave, {
       method: "POST",
@@ -465,6 +485,7 @@
         addresses = addresses.map(function (a) { return a.id === editingId ? saved : a; });
         if (!addresses.some(function (a) { return a.isDefault; })) addresses[0].isDefault = true;
       }
+      if (serverList) addresses = serverList;
       saveAddresses();
       selectedId = saved.id;
       closeModal();
@@ -475,8 +496,8 @@
       } else {
         showToast(isNew ? "Address added successfully" : "Your changes have been saved successfully", "success");
       }
-    }).catch(function () {
-      showToast("The address couldn't be saved. Please try again later.", "error");
+    }).catch(function (error) {
+      showToast(error.forUser || "The address couldn't be saved. Please try again later.", "error");
     }).then(function () {
       submit.disabled = false;
     });

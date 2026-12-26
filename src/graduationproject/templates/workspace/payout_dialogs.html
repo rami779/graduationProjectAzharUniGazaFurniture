@@ -1,0 +1,43 @@
+{% comment %} Earnings & Payouts: withdraw the available balance, link a bank card. {% endcomment %}
+<div class="dw-modal" id="withdrawModal" hidden>
+  <form class="dw-modal__box dw-pay" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle" id="withdrawForm" novalidate>
+    <button class="dw-modal__close" type="button" data-close aria-label="Close">{% include 'workspace/icons.html' with name='close' %}</button>
+    <h2 id="withdrawTitle">Withdraw funds</h2>
+    <p class="dw-pay__lead">Available: <b data-available-text></b></p>
+    <div class="dw-field"><label for="withdrawAmount">Amount (USD) <i>*</i></label>
+      <input class="dw-input" id="withdrawAmount" name="amount" inputmode="decimal" autocomplete="off" maxlength="12"><button class="dw-pay__all" type="button" id="withdrawAll">Withdraw all</button></div>
+    <dl class="dw-pay__sum">
+      <div><dt>TO</dt><dd id="withdrawTo"></dd></div>
+      <div><dt>You will receive</dt><dd id="withdrawGet"></dd></div>
+    </dl>
+    <p class="dw-form-error" role="alert" hidden></p>
+    <div class="dw-modal__actions">
+      <button class="dw-btn dw-pay__cancel" type="button" data-close>Cancel</button>
+      <button class="dw-btn dw-btn--green" type="submit">Confirm &amp; Withdraw</button>
+    </div>
+  </form>
+</div>
+<div class="dw-modal" id="withdrawDoneModal" hidden>
+  <div class="dw-modal__box dw-pay" role="dialog" aria-modal="true" aria-labelledby="withdrawDoneTitle">
+    <button class="dw-modal__close" type="button" data-close aria-label="Close">{% include 'workspace/icons.html' with name='close' %}</button>
+    <h2 id="withdrawDoneTitle">Withdrawal requested</h2>
+    <svg class="dw-pay__check" viewBox="0 0 80 80" width="80" height="80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#c8fac0"/><path d="M26 42l11 11 22-24" fill="none" stroke="#2e6025" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <p class="dw-pay__done">Your withdrawal of <b id="withdrawDoneSum"></b> is <b>Pending</b>. We will mark it Paid out once your bank confirms the transfer.</p>
+    <div class="dw-modal__actions dw-pay__end"><button class="dw-btn dw-btn--green" type="button" id="withdrawDone">Done</button></div>
+  </div>
+</div>
+<div class="dw-modal" id="cardModal" hidden>
+  <form class="dw-modal__box dw-pay" role="dialog" aria-modal="true" aria-labelledby="cardTitle" id="cardForm" novalidate>
+    <button class="dw-modal__close" type="button" data-close aria-label="Close">{% include 'workspace/icons.html' with name='close' %}</button>
+    <h2 id="cardTitle">{% if earnings.method %}Link another bank card{% else %}Link a bank card{% endif %}</h2>
+    <p class="dw-pay__lead">Add the card linked to your bank account. Withdrawals are sent to it.</p>
+    <label class="dw-field">Cardholder name <i>*</i><input class="dw-input" name="holder" autocomplete="cc-name" maxlength="60" placeholder="Name on card"></label>
+    <label class="dw-field">Card number <i>*</i><input class="dw-input" name="number" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="••••  ••••  ••••  ••••"></label>
+    <label class="dw-field">Expiry date <i>*</i><input class="dw-input" name="expiry" inputmode="numeric" autocomplete="cc-exp" maxlength="7" placeholder="MM / YY"></label>
+    <p class="dw-pay__safe"><svg viewBox="0 0 16 21" width="16" height="21" aria-hidden="true"><path d="M4 8V5.5a4 4 0 0 1 8 0V8" fill="none" stroke="currentColor" stroke-width="2"/><rect y="7.5" width="16" height="13" rx="2" fill="currentColor"/></svg><span>These fields are provided by our payment provider<br>Nestro never stores the full card number</span></p>
+    <p class="dw-form-error" role="alert" hidden></p>
+    <div class="dw-modal__actions">
+      <button class="dw-btn dw-btn--green" type="submit">Save Payout method</button>
+    </div>
+  </form>
+</div>

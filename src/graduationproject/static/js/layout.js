@@ -107,21 +107,15 @@
       '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +
         '<circle cx="12" cy="7.5" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5" stroke-linecap="round"/></svg>',
     orders:
-      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M12 2.5l9 4.5v10l-9 4.5-9-4.5V7z"/><path d="M3 7l9 4.5L21 7M12 11.5v10M7.5 4.8l9 4.5v3.7"/></svg>',
+      '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path stroke-linecap="round" d="M11.029 2.54a2 2 0 0 1 1.942 0l7.515 4.174a1 1 0 0 1 .514.874v8.235a2 2 0 0 1-1.029 1.749l-7 3.888a2 2 0 0 1-1.942 0l-7-3.889A2 2 0 0 1 3 15.824V7.588a1 1 0 0 1 .514-.874z"/><path stroke-linecap="round" d="m7.5 4.5l9 5V13M6 12.328L9 14"/><path d="m3 7l9 5m0 0l9-5m-9 5v9.5"/></g></svg>',
     consultations:
-      '<svg viewBox="0 0 26 24" width="26" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M2 2h14v10H7l-5 4z"/><path d="M19 7h5v11h-3v4l-4.5-4H9v-3"/>' +
-        '<path d="M6 6.5h6M6 9h4" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true"><path fill="currentColor" d="M20 8h-3V4c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h1v2c0 .38.21.72.55.89c.14.07.29.11.45.11c.21 0 .42-.07.6-.2L9 15v2c0 1.1.9 2 2 2h3.67l3.73 2.8c.18.13.39.2.6.2c.15 0 .31-.04.45-.11A1 1 0 0 0 20 21v-2c1.1 0 2-.9 2-2v-7c0-1.1-.9-2-2-2M6 12H4V4h11v8h-5c-.12 0-.24.03-.35.07c-.04.02-.07.04-.11.06c-.05.02-.09.04-.14.07L7 14v-1c0-.55-.45-1-1-1m14 5h-1c-.55 0-1 .45-1 1v1l-2.4-1.8a1 1 0 0 0-.6-.2h-4v-3h4c1.1 0 2-.9 2-2v-2h3z"/></svg>',
     addresses:
-      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +
-        '<path d="M12 21.5s-7-6.6-7-12a7 7 0 0 1 14 0c0 5.4-7 12-7 12z" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.6"/></svg>',
+      '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true"><path fill="currentColor" d="M6 8.44c-.02 5.1 5.17 9.18 5.39 9.35c.18.14.4.21.61.21s.43-.07.61-.21c.22-.17 5.41-4.25 5.39-9.35C18 4.89 15.31 2 12 2S6 4.89 6 8.44m10 0c.01 3.19-2.74 6.08-4 7.24c-1.26-1.15-4.01-4.04-4-7.24C8 5.99 9.79 4 12 4s4 1.99 4 4.44"/><path fill="currentColor" d="M12 6a2 2 0 1 0 0 4a2 2 0 1 0 0-4m6.02 8.73c-.4.64-.84 1.23-1.27 1.76C18.88 16.97 20 17.68 20 18c0 .51-2.75 2-8 2s-8-1.49-8-2c0-.32 1.12-1.03 3.25-1.51c-.43-.53-.86-1.12-1.27-1.76C3.66 15.37 2 16.44 2 18c0 2.75 5.18 4 10 4s10-1.25 10-4c0-1.56-1.67-2.63-3.98-3.27"/></svg>',
     become:
-      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M3 21L15.5 8.5l2 2L5 23z"/><path d="M15 3v3M13.5 4.5h3M20 8v2.5M18.8 9.2h2.5M9 4v2M8 5h2"/></svg>',
+      '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path d="M21.0237 7.6904L9.8567 18.8573L2 22L5.1427 14.1433L16.3096 2.9763C16.9348 2.3512 17.7826 2 18.6667 2C19.5507 2 20.3986 2.3512 21.0237 2.9763C21.6488 3.6014 22 4.4493 22 5.3333C22 6.2174 21.6488 7.0652 21.0237 7.6904ZM15.0638 4.2222L19.7778 8.9362"/><path fill="currentColor" d="M5.5492 1.3739L6.4196 3.5804L8.6261 4.4508C8.8518 4.5397 9 4.7576 9 5C9 5.2424 8.8518 5.4603 8.6261 5.5492L6.4196 6.4196L5.5492 8.6261C5.4603 8.8518 5.2424 9 5 9C4.7576 9 4.5397 8.8518 4.4508 8.6261L3.5804 6.4196L1.3739 5.5492C1.1482 5.4603 1 5.2424 1 5C1 4.7576 1.1482 4.5397 1.3739 4.4508L3.5804 3.5804L4.4508 1.3739C4.5397 1.1482 4.7576 1 5 1C5.2424 1 5.4603 1.1482 5.5492 1.3739ZM19.8433 17.2337L20.3873 18.6127L21.7663 19.1567C21.9074 19.2123 22 19.3485 22 19.5C22 19.6515 21.9074 19.7877 21.7663 19.8433L20.3873 20.3873L19.8433 21.7663C19.7877 21.9074 19.6515 22 19.5 22C19.3485 22 19.2123 21.9074 19.1567 21.7663L18.6127 20.3873L17.2337 19.8433C17.0926 19.7877 17 19.6515 17 19.5C17 19.3485 17.0926 19.2123 17.2337 19.1567L18.6127 18.6127L19.1567 17.2337C19.2123 17.0926 19.3485 17 19.5 17C19.6515 17 19.7877 17.0926 19.8433 17.2337Z" stroke="none"/></g></svg>',
     logout:
-      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M14 4V2.5H3v19h11V20"/><path d="M9 12h12M17 8l4 4-4 4"/></svg>'
+      '<svg viewBox="0 0 20 20" width="26" height="26" fill="none" aria-hidden="true"><g fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"><path d="M15.027 7.232a1 1 0 0 1 1.408.128l2.083 2.5a1 1 0 0 1-1.536 1.28l-2.083-2.5a1 1 0 0 1 .128-1.408"/><path d="M15.027 13.768a1 1 0 0 1-.129-1.408l2.084-2.5a1 1 0 1 1 1.536 1.28l-2.083 2.5a1 1 0 0 1-1.408.128"/><path d="M17.5 10.5a1 1 0 0 1-1 1H10a1 1 0 1 1 0-2h6.5a1 1 0 0 1 1 1M3 3.5a1 1 0 0 1 1-1h9a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1m0 14a1 1 0 0 1 1-1h9a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1"/><path d="M13 2.5a1 1 0 0 1 1 1v4a1 1 0 1 1-2 0v-4a1 1 0 0 1 1-1m0 10a1 1 0 0 1 1 1v4a1 1 0 1 1-2 0v-4a1 1 0 0 1 1-1m-9-10a1 1 0 0 1 1 1v14a1 1 0 1 1-2 0v-14a1 1 0 0 1 1-1"/></g></svg>'
   };
 
   /*  SOCIAL (footer)  */
@@ -181,11 +175,43 @@
     "</a>";
   }
 
+  /* Logged in with Django: every cart change is also saved in the database (NESTRO_CONFIG.api.cartSave) */
+  var CART_DIRTY = "nestro.cartDirty";
+  var cartSending = false;
+  var cartSent = null;
+  try { if (!localStorage.getItem(CART_DIRTY)) cartSent = localStorage.getItem(CART_KEY) || "[]"; } catch (e) { /* ignore */ }
+
+  function syncCart() {
+    var url = CFG.api && CFG.api.cartSave;
+    if (!url || cartSending) return;
+    var raw;
+    try {
+      raw = localStorage.getItem(CART_KEY) || "[]";
+      if (raw === cartSent) return;
+      localStorage.setItem(CART_DIRTY, "1");
+    } catch (e) { return; }
+    cartSending = true;
+    fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", "X-CSRFToken": CFG.csrfToken || "" },
+      body: '{"items":' + raw + "}"
+    }).then(function (r) {
+      cartSending = false;
+      if (!r.ok) return;                 /* tried again on the next page */
+      cartSent = raw;
+      if ((localStorage.getItem(CART_KEY) || "[]") === raw) localStorage.removeItem(CART_DIRTY);
+      else syncCart();
+    }).catch(function () { cartSending = false; });
+  }
+
   /* Update the cart number on the page (after Add to Cart, or from another tab) */
   function refreshCart(count) {
     if (typeof count !== "number") count = cartCount();
     else if (serverCart !== null) serverCart = count;
     COUNTS.cart = count;
+    syncCart();
     document.querySelectorAll("[data-cart-count]").forEach(function (el) {
       el.textContent = count > 99 ? "99+" : count;
       el.hidden = count === 0;
@@ -234,7 +260,8 @@
           return '<li><a class="account__item' + (it.danger ? " account__item--danger" : "") +
             (it.small ? " account__item--small" : "") + '" href="' + it.href + '"' +
             (it.key === "logout" ? ' data-logout' : "") + ">" +
-            (it.key === "consultations" ? '<span class="account__item-dot" data-account-dot hidden></span>' : "") +
+            (it.key === "consultations" ? '<span class="account__item-dot" data-consultations-dot hidden></span>' : "") +
+            (it.key === "become" ? '<span class="account__item-dot" data-application-dot hidden></span>' : "") +
             it.icon + "<span>" + it.label + "</span></a></li>";
         }).join("") +
       "</ul>" +
@@ -418,6 +445,7 @@
   var DEMO_EMAILS = ["sarah345@gmail.com", "designer@nestro.com"];
   function getAccountId() {
     if (ROLE === "visitor") return "";
+    if (CFG.userId) return "user-" + CFG.userId;   /* logged in with Django */
     try {
       var s = JSON.parse(localStorage.getItem("nestro.mockSession"));
       return s && s.email && s.role === ROLE && DEMO_EMAILS.indexOf(s.email) < 0 ? s.email : "";
@@ -456,6 +484,59 @@
     }
   });
 
+  /* "Become a designer" application of the current user:
+     { id, status: "pending" | "rejected" | "approved", sentAt, reason } or null.
+     Django: NESTRO_CONFIG.application (nestro_config.html). Until NESTRO_CONFIG.designerApplicationUrl
+     exists, a sent application is kept in this browser only.
+     Try the screens: add ?application=pending | rejected | approved | none to a page link. */
+  var USER_KEY = CFG.userId || ACCOUNT_ID || ROLE;
+  var APPLICATION_KEY = "nestro.designerApplication." + USER_KEY;
+  var APPLICATION_SEEN_KEY = "nestro.applicationSeen." + USER_KEY;
+
+  function getApplication() {
+    if (ROLE === "visitor") return null;
+    if (!CFG.designerApplicationUrl) {
+      try {
+        var saved = JSON.parse(localStorage.getItem(APPLICATION_KEY));
+        /* the database wins, unless a newer application was sent from this browser */
+        if (saved && saved.status && !(CFG.application && new Date(CFG.application.sentAt) >= new Date(saved.sentAt))) return saved;
+      } catch (e) { /* ignore */ }
+    }
+    return CFG.application || null;
+  }
+  function saveApplication(data) {
+    if (CFG.designerApplicationUrl) return;
+    try {
+      if (data) localStorage.setItem(APPLICATION_KEY, JSON.stringify(data));
+      else localStorage.removeItem(APPLICATION_KEY);
+    } catch (e) { /* ignore */ }
+  }
+  function applicationMark(a) { return a.status + ":" + (a.id || a.sentAt || ""); }
+  function isApplicationSeen() {
+    var a = getApplication();
+    try { return !a || localStorage.getItem(APPLICATION_SEEN_KEY) === applicationMark(a); } catch (e) { return false; }
+  }
+  /* the red dot is gone from the next page on */
+  function setApplicationSeen() {
+    var a = getApplication();
+    try { if (a) localStorage.setItem(APPLICATION_SEEN_KEY, applicationMark(a)); } catch (e) { /* ignore */ }
+  }
+  function hasApplicationAlert() {
+    var a = getApplication();
+    return ROLE === "customer" && !!a && a.status === "rejected" && !isApplicationSeen();
+  }
+
+  (function () {
+    var status = new URLSearchParams(location.search).get("application");
+    /* a user who is really logged in (Django) always sees the status from the database */
+    if (!status || ROLE === "visitor" || (CFG.userId && status !== "none")) return;
+    if (status === "none") saveApplication(null);
+    if (["pending", "rejected", "approved"].indexOf(status) < 0) return;
+    var now = new Date().toISOString();
+    saveApplication({ status: status, sentAt: now, reason: status === "rejected"
+      ? "The uploaded Professional Registration document is expired (2024). Please upload a valid 2026 Syndicate membership certificate and resubmit." : "" });
+  })();
+
   /* Red dot on the account icon and on "My Consultations":
      a consultation was accepted / declined or the designer sent terms.
      Django: NESTRO_CONFIG.consultationAlerts; static pages: localStorage (account.js) */
@@ -473,9 +554,13 @@
   function refreshAlerts(n) {
     if (typeof n !== "number") n = alertCount();
     if (ROLE === "visitor") n = 0;
-    document.querySelectorAll("[data-account-dot]").forEach(function (el) { el.hidden = n === 0; });
+    var application = hasApplicationAlert();
+    document.querySelectorAll("[data-account-dot]").forEach(function (el) { el.hidden = n === 0 && !application; });
+    document.querySelectorAll("[data-consultations-dot]").forEach(function (el) { el.hidden = n === 0; });
+    document.querySelectorAll("[data-application-dot]").forEach(function (el) { el.hidden = !application; });
     document.querySelectorAll(".account__toggle").forEach(function (b) {
-      b.setAttribute("aria-label", n ? "My account, " + n + " new consultation update" + (n > 1 ? "s" : "") : "My account");
+      b.setAttribute("aria-label", "My account" + (n ? ", " + n + " new consultation update" + (n > 1 ? "s" : "") : "") +
+        (application ? ", new designer application update" : ""));
     });
   }
   document.addEventListener("nestro:alerts-updated", function (e) {
@@ -529,6 +614,8 @@
     role: ROLE,
     accountId: ACCOUNT_ID,
     accountKey: ACCOUNT_KEY,
+    /* "Become a designer" application: get(), save(data), isSeen(), setSeen() */
+    application: { get: getApplication, save: saveApplication, isSeen: isApplicationSeen, setSeen: setApplicationSeen },
     /* NestroLayout.refreshCart() → re-reads the cart and updates the number */
     refreshCart: refreshCart,
     cartCount: cartCount,

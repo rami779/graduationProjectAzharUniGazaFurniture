@@ -1,0 +1,41 @@
+{% extends 'workspace/base.html' %}
+{% block title %}Edit your profile{% endblock %}
+{% block content %}
+{{ profile|json_script:"dwProfile" }}
+<form class="dw-card dw-form dw-profile" id="profileForm" novalidate>
+  <div class="dw-profile__head">
+    <h1 class="dw-serif">Edit your profile</h1>
+    <div class="dw-actions">
+      <a class="dw-btn dw-btn--green-line" href="{% url 'workspace_preview_profile' %}">Preview as client</a>
+      <button class="dw-btn dw-btn--green-line" type="button" id="saveDraft">Save Draft</button>
+      <button class="dw-btn dw-btn--green" type="submit">Publish</button>
+    </div>
+  </div>
+  <div class="dw-profile__body">
+    <p class="dw-form-error" role="alert" hidden></p>
+    <div class="dw-photo">
+      <img id="photoView" src="{{ photo }}" alt="Your profile photo" width="138" height="159">
+      <div><label class="dw-photo__edit">{% include 'workspace/icons.html' with name='edit' %} Edit Profile Photo<input class="visually-hidden" type="file" name="designer_photo" accept="image/jpeg,image/png,image/webp"></label>
+        <p>Clear professional Photo shown on your public designer profile.</p></div>
+    </div>
+    <label>Display name *<input class="dw-input" name="name" maxlength="150" value="{{ designer.get_full_name }}" autocomplete="name"></label>
+    <div class="dw-grid">
+      <label>Years of experience *<input class="dw-input" name="years_experience" type="number" min="0" max="70" value="{{ designer.years_experience|default_if_none:'' }}"></label>
+      <label>Professional title *<input class="dw-input" name="professional_title" maxlength="120" value="{{ designer.professional_title }}"></label>
+    </div>
+    <div class="dw-field"><span id="specLabel">Specializations * &nbsp;(Multi-select)</span><div class="dw-multi" data-multi="specializations" aria-labelledby="specLabel"></div></div>
+    <div class="dw-field"><span id="styleLabel">Design styles * &nbsp;(Multi-select)</span><div class="dw-multi" data-multi="styles" aria-labelledby="styleLabel"></div></div>
+    <label>Professional Bio *<textarea class="dw-input" name="designer_about" rows="7" maxlength="3000">{{ designer.designer_about }}</textarea></label>
+    <div class="dw-field"><span id="daysLabel">Availability days * (Multi-select)</span><div class="dw-multi" data-multi="days" aria-labelledby="daysLabel"></div></div>
+    <div class="dw-field"><span>Availability hours *</span><div id="slots"></div></div>
+  </div>
+</form>
+{% endblock %}
+{% block dialogs %}{% include 'workspace/unsaved.html' %}
+<div class="dw-modal" id="draftModal" hidden>
+  <div class="dw-modal__box" role="dialog" aria-modal="true" aria-labelledby="draftTitle">
+    <button class="dw-modal__close" type="button" data-close aria-label="Close">{% include 'workspace/icons.html' with name='close' %}</button>
+    <h2 id="draftTitle">Save as a draft ?</h2><p>Your profile is published now. Saving it as a draft hides it from clients until you publish it again.</p>
+    <div class="dw-modal__actions"><button class="dw-btn dw-btn--line" type="button" data-close>Cancel</button><button class="dw-btn dw-btn--brown" type="button" id="draftYes">Save as draft</button></div>
+  </div>
+</div>{% endblock %}

@@ -1,0 +1,9 @@
+<div class="cw-terms__body">
+  <dl class="cw-terms__facts">
+    <div class="cw-fact"><dt>Consultation fee</dt><dd data-show="price">${{ terms.fee|floatformat:2 }} {{ terms.currency }}</dd></div>
+    <div class="cw-fact"><dt>Estimated Delivery</dt><dd data-show="duration">{{ terms.delivery }}</dd></div>
+  </dl>
+  <h3 class="cw-terms__h">Scope of work</h3><p class="cw-terms__text" data-show="scope">{{ terms.scope }}</p>
+  <h3 class="cw-terms__h">Included Deliverables</h3><ul class="cw-terms__list" data-show="deliverables">{% for item in terms.deliverables %}<li>{{ item }}</li>{% endfor %}</ul>
+  <div data-block="scheduling_details"{% if not terms.scheduling %} hidden{% endif %}><h3 class="cw-terms__h">Scheduling details</h3><p class="cw-terms__text" data-show="scheduling_details">{{ terms.scheduling }}</p></div>
+</div>

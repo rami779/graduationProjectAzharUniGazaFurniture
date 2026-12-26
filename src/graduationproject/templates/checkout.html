@@ -11,7 +11,8 @@
   <link rel="stylesheet" href="{% static 'css/common.css' %}">
   <link rel="stylesheet" href="{% static 'css/checkout.css' %}">
   {% include 'nestro/partials/nestro_config.html' %}
-  <script src="{% static 'js/layout.js' %}"></script>
+  {% include 'nestro/partials/account_data.html' %}
+  <script src="{% static 'js/layout.js' %}?v=5"></script>
   <script>
     /* Checkout needs an account: visitors go to login and come back here after */
     (function () {
@@ -240,6 +241,6 @@
     </button>
   </div>
 
-  <script src="{% static 'js/checkout.js' %}"></script>
+  <script src="{% static 'js/checkout.js' %}?v=5"></script>
 </body>
 </html>
