@@ -1,0 +1,32 @@
+{% extends 'workspace/base.html' %}
+{% block title %}Earnings &amp; Payouts{% endblock %}
+{% block content %}
+<h1 class="visually-hidden">Earnings &amp; Payouts</h1>
+<div class="dw-balance" id="balance" data-available="{{ earnings.available }}" data-method="{{ earnings.method }}">
+  <section class="is-green"><h2>Available for payout</h2><p class="dw-balance__sum">{{ earnings.available }} USD</p>
+    <p>This is the part of your net earnings you can withdraw now.</p>
+    <p><b id="payoutMethod">{{ earnings.method|default:'No payout method yet' }}</b> <button type="button" class="dw-balance__change" data-open="cardModal">{% if earnings.method %}change{% else %}add{% endif %}</button></p>
+    <button class="dw-btn dw-btn--green" type="button"{% if not earnings.can_withdraw %} disabled{% endif %} id="withdrawOpen">Withdraw {{ earnings.available }} USD {% include 'workspace/icons.html' with name='arrow' %}</button></section>
+  <section><h2>Pending payout</h2><p class="dw-balance__sum">{{ earnings.pending }} USD</p><p>Earned, but becomes available when the consultation is completed.</p>{% include 'workspace/icons.html' with name='clock' %}</section>
+</div>
+<dl class="dw-facts">
+  <div><dt>Gross earnings</dt><dd>{{ earnings.gross }} USD</dd><dd>Total paid by clients for your consultations, before anything is deducted.</dd></div>
+  <div><dt>Platform commission ({{ earnings.rate }})</dt><dd>{{ earnings.commission }} USD</dd><dd>What Nestro keeps from each paid consultation.</dd></div>
+  <div><dt>Refunds &amp; adjustments</dt><dd>{{ earnings.refunds }} USD</dd><dd>Money returned to clients, net of the commission we give back on it.</dd></div>
+  <div class="is-net"><dt>Net earnings</dt><dd>{{ earnings.net }} USD</dd><dd>What you earn after commission and refunds:<br><b>Gross − Commission − Refunds.</b></dd></div>
+</dl>
+<section class="dw-paidout">{% include 'workspace/icons.html' with name='card' %}<div><h2>Paid out</h2><p>Already transferred to you.</p></div><b>{{ earnings.paid_out }} USD</b></section>
+
+<section class="dw-table"><h2>Earnings history</h2><p>Every payment, refund, and adjustment, with the commission taken.</p>
+  <div class="dw-table__box" tabindex="0"><table>
+    <thead><tr><th>Consultation</th><th>Date</th><th>Type</th><th class="is-num">Gross</th><th class="is-num">Commission ({{ earnings.rate }})</th><th class="is-num">Refund</th><th class="is-num">Net</th><th>Status</th></tr></thead>
+    <tbody>{% for row in earnings.rows %}<tr><td><a href="{% url 'workspace_consultation' row.id %}"><small>{{ row.ref }}</small>{{ row.client }}</a></td><td>{{ row.at|date:'j M Y' }}</td><td>{{ row.type }}{% if row.reason %}<small>{{ row.reason }}</small>{% endif %}</td><td class="is-num">{{ row.gross }}</td><td class="is-num">{{ row.commission }}</td><td class="is-num">{{ row.refund }}</td><td class="is-num"><b>{{ row.net }}</b></td><td><span class="dw-state dw-state--{{ row.color }}">{{ row.label }}</span></td></tr>
+    {% empty %}<tr><td colspan="8" class="dw-none">No earnings yet. Paid consultations will appear here.</td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="dw-table"><h2>Payout history</h2><p>A payout shows as Paid out only after the transfer is confirmed.</p>
+  <div class="dw-table__box" tabindex="0"><table>
+    <thead><tr><th>Payout reference</th><th>Date</th><th>Amount</th><th>Payout method</th><th>Transaction reference</th><th>Status</th></tr></thead>
+    <tbody>{% for row in earnings.payouts %}<tr><td class="is-ref">{{ row.ref }}</td><td>{{ row.at|date:'j M Y' }}</td><td>{{ row.amount }} USD</td><td>{{ row.method }}</td><td>{{ row.transaction }}</td><td><span class="dw-state dw-state--{{ row.color }}">{{ row.label }}</span></td></tr>
+    {% empty %}<tr><td colspan="6" class="dw-none">No payouts yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
+{% block dialogs %}{% include 'workspace/payout_dialogs.html' %}{% endblock %}

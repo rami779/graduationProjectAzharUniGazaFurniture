@@ -271,9 +271,26 @@
   }
   function initialData() { return ACCOUNT_ID ? emptyAccount() : seed(); }
 
+  /* Django: the user's data from the database (partials/account_data.html). null = plain HTML files */
+  var SERVER = window.NESTRO_ACCOUNT || null;
+
+  function addPlacedOrders(data) {
+    /* the payment pages are still a demo: their orders are kept in this browser only */
+    try {
+      (JSON.parse(localStorage.getItem("nestroPlacedOrders")) || []).forEach(function (p) {
+        if (p.account === ACCOUNT_ID && !data.orders.some(function (o) { return o.id === p.order.id; })) {
+          p.order.local = true;
+          data.orders.unshift(p.order);
+        }
+      });
+    } catch (e) { /* ignore */ }
+    return data;
+  }
+
   var store = {
     data: null,
     load: function () {
+      if (SERVER) { this.data = addPlacedOrders(SERVER); return this.data; }
       try { this.data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { this.data = null; }
       if (!this.data || !this.data.user) { this.data = initialData(); this.save(); }
       try {
@@ -300,10 +317,35 @@
       return this.data;
     },
     save: function () {
+      if (SERVER) return;
       try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { /* storage blocked */ }
     }
   };
   var DB = store.load();
+  var lastSaved = JSON.stringify(DB);
+
+  /* Save a change that is already in DB. Django: send it, then use what the database has now.
+     If it can't be saved, DB goes back to what it was and the message is shown. */
+  function commit(action, payload) {
+    if (!SERVER) { store.save(); return Promise.resolve({}); }
+    return fetch(CFG.api.account.replace("/action/", "/" + action + "/"), {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": CFG.csrfToken || "" },
+      body: JSON.stringify(payload || {})
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (answer) {
+        if (!res.ok || !answer.account) throw new Error(answer.message || "");
+        Object.assign(DB, addPlacedOrders(answer.account));
+        lastSaved = JSON.stringify(DB);
+        return answer;
+      });
+    }).catch(function (error) {
+      Object.assign(DB, JSON.parse(lastSaved));
+      notify("error", error.name === "Error" && error.message || "Something went wrong. Please try again.");
+      return null;
+    });
+  }
 
   /* A delivered order becomes "completed" 7 days after delivery */
   function orderStatus(o) {
@@ -313,14 +355,14 @@
 
   function orderTotals(o) {
     var sub = o.items.reduce(function (n, it) { return n + it.qty * it.price; }, 0);
-    return { subtotal: sub, shipping: o.shipping || 0, total: sub + (o.shipping || 0), count: o.items.length };
+    return { subtotal: sub, shipping: o.shipping || 0, total: SERVER && o.total != null ? o.total : sub + (o.shipping || 0), count: o.items.length };
   }
 
   function findOrder(id) {
     return DB.orders.filter(function (o) { return o.id === id; })[0] || null;
   }
 
-  function canCancel(o) { var s = orderStatus(o); return s === "pending" || s === "processing"; }
+  function canCancel(o) { var s = orderStatus(o); return !o.cancelRequested && (s === "pending" || s === "processing"); }
   function canReport(o) { return orderStatus(o) === "delivered" && !o.issueReported; }
 
   /*  Notices  */
@@ -544,7 +586,7 @@
             (c.unread ? '<span class="cons-dot" title="New update" aria-label="New update"></span>' : "") +
           "</div>" +
           '<div class="cons-card__body">' +
-            '<div class="cons-card__top"><p class="cons-card__id">#' + esc(c.id) + "</p>" +
+            '<div class="cons-card__top"><p class="cons-card__id">#' + esc(c.ref || c.id) + "</p>" +
               '<div class="cons-card__pills"><span class="cons-pill cons-pill--' + c.status + '">' + st.label + "</span>" +
               '<span class="cons-pill cons-pill--' + c.payment + '">' + capital(c.payment) + "</span></div></div>" +
             '<h2 class="cons-card__name">' + esc(c.designer) + VERIFIED + "</h2>" +
@@ -556,7 +598,7 @@
       }).join("");
 
       /* the pager shows CONS_SHOWN_PAGES numbers like the design; pages without data do nothing */
-      var shown = Math.max(pages, CONS_SHOWN_PAGES);
+      var shown = SERVER ? pages : Math.max(pages, CONS_SHOWN_PAGES);
       pager.hidden = shown < 2;
       pager.innerHTML =
         '<button type="button" data-page="' + (active - 1) + '"' + (active === 1 ? " disabled" : "") + ">" + I.arrowL + "<span>Previous</span></button>" +
@@ -575,6 +617,13 @@
       if (c && c.unread) {
         c.unread = false;
         store.save();
+        if (SERVER) {
+          fetch(CFG.api.account.replace("/action/", "/consultation-read/"), {
+            method: "POST", credentials: "same-origin", keepalive: true,
+            headers: { "Content-Type": "application/json", "X-CSRFToken": CFG.csrfToken || "" },
+            body: JSON.stringify({ id: c.id })
+          }).catch(function () { /* stays unread */ });
+        }
         syncAlerts();
         var dot = a.closest(".cons-card").querySelector(".cons-dot");
         if (dot) dot.remove();
@@ -633,11 +682,14 @@
         u.displayName = parts.length > 1 ? parts[0] + " " + parts[parts.length - 1] : n;
       }
       u.phone = p;
-      store.save();
-      renderSidebar();
-      $("[data-welcome]").innerHTML = "Welcome Back " + esc(n.split(" ")[0]) + " " + I.wave;
-      name.value = n;
-      notify("success", "Your changes saved successfully");
+      commit("profile", { fullName: n, phone: p }).then(function (saved) {
+        u = DB.user;
+        if (!saved) return;
+        renderSidebar();
+        $("[data-welcome]").innerHTML = "Welcome Back " + esc(n.split(" ")[0]) + " " + I.wave;
+        name.value = n;
+        notify("success", "Your changes saved successfully");
+      });
     });
 
     $("#profileCancel").addEventListener("click", fill);
@@ -747,7 +799,7 @@
         '<div><h2 class="order-card__no">Order #' + esc(o.id) + '</h2><p class="order-card__date">Placed on ' + fmtDate(o.placedAt, true) + "</p></div>" +
         '<dl class="order-meta">' +
           '<dt>Order :</dt><dd><span class="pill pill--' + st + '">' + capital(st) + "</span></dd>" +
-          '<dt>Payment :</dt><dd><span class="pill pill--' + o.payment + '">' + capital(o.payment) + "</span></dd>" +
+          '<dt>Payment :</dt><dd><span class="pill pill--' + o.payment + '">' + capital(o.payment.replace(/_/g, " ")) + "</span></dd>" +
         "</dl>" +
       "</div>" +
       '<div class="order-thumbs">' +
@@ -805,7 +857,7 @@
           '<div><h1 class="order-card__no" id="orderNo">Order #' + esc(o.id) + '</h1><p class="order-card__date">Placed on ' + fmtDate(o.placedAt, true) + "</p></div>" +
           '<dl class="order-meta">' +
             '<dt>Order :</dt><dd><span class="pill pill--' + st + '">' + capital(st) + "</span></dd>" +
-            '<dt>Payment :</dt><dd><span class="pill pill--' + o.payment + '">' + capital(o.payment) + "</span></dd>" +
+            '<dt>Payment :</dt><dd><span class="pill pill--' + o.payment + '">' + capital(o.payment.replace(/_/g, " ")) + "</span></dd>" +
           "</dl>" +
         "</div>" +
         '<ol class="stepper" aria-label="Order progress">' +
@@ -850,7 +902,7 @@
         ? '<section class="acc-card cancel-card">' +
             "<div><p>You can cancel this order until it ships</p>" +
               '<button class="acc-btn acc-btn--outline-red" type="button" id="cancelOrder"' + (canCancel(o) ? "" : " disabled") + ">Cancel order</button>" +
-              (canCancel(o) ? "" : '<p class="cancel-card__note">Your order has shipped, so it can’t be cancelled now.</p>') +
+              (canCancel(o) ? "" : '<p class="cancel-card__note">' + (o.cancelRequested ? "Your cancellation request is being reviewed by our team." : "Your order has shipped, so it can’t be cancelled now.") + "</p>") +
             "</div>" +
             '<a class="cancel-card__help" href="' + LINKS.contact + '">Need help ? Contact support</a>' +
           "</section>"
@@ -868,6 +920,15 @@
           outlineRed: false
         }).then(function (yes) {
           if (!yes) return;
+          if (SERVER && !o.local) {
+            /* the team cancels it: the database keeps a cancellation request */
+            commit("order-cancel", { id: o.id }).then(function (saved) {
+              o = findOrder(o.id) || o;
+              renderDetails(o);
+              if (saved) notify("success", "Your cancellation request was sent. Our team will review it.");
+            });
+            return;
+          }
           o.status = "cancelled";
           if (o.payment === "paid") o.payment = "refunded";
           store.save();
@@ -946,10 +1007,13 @@
 
       o.issueReported = true;
       o.issue = { type: type.value, text: text, at: new Date().toISOString() };
-      store.save();
-      $all("input, textarea, button", form).forEach(function (x) { x.disabled = true; });
-      notify("success", "Your report Submitted Successfully", 2600);
-      setTimeout(function () { location.href = withId(LINKS.orderDetails, o.id); }, 2600);
+      var controls = $all("input, textarea, button", form);
+      controls.forEach(function (x) { x.disabled = true; });
+      commit("order-report", { id: o.id, type: type.value, text: text }).then(function (saved) {
+        if (!saved) { controls.forEach(function (x) { x.disabled = false; }); return; }
+        notify("success", "Your report Submitted Successfully", 2600);
+        setTimeout(function () { location.href = withId(LINKS.orderDetails, o.id); }, 2600);
+      });
     });
 
     $("#reportCancel").addEventListener("click", function () { location.href = withId(LINKS.orderDetails, o.id); });
@@ -967,11 +1031,12 @@
 
   function fillCountries(sel, value) {
     sel.innerHTML = '<option value="" disabled' + (value ? "" : " selected") + ">Select Country</option>" +
-      Object.keys(PROVINCES).map(function (c) { return '<option' + (c === value ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("");
+      Object.keys(PROVINCES).concat(value && !PROVINCES[value] ? [value] : []).map(function (c) { return '<option' + (c === value ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("");
   }
 
   function fillProvinces(sel, country, value) {
-    var list = PROVINCES[country] || [];
+    var list = (PROVINCES[country] || []).slice();
+    if (value && list.indexOf(value) < 0) list.unshift(value);   /* saved before, not in our list */
     sel.innerHTML = '<option value="" disabled' + (value ? "" : " selected") + ">Select Province</option>" +
       list.map(function (p) { return '<option' + (p === value ? " selected" : "") + ">" + esc(p) + "</option>"; }).join("");
     sel.disabled = !country;
@@ -1101,13 +1166,15 @@
       if (!DB.addresses.length && DELIVERY_COUNTRIES.indexOf(v.country) > -1) v.isDefault = true;
       if (v.isDefault) setDefault(null);
       DB.addresses.push(v);
-      store.save();
-      form.reset();
-      fillProvinces(form.querySelector('[name="province"]'), "", "");
-      formCard.hidden = true;
-      render();
-      notify("success", "Your address added Successfully");
-      list.scrollIntoView({ behavior: "smooth", block: "start" });
+      commit("address", Object.assign({}, v, { id: "" })).then(function (saved) {
+        render();
+        if (!saved) return;              /* the form keeps what was typed */
+        form.reset();
+        fillProvinces(form.querySelector('[name="province"]'), "", "");
+        formCard.hidden = true;
+        notify("success", "Your address added Successfully");
+        list.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     });
 
     list.addEventListener("click", function (e) {
@@ -1124,9 +1191,10 @@
           return;
         }
         setDefault(a.id);
-        store.save();
-        render();
-        notify("success", a.label + " is now your default address");
+        commit("address", a).then(function (saved) {
+          render();
+          if (saved) notify("success", a.label + " is now your default address");
+        });
       }
 
       if (act === "delete") {
@@ -1142,9 +1210,10 @@
             var next = DB.addresses.filter(function (x) { return DELIVERY_COUNTRIES.indexOf(x.country) > -1; })[0];
             if (next) next.isDefault = true;
           }
-          store.save();
-          render();
-          notify("success", "Your address deleted Successfully");
+          commit("address-delete", { id: a.id }).then(function (saved) {
+            render();
+            if (saved) notify("success", "Your address deleted Successfully");
+          });
         });
       }
 
@@ -1169,10 +1238,11 @@
             if (other) other.isDefault = true; else v.isDefault = DELIVERY_COUNTRIES.indexOf(v.country) > -1;
           }
           Object.keys(v).forEach(function (k) { a[k] = v[k]; });
-          store.save();
-          m.close();
-          render();
-          notify("success", "Your address updated Successfully");
+          commit("address", a).then(function (saved) {
+            m.close();
+            render();
+            if (saved) notify("success", "Your address updated Successfully");
+          });
         });
       }
     });
@@ -1222,9 +1292,10 @@
         confirmBox({ title: "Delete this Review?", text: "It will no longer count toward the product rating." }).then(function (yes) {
           if (!yes) return;
           DB.reviews = DB.reviews.filter(function (x) { return x.id !== r.id; });
-          store.save();
-          render();
-          notify("success", "Your review deleted Successfully");
+          commit("review-delete", { id: r.id }).then(function (saved) {
+            render();
+            if (saved) notify("success", "Your review deleted Successfully");
+          });
         });
         return;
       }
@@ -1273,10 +1344,11 @@
         r.text = text;
         r.date = new Date().toISOString();
         if (r.status === "hidden") { r.status = "review"; delete r.reason; }
-        store.save();
-        m.close();
-        render();
-        notify("success", "Your review updated Successfully");
+        commit("review", { id: r.id, rating: rating, text: text }).then(function (saved) {
+          m.close();
+          render();
+          if (saved) notify("success", "Your review updated Successfully");
+        });
       });
     });
 
@@ -1307,8 +1379,9 @@
       }).then(function (yes) {
         if (!yes) return;
         DB.deletion = { status: "pending", submittedAt: new Date().toISOString(), reason: $("#deleteReason").value.trim() };
-        store.save();
-        location.href = LINKS.deletionStatus;
+        commit("deletion", { reason: DB.deletion.reason }).then(function (saved) {
+          if (saved) location.href = LINKS.deletionStatus;
+        });
       });
     });
   }
@@ -1316,13 +1389,13 @@
   /*  Deletion request status */
   function pageDeletionStatus() {
     var req = DB.deletion;
-    var forced = param("status");
+    var forced = SERVER ? "" : param("status");
     if (!req && !forced) { location.replace(LINKS.profile); return; }
     req = req || { submittedAt: new Date().toISOString() };
     var status = forced || req.status || "pending";
     if (status === "approved") { location.replace(LINKS.accountClosed); return; }
     var rejected = status === "rejected";
-    var reason = req.rejectReason || "You have an active order that has not been delivered yet.";
+    var reason = req.rejectReason || (SERVER ? "Please contact our support team for more details." : "You have an active order that has not been delivered yet.");
 
     $("#statusBox").innerHTML =
       '<div class="status-box__icon' + (rejected ? " status-box__icon--red" : "") + '">' + (rejected ? I.infoBig : I.clockBold) + "</div>" +

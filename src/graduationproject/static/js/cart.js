@@ -46,7 +46,7 @@
   /*  state  */
   var items = load();
   var scenario = new URLSearchParams(location.search).get("state");
-  if (scenario) {
+  if (scenario && !CFG.userId) {
     items = scenario === "empty" ? [] : demoCart();
     if (scenario === "unavailable") items[1].available = false;
     if (scenario === "price-changed") { items[1].oldPrice = 260; items[1].price = 240; }

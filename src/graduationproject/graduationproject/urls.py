@@ -6,11 +6,11 @@ from django.contrib.auth.views import LogoutView
 from django.conf import settings
 from django.conf.urls.static import static
 
-from graduation import designer_pages, storefront
+from graduation import account_pages, designer_pages, designer_workspace, site_auth, storefront, workspace_pages
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', TemplateView.as_view(template_name='home.html'), name='home'),
+    path('', storefront.home_page, name='home'),
     path('login/', TemplateView.as_view(template_name='accounts/login.html'), name='login'),
     path('register/', TemplateView.as_view(template_name='accounts/register.html'), name='register'),
     path('forgot-password/', TemplateView.as_view(template_name='accounts/forgot-password.html'), name='forgot_password'),
@@ -18,9 +18,21 @@ urlpatterns = [
     path('consultation/', TemplateView.as_view(template_name='consultation.html'), name='consultation'),
     path('consultation/request/', designer_pages.consultation_request_page, name='consultation_request'),
     path('consultation/waiting-room/', TemplateView.as_view(template_name='consultation/consultation-waiting-room.html'), name='waiting_room'),
+    path('consultation/workspace/', workspace_pages.consultation_workspace_page, name='consultation_workspace'),
     path('designers/', designer_pages.designers_page, name='designers'),
     path('designers/profile/', designer_pages.designer_profile_page, name='designer_profile'),
     path('designers/project/', designer_pages.portfolio_item_page, name='portfolio_item'),
+    path('become-designer/', designer_pages.become_designer_page, name='become_designer'),
+    path('workspace/', designer_workspace.dashboard_page, name='workspace'),
+    path('workspace/profile/', designer_workspace.profile_page, name='workspace_profile'),
+    path('workspace/profile/preview/', designer_workspace.preview_profile_page, name='workspace_preview_profile'),
+    path('workspace/portfolio/', designer_workspace.portfolio_page, name='workspace_portfolio'),
+    path('workspace/portfolio/preview/', designer_workspace.preview_project_page, name='workspace_preview_project'),
+    path('workspace/consultations/', designer_workspace.consultations_page, name='workspace_consultations'),
+    path('workspace/consultations/<int:pk>/', designer_workspace.consultation_page, name='workspace_consultation'),
+    path('workspace/files/<int:pk>/', designer_workspace.consultation_file, name='workspace_file'),
+    path('workspace/earnings/', designer_workspace.earnings_page, name='workspace_earnings'),
+    path('workspace/api/<slug:action>/', designer_workspace.run_action, name='workspace_action'),
     path('shop/', TemplateView.as_view(template_name='shop.html'), name='shop'),
     path('product/<int:product_id>/', storefront.product_page, name='product'),
     path('api/shop/products/', storefront.shop_products, name='api_shop_products'),
@@ -29,6 +41,10 @@ urlpatterns = [
     path('cart/', TemplateView.as_view(template_name='cart.html'), name='cart'),
     path('checkout/', TemplateView.as_view(template_name='checkout.html'), name='checkout'),
     path('styles/', TemplateView.as_view(template_name='styles.html'), name='styles'),
+    path('session/login/', site_auth.session_login, name='session_login'),
+    path('session/register/', site_auth.session_register, name='session_register'),
+    path('cart/save/', account_pages.save_cart, name='cart_save'),
+    path('account/api/<slug:action>/', account_pages.run_action, name='account_action'),
     path('account/profile/', TemplateView.as_view(template_name='account/profile.html'), name='profile'),
     path('account/orders/', TemplateView.as_view(template_name='account/orders.html'), name='orders'),
     path('account/orders/details/', TemplateView.as_view(template_name='account/order-details.html'), name='order_details'),

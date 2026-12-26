@@ -96,7 +96,10 @@
 
   function totals(items) {
     var sub = items.reduce(function (s, it) { return s + it.price * it.qty; }, 0);
-    return { subtotal: sub, shipping: SHIPPING_FEE, total: sub + SHIPPING_FEE };
+    var address = chosenAddress();
+    var rule = CFG.shipping && address && CFG.shipping[address.country];
+    var fee = rule ? rule.fee : SHIPPING_FEE;
+    return { subtotal: sub, shipping: fee, total: sub + fee };
   }
 
   function reservationEnd() {

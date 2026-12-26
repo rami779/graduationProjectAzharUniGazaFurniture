@@ -1,0 +1,149 @@
+{% extends 'workspace/base.html' %}
+{% load static %}
+{% block title %}{{ client }} — Consultation{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/consultation-workspace.css' %}">{% endblock %}
+{% block content %}
+<div class="cw dw-room" id="room" data-id="{{ c.pk }}">
+  <h1 class="visually-hidden">Consultation with {{ client }}</h1>
+  <div class="dw-room__bar">
+    <div class="cw-tabsbar">
+      <div class="cw-tabs" role="tablist" aria-label="Consultation">
+        <button class="cw-tab" type="button" role="tab" id="tab-overview" data-tab="overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
+        <button class="cw-tab" type="button" role="tab" id="tab-messages" data-tab="messages" aria-controls="panel-messages" aria-selected="false">Messages {% if unread %}<span class="cw-tab__count" id="unread">{{ unread }}</span>{% endif %}</button>
+        <button class="cw-tab" type="button" role="tab" id="tab-files" data-tab="files" aria-controls="panel-files" aria-selected="false">Files</button>
+        <button class="cw-tab" type="button" role="tab" id="tab-terms" data-tab="terms" aria-controls="panel-terms" aria-selected="false">Terms</button>
+        <button class="cw-tab" type="button" role="tab" id="tab-history" data-tab="history" aria-controls="panel-history" aria-selected="false">History</button>
+      </div>
+      <div class="cw-pills">{% for text, color in pills %}<span class="cw-pill cw-pill--{{ color }}">{{ text }}</span>{% endfor %}</div>
+    </div>
+    <button class="dw-flag" type="button" data-open="reportModal" aria-label="Report a problem" title="Report a problem">{% include 'workspace/icons.html' with name='flag' %}</button>
+  </div>
+
+  <section class="cw-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="-1">
+    <div class="dw-overview">
+      <div>
+        <article class="dw-card dw-client"><p>#{{ data.ref }}</p><h2>{{ client }}</h2><p>{{ about }}</p></article>
+        {% if state == 'declined' and c.decline_reason %}<article class="dw-card dw-client"><h2>Rejection reason</h2><p>{{ c.decline_reason }}</p></article>{% endif %}
+        <section class="cw-card cw-details" aria-labelledby="detailsTitle">
+          <h2 class="cw-details__title" id="detailsTitle">Project details</h2>
+          <dl>{% for row in data.project %}<div class="cw-details__row{% if row.2 %} cw-details__row--long{% endif %}"><dt>{{ row.0 }}</dt><dd>{{ row.1 }}</dd></div>{% endfor %}</dl>
+        </section>
+      </div>
+      <div>
+        <section class="dw-card dw-earned" aria-labelledby="earnedTitle">
+          <div class="dw-head"><h2 class="dw-serif" id="earnedTitle">Earnings from this consultation</h2>{% with pay=pills|last %}<span class="cw-pill cw-pill--{{ pay.1 }}">{{ pay.0 }}</span>{% endwith %}</div>
+          <dl><div><dt>Gross</dt><dd>{{ earned.gross }}</dd></div><div><dt>Platform commission</dt><dd>– {{ earned.commission }}</dd></div><div class="is-green"><dt>Net</dt><dd>{{ earned.net }}</dd></div></dl>
+        </section>
+        <section class="dw-card dw-summary" aria-labelledby="summaryTitle">
+          <div class="dw-head"><h2 class="dw-serif dw-serif--big" id="summaryTitle">Terms summary</h2><button class="dw-link" type="button" data-go="terms">Open terms tab {% include 'workspace/icons.html' with name='arrow' %}</button></div>
+          <p class="dw-summary__sub">Proposed scope, deliverables, and consultation fee</p>
+          {% if data.terms %}
+          <div class="dw-terms-mini">
+            <h3>{% include 'workspace/icons.html' with name='doc' %}<span>Consultation terms<small>Proposed on {{ data.terms.proposedOn }}</small></span></h3>
+            <h4>Consultation fees :</h4><p class="dw-fee">${{ data.terms.fee|floatformat:2 }} {{ data.terms.currency }}</p>
+            <h4>Scope :</h4><p>{{ data.terms.scope|linebreaksbr }}</p>
+            <h4>Deliverables :</h4><ul>{% for item in data.terms.deliverables %}<li>{{ item }}</li>{% endfor %}</ul>
+          </div>
+          {% else %}{% include 'workspace/no_terms.html' %}{% endif %}
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="cw-panel" role="tabpanel" id="panel-messages" aria-labelledby="tab-messages" tabindex="-1" hidden>
+    <div class="cw-card cw-box cw-chat">
+      <h2 class="cw-box__title">Messages</h2>
+      <p class="cw-safety">{% include 'workspace/icons.html' with name='shield' %} For your safety, please don't share phone numbers, emails, or external contact links in messages.</p>
+      <div class="cw-chat__list" id="chatList" tabindex="0" aria-label="Conversation" aria-live="polite">
+        {% for m in data.messages %}{% if m.type == 'day' %}<p class="cw-day">{{ m.text }}</p>
+        {% elif m.type == 'event' %}<p class="cw-event cw-event--green">{{ m.text }}</p>
+        {% else %}<div class="cw-msg {% if m.from == 'me' %}cw-msg--out{% else %}dw-msg-in{% endif %}">
+          <p class="cw-msg__meta">{% if m.from == 'me' %}You{% else %}{{ client }}{% endif %} {{ m.time }}</p>
+          <div class="cw-msg__row"><div class="cw-msg__bubble">{{ m.text }}</div></div></div>{% endif %}{% endfor %}
+        {% if not has_messages %}<p class="cw-chat__empty" id="chatEmpty">No messages yet. Start a conversation with the client</p>{% endif %}
+      </div>
+      {% if writing.allowed %}
+      <form class="cw-composer" id="chatForm" novalidate>
+        <label class="cw-attach" title="Attach files">{% include 'workspace/icons.html' with name='clip' %}<span class="visually-hidden">Attach files</span>
+          <input class="visually-hidden" type="file" data-upload multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx"></label>
+        <div class="cw-composer__field"><label class="visually-hidden" for="chatInput">Write a new message</label>
+          <input class="cw-composer__input" id="chatInput" type="text" maxlength="2000" placeholder="Write a new message" autocomplete="off"></div>
+        <button class="cw-btn cw-btn--green" type="submit">Send {% include 'workspace/icons.html' with name='send' %}</button>
+      </form>
+      <p class="cw-composer__note" id="chatNote" role="status" hidden></p>
+      {% else %}<p class="cw-readonly"><span>{{ writing.message }}</span></p>{% endif %}
+    </div>
+  </section>
+
+  <section class="cw-panel" role="tabpanel" id="panel-files" aria-labelledby="tab-files" tabindex="-1" hidden>
+    <div class="cw-card cw-box cw-filebox">
+      <div class="dw-head"><h2 class="cw-box__title">Shared files</h2>
+        <div class="dw-actions">
+          {% if writing.allowed %}<label class="dw-btn dw-btn--green dw-btn--small">+ Upload files<input class="visually-hidden" type="file" data-upload multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx"></label>{% endif %}
+          {% if state == 'confirmed' %}<button class="dw-btn dw-btn--brown dw-btn--small" type="button" data-open="deliverModal">Mark as delivered</button>{% endif %}
+        </div></div>
+      {% if data.files %}<div class="cw-filegrid">{% for f in data.files %}
+        <div class="cw-filecell"><a class="cw-file {% if f.mine %}cw-file--mine{% else %}cw-file--theirs{% endif %}" href="{{ f.url }}" title="Download {{ f.name }}">{% include 'workspace/icons.html' with name='clip' %}<span><b>{{ f.name }}</b><small>{{ f.size }}</small></span></a><small>{{ f.who }} {{ f.time }}</small></div>{% endfor %}</div>
+      {% else %}<p class="cw-empty cw-empty--small">No files to show yet</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="cw-panel" role="tabpanel" id="panel-terms" aria-labelledby="tab-terms" tabindex="-1" hidden>
+    <div class="cw-card cw-box cw-terms" id="termsView">
+      <div class="dw-head"><div><div class="cw-terms__head"><h2 class="cw-box__title">Project Terms</h2>{% if data.terms %}<span class="cw-terms__version">Version {{ data.terms.version }}</span>{% endif %}</div>
+        {% if data.terms %}<p class="cw-terms__by">Proposed by {{ data.terms.proposedBy }} on {{ data.terms.proposedOn }}</p>{% endif %}</div>
+        {% if can_propose %}<button class="dw-btn dw-btn--green dw-btn--small" type="button" id="termsEdit">{% if data.terms %}Edit terms{% else %}+ &nbsp; Propose terms{% endif %}</button>{% endif %}</div>
+      {% if data.terms %}{% include 'workspace/terms_body.html' with terms=data.terms %}{% else %}{% include 'workspace/no_terms.html' %}{% endif %}
+    </div>
+    {% if can_propose %}
+    <form class="cw-card cw-box dw-form" id="termsForm" novalidate hidden>
+      <h2 class="cw-box__title">{% if data.terms %}Edit terms{% else %}Propose terms{% endif %}</h2>
+      {% if state == 'agreed' %}<p class="dw-hint">The client already accepted these terms. A new version has to be accepted again.</p>{% endif %}
+      <div class="dw-grid">
+        <label>Consultation fee (USD) *<input class="dw-input" name="price" type="number" min="1" max="50000" step="0.01" value="{{ data.terms.fee|default:'' }}" required></label>
+        <label>Estimated delivery *<input class="dw-input" name="duration" maxlength="100" placeholder="e.g. 2 Weeks" value="{{ data.terms.delivery|default:'' }}" required></label>
+      </div>
+      <label>Scope of work *<textarea class="dw-input" name="scope" rows="4" minlength="10" maxlength="2000" placeholder="Describe what the consultation covers" required>{{ data.terms.scope|default:'' }}</textarea></label>
+      <label>Included deliverables * <small>(one on each line)</small><textarea class="dw-input" name="deliverables" rows="4" minlength="5" maxlength="2000" required>{% for item in data.terms.deliverables %}{{ item }}{% if not forloop.last %}
+{% endif %}{% endfor %}</textarea></label>
+      <label>Scheduling details <small>(optional)</small><textarea class="dw-input" name="scheduling_details" rows="2" maxlength="1000">{{ data.terms.scheduling|default:'' }}</textarea></label>
+      <p class="dw-form-error" role="alert" hidden></p>
+      <div class="dw-modal__actions"><button class="dw-btn dw-btn--line" type="button" id="termsCancel">Cancel</button><button class="dw-btn dw-btn--brown" type="submit">Review terms</button></div>
+    </form>
+    <div class="cw-card cw-box cw-terms" id="termsDraft" hidden>
+      <div class="dw-head"><div class="cw-terms__head"><h2 class="cw-box__title">Project Terms</h2><span class="cw-terms__version">Version {{ data.terms.version|default:0|add:1 }}</span></div>
+        <button class="dw-btn dw-btn--green dw-btn--small" type="button" id="termsBack">Edit terms</button></div>
+      {% include 'workspace/terms_body.html' with terms='' %}
+      <p class="dw-form-error" role="alert" hidden></p>
+      <div class="cw-terms__actions"><button class="dw-btn dw-btn--brown dw-btn--large" type="button" id="termsSend">Accept &amp; Propose the terms</button></div>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="cw-panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" tabindex="-1" hidden>
+    <div class="cw-card cw-box cw-history"><h2 class="cw-box__title">Audit Trail &amp; Status History</h2>
+      <ol class="cw-timeline">{% for h in data.history %}<li><p class="cw-who"><time>{{ h.when }}</time> • <b>{{ h.who }}</b></p><strong>{{ h.what }}</strong></li>{% endfor %}</ol></div>
+  </section>
+</div>
+{% endblock %}
+{% block dialogs %}
+<div class="dw-modal" id="reportModal" hidden>
+  <form class="dw-modal__box" role="dialog" aria-modal="true" aria-labelledby="reportTitle" id="reportForm" novalidate>
+    <button class="dw-modal__close" type="button" data-close aria-label="Close">{% include 'workspace/icons.html' with name='close' %}</button>
+    <h2 id="reportTitle">Report a problem</h2>
+    <fieldset class="dw-reasons"><legend>Reason *</legend>{% for key, label in reasons %}<label><input type="radio" name="reason" value="{{ key }}"> {{ label }}</label>{% endfor %}</fieldset>
+    <label class="dw-label">Additional information<textarea class="dw-input dw-modal__text" name="details" maxlength="2000" placeholder="Describe more about your problem"></textarea></label>
+    <p class="dw-form-error" role="alert" hidden></p>
+    <div class="dw-modal__actions"><button class="dw-btn dw-btn--line" type="button" data-close>Cancel</button><button class="dw-btn dw-btn--brown" type="submit">Submit report</button></div>
+  </form>
+</div>
+<div class="dw-modal" id="deliverModal" hidden>
+  <div class="dw-modal__box" role="dialog" aria-modal="true" aria-labelledby="deliverTitle">
+    <button class="dw-modal__close" type="button" data-close aria-label="Close">{% include 'workspace/icons.html' with name='close' %}</button>
+    <h2 id="deliverTitle">Mark as delivered ?</h2>
+    <p>The client will be asked to review the files and confirm the work. This can’t be undone.</p>
+    <p class="dw-form-error" role="alert" hidden></p>
+    <div class="dw-modal__actions"><button class="dw-btn dw-btn--line" type="button" data-close>Cancel</button><button class="dw-btn dw-btn--green" type="button" id="deliverYes">Mark as delivered</button></div>
+  </div>
+</div>
+{% endblock %}
