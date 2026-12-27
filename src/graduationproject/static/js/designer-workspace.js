@@ -238,21 +238,85 @@
       el.className = "cw-composer__note" + (error ? " cw-composer__note--error" : "");
       el.hidden = !text;
     };
+    /* messages: send, and the three dots (edit, delete) beside the designer's own */
+    var chat = $("#chatList"), editing = null;
+    var closeMenus = function (but) {
+      $$(".cw-msg__actions", chat).forEach(function (m) {
+        if (m === but) return;
+        m.hidden = true;
+        m.previousElementSibling.setAttribute("aria-expanded", "false");
+      });
+    };
+    var stopEdit = function () {
+      if (!editing) return;
+      editing = null;
+      $("#chatSend").textContent = "Send";
+      $("#chatInput").value = "";
+      note("");
+    };
     on("#chatForm", "submit", function (e) {
       e.preventDefault();
       var input = $("#chatInput"), button = $("[type=submit]", this), text = input.value.trim();
-      if (!text || button.disabled) return;
+      if (button.disabled) return;
+      if (!text) { note("Please write a message first.", true); input.focus(); return; }
       button.disabled = true;
-      send("message", { id: ID, body: text }).then(function (m) {
-        var box = make("div", "cw-msg cw-msg--out"), row = make("div", "cw-msg__row");
+      var box = editing;
+      (box ? send("message-edit", { id: ID, message: box.dataset.id, body: text }) : send("message", { id: ID, body: text })).then(function (m) {
+        if (box) {
+          var bubble = $(".cw-msg__bubble", box);
+          bubble.textContent = m.text;
+          bubble.append(make("span", "cw-msg__edited", "(edited)"));
+          stopEdit();
+          return;
+        }
+        var row = make("div", "cw-msg__row"), menu = $("#msgMenu"), days = $$(".cw-day", chat);
+        box = make("div", "cw-msg cw-msg--out");
+        box.dataset.id = m.id;
+        if (menu) row.append(menu.content.cloneNode(true));
         row.append(make("div", "cw-msg__bubble", m.text));
         box.append(make("p", "cw-msg__meta", "You " + m.time), row);
         if ($("#chatEmpty")) $("#chatEmpty").remove();
-        $("#chatList").append(box);
-        $("#chatList").scrollTop = $("#chatList").scrollHeight;
+        if (!days.length || days[days.length - 1].textContent !== m.day) chat.append(make("p", "cw-day", m.day));
+        chat.append(box);
+        chat.scrollTop = chat.scrollHeight;
         input.value = "";
         note(m.notice);
       }).catch(function (err) { note(err.message, true); }).then(function () { button.disabled = false; input.focus(); });
+    });
+    on("#chatInput", "keydown", function (e) { if (e.key === "Escape") stopEdit(); });
+    document.addEventListener("click", function (e) {
+      var dots = e.target.closest(".cw-msg__dots"), menu = dots && dots.nextElementSibling;
+      closeMenus(menu);
+      if (!dots) return;
+      menu.hidden = !menu.hidden;
+      dots.setAttribute("aria-expanded", String(!menu.hidden));
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenus(); });
+    chat.addEventListener("click", function (e) {
+      var button = e.target.closest("[data-msg-edit], [data-msg-delete]");
+      if (!button) return;
+      var box = button.closest(".cw-msg"), input = $("#chatInput");
+      if (button.hasAttribute("data-msg-edit")) {
+        editing = box;
+        input.value = $(".cw-msg__bubble", box).firstChild.nodeValue;
+        $("#chatSend").textContent = "Save";
+        note("Editing your message. ");
+        var cancel = make("button", "", "Cancel");
+        cancel.type = "button";
+        cancel.addEventListener("click", stopEdit);
+        $("#chatNote").append(cancel);
+        input.focus();
+        return;
+      }
+      button.disabled = true;
+      send("message-delete", { id: ID, message: box.dataset.id }).then(function () {
+        if (editing === box) stopEdit();
+        var before = box.previousElementSibling, after = box.nextElementSibling;
+        box.remove();
+        /* a day without messages loses its label */
+        if (before && before.matches(".cw-day") && (!after || after.matches(".cw-day"))) before.remove();
+        toast("Message deleted.");
+      }).catch(function (err) { button.disabled = false; toast(err.message, true); });
     });
     $$("[data-upload]").forEach(function (input) {
       input.addEventListener("change", function () {
@@ -276,9 +340,18 @@
     on("#termsEdit", "click", function () { step("termsForm"); form.elements.price.focus(); });
     on("#termsCancel", "click", function () { step("termsView"); });
     on("#termsBack", "click", function () { step("termsForm"); });
+    /* the fee is typed by hand: digits and one point (Arabic digits become 0-9) */
+    if (form) form.elements.price.addEventListener("input", function () {
+      var clean = this.value
+        .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (d) { return d.charCodeAt(0) & 15; })
+        .replace(/\u066B/g, ".").replace(/[^\d.]/g, "").replace(/^(\d*\.\d{0,2}).*$/, "$1");
+      if (clean !== this.value) this.value = clean;
+    });
     on(form, "submit", function (e) {
       e.preventDefault();
       problem(form, "");
+      var fee = Number(form.elements.price.value);
+      form.elements.price.setCustomValidity(fee >= 1 && fee <= 50000 ? "" : "fee");
       var bad = $$("input, textarea", form).filter(function (x) { return !x.checkValidity() || (x.required && !x.value.trim()); })[0];
       if (bad) {
         problem(form, bad.name === "price" ? "The fee must be between $1 and $50,000." :

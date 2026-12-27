@@ -519,7 +519,7 @@
   white-space: pre-line;
 }
 
-.cw-msg--out { justify-items: end; }
+.cw-msg--out { grid-template-columns: minmax(0, 1fr); justify-items: end; }
 .cw-msg--out .cw-msg__meta { padding-right: 14px; }
 .cw-msg__row { display: flex; align-items: flex-start; gap: 12px; width: 483px; max-width: 100%; justify-content: flex-end; }
 .cw-msg--out .cw-msg__bubble {
@@ -1104,6 +1104,7 @@
   .cw-summary__head { flex-direction: column; gap: 6px; }
   .cw-terms__facts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .cw-chat__list { height: 560px; padding-right: 8px; }
+  .cw-msg__actions { right: auto; left: calc(100% + 6px); }
   .cw-msg--in { grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; }
   .cw-msg__avatar { width: 34px; height: 34px; }
   .cw-msg--in .cw-files { grid-template-columns: minmax(0, 1fr); }

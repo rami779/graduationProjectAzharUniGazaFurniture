@@ -33,11 +33,11 @@ from .serializers import (
 )
 from .services import (
     ConsultationError, MessagingBlocked, MessagingError, TermsError, add_consultation_files, commission_rate,
-    deliver_consultation, messaging_state, participant_consultation, propose_terms, report_in_consultation,
+    deliver_consultation, find_contact_sharing, messaging_state, participant_consultation, propose_terms, report_in_consultation,
     respond_to_consultation, send_message,
 )
 from .views import PROJECT_FILE_TYPES
-from .workspace_pages import REPORT_LABELS, clock, day, workspace_data
+from .workspace_pages import PALESTINE, REPORT_LABELS, clock, day, workspace_data
 
 # Limits written in the form
 MIN_PHOTOS, MAX_PHOTOS, MAX_WORDS = 5, 30, 80
@@ -196,8 +196,9 @@ def updates_count(request):
 
 
 def show(request, template, active, **context):
-    return render(request, f'workspace/{template}.html', {
-        'active': active, 'updates': updates_count(request), **context})
+    with timezone.override(PALESTINE):          # dates written by the templates
+        return render(request, f'workspace/{template}.html', {
+            'active': active, 'updates': updates_count(request), **context})
 
 
 # ---------- earnings ----------
@@ -359,6 +360,7 @@ def consultation_page(request, pk):
         client=c.customer.get_full_name() or c.customer.username, client_first=client,
         about=' · '.join(v for v in (answers['projectType'], ', '.join(answers['spaceTypes'])) if v),
         has_messages=any('from' in m for m in data['messages']), writing=messaging_state(user, c),
+        can_change=state not in ('completed', 'cancelled', 'declined'),
         can_propose=state in ('discussion', 'proposed', 'agreed'), reasons=REPORT_LABELS.items(),
         earned={'gross': money(earning.gross_amount), 'commission': money(earning.commission_amount),
                 'net': money(earning.net_amount)} if earning else
@@ -437,8 +439,41 @@ def write_message(request):
     data = read_json(request)
     pk = own_consultation(request, data)
     message, rules = send_message(request.user, pk, checked(SendMessageSerializer, data).validated_data['body'])
-    return {'text': message.body, 'time': clock(message.created_at),
+    return {'id': f'db{message.pk}', 'text': message.body, 'time': clock(message.created_at), 'day': day(message.created_at),
             'notice': 'For your safety, please don’t share contact details in messages.' if rules else ''}
+
+
+def own_message(request, data):
+    """One message the designer wrote, while the conversation is still open."""
+    consultation = own(request.user.consultations_as_designer, data.get('id'))
+    state = messaging_state(request.user, consultation)
+    if not state['allowed']:
+        raise MessagingBlocked(state)
+    if consultation.status == Consultation.Status.COMPLETED:
+        raise Problem('This consultation is completed, so its messages can’t be changed.')
+    message = own(consultation.messages.filter(sender=request.user), str(data.get('message', '')).removeprefix('db'))
+    if message.contact_flags.exists() or message.reports.exists():      # our team may need to read it
+        raise Problem('This message can’t be edited or deleted.')
+    return message
+
+
+@designer_action
+def edit_message(request):
+    data = read_json(request)
+    message = own_message(request, data)
+    body = checked(SendMessageSerializer, data).validated_data['body'].strip()
+    if not body:
+        raise Problem('Please write a message first.')
+    if find_contact_sharing(body):
+        raise Problem('For your safety, remove phone numbers, emails or links before saving.')
+    message.body = body
+    message.save(update_fields=['body'])
+    return {'text': body}
+
+
+@designer_action
+def delete_message(request):
+    own_message(request, read_json(request)).delete()
 
 
 @designer_action
@@ -593,7 +628,8 @@ def delete_project(request):
 
 
 ACTIONS = {
-    'respond': respond, 'message': write_message, 'read': read_messages, 'files': upload_files,
+    'respond': respond, 'message': write_message, 'message-edit': edit_message,
+    'message-delete': delete_message, 'read': read_messages, 'files': upload_files,
     'terms': save_terms, 'deliver': deliver, 'report': report, 'profile': save_profile,
     'project': save_project, 'project-delete': delete_project,
 }
