@@ -57,18 +57,19 @@
       <div class="cw-chat__list" id="chatList" tabindex="0" aria-label="Conversation" aria-live="polite">
         {% for m in data.messages %}{% if m.type == 'day' %}<p class="cw-day">{{ m.text }}</p>
         {% elif m.type == 'event' %}<p class="cw-event cw-event--green">{{ m.text }}</p>
-        {% else %}<div class="cw-msg {% if m.from == 'me' %}cw-msg--out{% else %}dw-msg-in{% endif %}">
+        {% else %}<div class="cw-msg {% if m.from == 'me' %}cw-msg--out{% else %}dw-msg-in{% endif %}" data-id="{{ m.id }}">
           <p class="cw-msg__meta">{% if m.from == 'me' %}You{% else %}{{ client }}{% endif %} {{ m.time }}</p>
-          <div class="cw-msg__row"><div class="cw-msg__bubble">{{ m.text }}</div></div></div>{% endif %}{% endfor %}
+          <div class="cw-msg__row">{% if m.from == 'me' and writing.allowed and can_change %}{% include 'workspace/message_menu.html' %}{% endif %}<div class="cw-msg__bubble">{{ m.text }}</div></div></div>{% endif %}{% endfor %}
         {% if not has_messages %}<p class="cw-chat__empty" id="chatEmpty">No messages yet. Start a conversation with the client</p>{% endif %}
       </div>
       {% if writing.allowed %}
+      {% if can_change %}<template id="msgMenu">{% include 'workspace/message_menu.html' %}</template>{% endif %}
       <form class="cw-composer" id="chatForm" novalidate>
         <label class="cw-attach" title="Attach files">{% include 'workspace/icons.html' with name='clip' %}<span class="visually-hidden">Attach files</span>
           <input class="visually-hidden" type="file" data-upload multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx"></label>
         <div class="cw-composer__field"><label class="visually-hidden" for="chatInput">Write a new message</label>
           <input class="cw-composer__input" id="chatInput" type="text" maxlength="2000" placeholder="Write a new message" autocomplete="off"></div>
-        <button class="cw-btn cw-btn--green" type="submit">Send {% include 'workspace/icons.html' with name='send' %}</button>
+        <button class="cw-btn cw-btn--green" type="submit"><span id="chatSend">Send</span> {% include 'workspace/icons.html' with name='send' %}</button>
       </form>
       <p class="cw-composer__note" id="chatNote" role="status" hidden></p>
       {% else %}<p class="cw-readonly"><span>{{ writing.message }}</span></p>{% endif %}
@@ -100,7 +101,7 @@
       <h2 class="cw-box__title">{% if data.terms %}Edit terms{% else %}Propose terms{% endif %}</h2>
       {% if state == 'agreed' %}<p class="dw-hint">The client already accepted these terms. A new version has to be accepted again.</p>{% endif %}
       <div class="dw-grid">
-        <label>Consultation fee (USD) *<input class="dw-input" name="price" type="number" min="1" max="50000" step="0.01" value="{{ data.terms.fee|default:'' }}" required></label>
+        <label>Consultation fee (USD) *<input class="dw-input" name="price" type="text" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="e.g. 350" value="{{ data.terms.fee|floatformat:"-2"|default:'' }}" required></label>
         <label>Estimated delivery *<input class="dw-input" name="duration" maxlength="100" placeholder="e.g. 2 Weeks" value="{{ data.terms.delivery|default:'' }}" required></label>
       </div>
       <label>Scope of work *<textarea class="dw-input" name="scope" rows="4" minlength="10" maxlength="2000" placeholder="Describe what the consultation covers" required>{{ data.terms.scope|default:'' }}</textarea></label>

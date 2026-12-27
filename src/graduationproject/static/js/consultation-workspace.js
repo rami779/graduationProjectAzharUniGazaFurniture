@@ -44,12 +44,13 @@
     if (typeof API[name] === "function") return Promise.resolve(API[name](data));
     return wait(ms || 700).then(function () { return { ok: true }; });
   }
+  /* always Palestine time, like the times that come from Django, whatever the clock zone of the device is */
   function clock(d) {
-    var h = d.getHours(), m = d.getMinutes();
-    return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + " " + (h < 12 ? "am" : "pm");
+    return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Hebron" }).replace(/\s/g, " ").toLowerCase();
   }
   function dayLabel(d) {
-    return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }).replace(/^(\w+) /, "$1, ");
+    var part = function (o) { o.timeZone = "Asia/Hebron"; return d.toLocaleDateString("en-US", o); };
+    return part({ weekday: "long" }) + ", " + part({ day: "numeric" }) + " " + part({ month: "short" });
   }
   function fileSize(bytes) {
     if (bytes >= 1048576) return (bytes / 1048576).toFixed(1).replace(/\.0$/, "") + " MB";
@@ -382,7 +383,13 @@
     var i = idx();
     var list = DATA.messages.filter(function (m) { return (m.stage || 0) <= i && !(m.id && S.deleted[m.id]); });
     var extra = S.extra.filter(function (m) { return !S.deleted[m.id]; });
-    if (extra.length) list = list.concat([{ type: "day", text: "Today" }], extra);
+    var last = list.filter(function (m) { return m.type === "day"; }).pop();
+    last = last && last.text;
+    extra.forEach(function (m) {
+      var label = m.at && dayLabel(new Date(m.at));
+      if (label && label !== last) { list.push({ type: "day", text: label }); last = label; }
+      list.push(m.at && m.time ? Object.assign({}, m, { time: clock(new Date(m.at)) }) : m);
+    });
     return list;
   }
 
@@ -516,7 +523,7 @@
       });
       return;
     }
-    var msg = { id: uid(), from: "me", time: clock(new Date()), text: text };
+    var msg = { id: uid(), from: "me", at: Date.now(), time: clock(new Date()), text: text };
     call("sendMessage", { text: text }, 200).then(function () {
       S.extra.push(msg);
       save();
@@ -536,7 +543,7 @@
       chatNote(ICON.errDot.replace("<svg", '<svg width="12" height="12"') + " " + esc(big[0].name) + " is larger than 20 MB.", true);
       return;
     }
-    var msg = { id: uid(), from: "me", time: clock(new Date()), text: "",
+    var msg = { id: uid(), from: "me", at: Date.now(), time: clock(new Date()), text: "",
       files: files.map(function (f) { return { name: f.name, size: fileSize(f.size) }; }) };
     call("sendMessage", { files: files }, 300).then(function () {
       S.extra.push(msg, { type: "event", id: uid(), text: "You uploaded " + files.length + " file" + (files.length > 1 ? "s" : "") });

@@ -6,6 +6,7 @@ Open it with /consultation/workspace/?id=<consultation id>
 import re
 from collections import OrderedDict
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 from django.http import Http404
 from django.shortcuts import redirect, render
@@ -31,8 +32,12 @@ REPORT_LABELS = {
 }
 
 
+# The database keeps UTC; the pages show Palestine time (summer time included).
+PALESTINE = ZoneInfo('Asia/Hebron')
+
+
 def local(dt):
-    return timezone.localtime(dt) if dt else None
+    return timezone.localtime(dt, PALESTINE) if dt else None
 
 
 def clock(dt):
