@@ -249,7 +249,7 @@ class OrderHeader(models.Model):
     tracking_number = models.CharField(max_length=100, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     def __str__(self):
-        return self.order_number + self.user
+        return f"Order {self.order_number}"
     
 class StockReservation(models.Model):
     class Status(models.TextChoices):
