@@ -352,6 +352,11 @@ def shipping_rules(cart):
 def site_state(user):
     state = {
         'role': 'visitor',
+        'api': {
+            'login': reverse('api-login'),
+            'register': reverse('api-register'),
+        },
+        
         'api': {'login': reverse('session_login'), 'register': reverse('session_register')},
     }
     if user is None or not user.is_authenticated:

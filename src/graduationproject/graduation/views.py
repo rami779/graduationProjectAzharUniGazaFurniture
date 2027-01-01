@@ -5,7 +5,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework import generics, viewsets
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError, AuthenticationFailed
 from rest_framework.parsers import FormParser, MultiPartParser, JSONParser
 from django.db import transaction
 from django.db.models import Avg, BooleanField, Case, Count, Exists, OuterRef, Prefetch, Q, Value, When
@@ -16,41 +16,62 @@ from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, 
                      OrderHeader, Payment, Product, ProductVariant, Review, Shape, DesignerApplication,
                      ApplicationDocument, AuditLog, PortfolioItem, DesignerAvailability, PortfolioMedia,
                      DesignerStatusHistory, Consultation, ConsultationAnswer, ConsultationFile, Dispute)
-from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSerializer, 
-                          ProductListSerializer, PlaceOrderSerializer, AddCartItemSerializer, 
-                          CartSerializer, UpdateCartItemSerializer, EmailTokenObtainPairSerializer, 
-                          RegisterSerializer, UserSerializer, AccountDeletionRequestSerializer, 
-                          AddressSerializer, ProfileSerializer, CheckoutRequestSerializer, OrderSerializer, 
-                          PayOrderSerializer, DesignerApplicationCreateSerializer, DesignerApplicationSerializer,
-                          AdminApplicationSerializer, ApplicationDecisionSerializer, DesignerDetailSerializer, 
-                          DesignerListSerializer, DesignerProfileSerializer, OwnAvailabilitySerializer,
-                          OwnPortfolioItemSerializer, PortfolioImageUploadSerializer, AdminDesignerDetailSerializer, 
-                          AdminDesignerListSerializer, AdminPortfolioItemSerializer, ModeratePortfolioSerializer,
-                          ModerateProfileSerializer, ReinstateDesignerSerializer, RemoveMediaSerializer, 
-                          SuspendDesignerSerializer, VerifyDesignerSerializer, ConsultationDetailSerializer, 
-                          ConsultationListSerializer, ConsultationRequestSerializer, IntakeQuestionSerializer,
-                          ConsultationFileSerializer, ConsultationMessageSerializer, SendMessageSerializer, 
-                          UploadFilesSerializer, TermsAcceptSerializer, TermsProposalSerializer, TermsSerializer, PayConsultationSerializer,
-                          ConsultationResponseSerializer, CancelConsultationSerializer, DisputeCreateSerializer, DisputeSerializer,
-                          ReportCreateSerializer)
+
+from .serializers import (
+    CategorySerializer, ColorSerializer, ProductDetailSerializer,
+    ProductListSerializer, PlaceOrderSerializer, AddCartItemSerializer,
+    CartSerializer, UpdateCartItemSerializer, EmailTokenObtainPairSerializer,
+    RegisterSerializer, UserSerializer, AccountDeletionRequestSerializer,
+    AddressSerializer, ProfileSerializer, CheckoutRequestSerializer,
+    OrderSerializer, PayOrderSerializer, DesignerApplicationCreateSerializer,
+    DesignerApplicationSerializer, AdminApplicationSerializer,
+    ApplicationDecisionSerializer, DesignerDetailSerializer,
+    DesignerListSerializer, DesignerProfileSerializer,
+    OwnAvailabilitySerializer, OwnPortfolioItemSerializer,
+    PortfolioImageUploadSerializer, AdminDesignerDetailSerializer,
+    AdminDesignerListSerializer, AdminPortfolioItemSerializer,
+    ModeratePortfolioSerializer, ModerateProfileSerializer,
+    ReinstateDesignerSerializer, RemoveMediaSerializer,
+    SuspendDesignerSerializer, VerifyDesignerSerializer,
+    ConsultationDetailSerializer, ConsultationListSerializer,
+    ConsultationRequestSerializer, IntakeQuestionSerializer,
+    ConsultationFileSerializer, ConsultationMessageSerializer,
+    SendMessageSerializer, UploadFilesSerializer,
+    TermsAcceptSerializer, TermsProposalSerializer, TermsSerializer,
+    PayConsultationSerializer, ConsultationResponseSerializer,
+    CancelConsultationSerializer, DisputeCreateSerializer,
+    DisputeSerializer, ReportCreateSerializer,
+    LoginSerializer, check_login,
+)
+
 from django.http import Http404, FileResponse
 from django.shortcuts import get_object_or_404
-from .services import (get_request_cart, merge_guest_cart, build_checkout, place_order, 
-                       CheckoutBlocked, PaymentError, pay_order, retry_order, ApplicationError, 
-                       submit_designer_application, decide_application, DesignerAdminError, 
-                       moderate_designer_profile, moderate_portfolio_item, reinstate_designer, 
-                       remove_portfolio_media, set_designer_verified, suspend_designer, ConsultationError, 
-                       IntakeAnswersInvalid, active_questions, available_designers, create_consultation_request,
-                       CONTACT_NOTICE, MessagingBlocked, MessagingError, add_consultation_files,
-                       messaging_state, participant_consultation, send_message, TermsError, accept_terms, 
-                       propose_terms, terms_overview, consultation_payment_info, pay_consultation, respond_to_consultation,
-                       cancel_consultation, complete_consultation, deliver_consultation, open_dispute, report_in_consultation)
+
+from .services import (
+    get_request_cart, merge_guest_cart, build_checkout, place_order,
+    CheckoutBlocked, PaymentError, pay_order, retry_order,
+    ApplicationError, submit_designer_application, decide_application,
+    DesignerAdminError, moderate_designer_profile,
+    moderate_portfolio_item, reinstate_designer, remove_portfolio_media,
+    set_designer_verified, suspend_designer, ConsultationError,
+    IntakeAnswersInvalid, active_questions, available_designers,
+    create_consultation_request, CONTACT_NOTICE, MessagingBlocked,
+    MessagingError, add_consultation_files, messaging_state,
+    participant_consultation, send_message, TermsError, accept_terms,
+    propose_terms, terms_overview, consultation_payment_info,
+    pay_consultation, respond_to_consultation, cancel_consultation,
+    deliver_consultation, complete_consultation, open_dispute,
+    report_in_consultation,
+)
+
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from .payment_providers import CardDetails, CardError
 import os
 from .permissions import IsPlatformAdmin, IsApprovedDesigner
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, login, logout
+from django.middleware.csrf import get_token
 User = get_user_model()
 
 class RegisterView(APIView):
@@ -1049,6 +1070,15 @@ class ConsultationPaymentView(APIView):
 
         consultation = participant_consultation(request.user, pk)
         succeeded = payment.status == Payment.Status.SUCCEEDED
+        return Response(
+            {
+                'payment_status': payment.status,
+                'failure_reason': payment.failure_reason,
+                'consultation': ConsultationListSerializer(consultation).data,
+                'payment': consultation_payment_info(consultation),
+            },
+            status=200 if succeeded else 402
+        )
         return Response({'payment_status': payment.status,
                          'failure_reason': payment.failure_reason,
                          'consultation': ConsultationListSerializer(consultation).data,
@@ -1139,4 +1169,55 @@ class ConsultationReportView(APIView):
             report = report_in_consultation(request.user, pk, data['reason'], data.get('details', ''), data.get('message'))
         except ConsultationError as error:
             return consultation_error_response(error)
+
         return Response({'detail': 'Thank you. Your report was submitted and our team will review it.', 'report_id': report.pk}, status=201)
+
+@method_decorator(ensure_csrf_cookie, name='dispatch')
+class CsrfView(APIView):
+    """Sets the CSRF cookie. Call it once if a page was not rendered by Django."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        return Response({'csrfToken': get_token(request._request)})
+
+
+@method_decorator(csrf_protect, name='dispatch')      
+class SessionLoginView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            user = check_login(request, serializer.validated_data['email'], serializer.validated_data['password'])
+        except AuthenticationFailed as error:
+            return Response({'detail': str(error.detail)}, status=401)
+        login(request, user)
+        notices = merge_guest_cart(user, request.headers.get('X-Cart-Token', ''))
+        return Response({'user': UserSerializer(user).data, 'cart_notices': notices})
+
+
+@method_decorator(csrf_protect, name='dispatch')
+class SessionRegisterView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        serializer = RegisterSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        notices = merge_guest_cart(user, request.headers.get('X-Cart-Token', ''))
+        return Response({'user': UserSerializer(user).data, 'cart_notices': notices}, status=201)
+
+
+class SessionLogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        logout(request)
+        return Response(status=204)
+        return Response({'detail': 'Thank you. Your report was submitted and our team will review it.', 'report_id': report.pk}, status=201)
+    

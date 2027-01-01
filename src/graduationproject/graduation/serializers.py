@@ -52,43 +52,56 @@ class RegisterSerializer(serializers.Serializer):
         )
 
 
+def _register_failure(account):
+    # F() makes the increment atomic, so parallel guesses can't skip the counter.
+    User.objects.filter(pk=account.pk).update(failed_login_count=F('failed_login_count') + 1)
+    account.refresh_from_db(fields=['failed_login_count'])
+    if account.failed_login_count >= MAX_FAILED_LOGINS:
+        User.objects.filter(pk=account.pk).update(
+            failed_login_count=0,
+            locked_until=timezone.now() + timedelta(minutes=LOCKOUT_MINUTES))
+
+
+def check_login(request, email, password):
+    """Returns the user, or raises AuthenticationFailed. Shared by session and token login."""
+    account = User.objects.filter(email__iexact=email).first()
+
+    # While locked, don't even check the password, so guessing during the lock gets nowhere.
+    if account and account.locked_until and account.locked_until > timezone.now():
+        raise AuthenticationFailed('Too many failed attempts. Please try again later.')
+
+    user = None
+    if account:
+        user = authenticate(request, username=account.username, password=password)
+
+    # One generic message, so it never reveals which credential was wrong.
+    if user is None:
+        if account:
+            _register_failure(account)
+        raise AuthenticationFailed('Invalid email or password.')
+    if user.status == User.Status.SUSPENDED:
+        raise AuthenticationFailed('This account is suspended. Please contact support.')
+
+    if user.failed_login_count or user.locked_until:      
+        User.objects.filter(pk=user.pk).update(failed_login_count=0, locked_until=None)
+    return user
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+
 class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
+    """Token login with email + password. Used by non-browser clients."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields.pop(self.username_field, None)
         self.fields['email'] = serializers.EmailField()
 
-    def _register_failure(self, account):
-        # F() makes the increment atomic, so parallel guesses can't skip the counter.
-        User.objects.filter(pk=account.pk).update(failed_login_count=F('failed_login_count') + 1)
-        account.refresh_from_db(fields=['failed_login_count'])
-        if account.failed_login_count >= MAX_FAILED_LOGINS:
-            User.objects.filter(pk=account.pk).update(
-                failed_login_count=0,
-                locked_until=timezone.now() + timedelta(minutes=LOCKOUT_MINUTES),
-            )
-
     def validate(self, attrs):
-        account = User.objects.filter(email__iexact=attrs['email']).first()
-
-        if account and account.locked_until and account.locked_until > timezone.now():
-            raise AuthenticationFailed('Too many failed attempts. Please try again later.')
-
-        user = None
-        if account:
-            user = authenticate(self.context.get('request'), username=account.username, password=attrs['password'])
-
-        if user is None:
-            if account:
-                self._register_failure(account)
-            raise AuthenticationFailed('Invalid email or password.')
-        if user.status == User.Status.SUSPENDED:
-            raise AuthenticationFailed('This account is suspended. Please contact support.')
-
-        if user.failed_login_count or user.locked_until:
-            User.objects.filter(pk=user.pk).update(failed_login_count=0, locked_until=None)
-
+        user = check_login(self.context.get('request'), attrs['email'], attrs['password'])
         refresh = self.get_token(user)
         return {'access': str(refresh.access_token), 'refresh': str(refresh),
                 'user': UserSerializer(user).data}
