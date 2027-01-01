@@ -7,13 +7,13 @@ from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, 
                      OrderHeader, OrderIssue, Payment, Product, ProductImage, ProductVariant, Review,
                      ApplicationDocument, DesignerApplication, DesignerAvailability, PortfolioItem, 
                      PortfolioMedia, DesignerStatusHistory, AnswerOption, Consultation, Question,
-                     ConsultationFile, ConsultationMessage, ConsultationTerms)
+                     ConsultationFile, ConsultationMessage, ConsultationTerms, CancellationRequest, Dispute)
 from datetime import timedelta
 from django.db.models import F
 from django.utils import timezone
 from decimal import Decimal
 from .models import Cart, CartItem
-from .services import available_stock, unit_price, profile_missing
+from .services import available_stock, unit_price, profile_missing, REPORT_REASONS, terms_overview
 import os
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -52,43 +52,56 @@ class RegisterSerializer(serializers.Serializer):
         )
 
 
+def _register_failure(account):
+    # F() makes the increment atomic, so parallel guesses can't skip the counter.
+    User.objects.filter(pk=account.pk).update(failed_login_count=F('failed_login_count') + 1)
+    account.refresh_from_db(fields=['failed_login_count'])
+    if account.failed_login_count >= MAX_FAILED_LOGINS:
+        User.objects.filter(pk=account.pk).update(
+            failed_login_count=0,
+            locked_until=timezone.now() + timedelta(minutes=LOCKOUT_MINUTES))
+
+
+def check_login(request, email, password):
+    """Returns the user, or raises AuthenticationFailed. Shared by session and token login."""
+    account = User.objects.filter(email__iexact=email).first()
+
+    # While locked, don't even check the password, so guessing during the lock gets nowhere.
+    if account and account.locked_until and account.locked_until > timezone.now():
+        raise AuthenticationFailed('Too many failed attempts. Please try again later.')
+
+    user = None
+    if account:
+        user = authenticate(request, username=account.username, password=password)
+
+    # One generic message, so it never reveals which credential was wrong.
+    if user is None:
+        if account:
+            _register_failure(account)
+        raise AuthenticationFailed('Invalid email or password.')
+    if user.status == User.Status.SUSPENDED:
+        raise AuthenticationFailed('This account is suspended. Please contact support.')
+
+    if user.failed_login_count or user.locked_until:      
+        User.objects.filter(pk=user.pk).update(failed_login_count=0, locked_until=None)
+    return user
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+
 class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
+    """Token login with email + password. Used by non-browser clients."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields.pop(self.username_field, None)
         self.fields['email'] = serializers.EmailField()
 
-    def _register_failure(self, account):
-        # F() makes the increment atomic, so parallel guesses can't skip the counter.
-        User.objects.filter(pk=account.pk).update(failed_login_count=F('failed_login_count') + 1)
-        account.refresh_from_db(fields=['failed_login_count'])
-        if account.failed_login_count >= MAX_FAILED_LOGINS:
-            User.objects.filter(pk=account.pk).update(
-                failed_login_count=0,
-                locked_until=timezone.now() + timedelta(minutes=LOCKOUT_MINUTES),
-            )
-
     def validate(self, attrs):
-        account = User.objects.filter(email__iexact=attrs['email']).first()
-
-        if account and account.locked_until and account.locked_until > timezone.now():
-            raise AuthenticationFailed('Too many failed attempts. Please try again later.')
-
-        user = None
-        if account:
-            user = authenticate(self.context.get('request'), username=account.username, password=attrs['password'])
-
-        if user is None:
-            if account:
-                self._register_failure(account)
-            raise AuthenticationFailed('Invalid email or password.')
-        if user.status == User.Status.SUSPENDED:
-            raise AuthenticationFailed('This account is suspended. Please contact support.')
-
-        if user.failed_login_count or user.locked_until:
-            User.objects.filter(pk=user.pk).update(failed_login_count=0, locked_until=None)
-
+        user = check_login(self.context.get('request'), attrs['email'], attrs['password'])
         refresh = self.get_token(user)
         return {'access': str(refresh.access_token), 'refresh': str(refresh),
                 'user': UserSerializer(user).data}
@@ -793,8 +806,9 @@ class ConsultationListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Consultation
         fields = ('id', 'customer', 'designer', 'status', 'status_label',
-                  'payment_status', 'payment_status_label', 'created_at')
-
+                  'payment_status', 'payment_status_label',
+                  'designer_response', 'decline_reason',
+                  'delivered_at', 'completed_at', 'created_at')
     def get_customer(self, obj):
         return person(obj.customer, 'Customer')
 
@@ -802,11 +816,118 @@ class ConsultationListSerializer(serializers.ModelSerializer):
         return person(obj.designer, 'Designer')
 
 
+def role_in(consultation, user_id):
+    return 'customer' if user_id == consultation.customer_id else 'designer'
+
+
+class PaymentRecordSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Payment
+        fields = ('status', 'amount', 'currency', 'failure_reason', 'created_at', 'paid_at')
+
+
+class CancellationSerializer(serializers.ModelSerializer):
+    requested_by = serializers.SerializerMethodField()
+    status_label = serializers.CharField(source='get_status_display', read_only=True)
+    next_steps = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CancellationRequest
+        fields = ('id', 'requested_by', 'reason', 'status', 'status_label', 'next_steps',
+                  'requested_at', 'decided_at')
+
+    def get_requested_by(self, obj):
+        return role_in(self.context['consultation'], obj.requested_by_id)
+
+    def get_next_steps(self, obj):
+        return {
+            'requested': 'Our team is reviewing the request. A refund, if approved, is tracked separately.',
+            'approved': 'The consultation was cancelled.',
+            'rejected': 'The request was declined and the consultation continues. '
+                        'You can open a dispute if you disagree.',
+        }[obj.status]
+
+
+class DisputeSerializer(serializers.ModelSerializer):
+    raised_by = serializers.SerializerMethodField()
+    refund = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Dispute
+        fields = ('id', 'dispute_type', 'raised_by', 'reason', 'status', 'decision',
+                  'decision_rationale', 'created_at', 'decided_at', 'refund')
+
+    def get_raised_by(self, obj):
+        return role_in(self.context['consultation'], obj.raised_by_id)
+
+    def get_refund(self, obj):
+        refund = obj.refunds.first()
+        if refund is None:
+            return None
+        return {'amount': refund.amount, 'currency': refund.currency, 'status': refund.status,
+                'status_label': refund.get_status_display()}
+
+
 class ConsultationDetailSerializer(ConsultationListSerializer):
     answers = serializers.SerializerMethodField()
+    terms = serializers.SerializerMethodField()
+    payments = serializers.SerializerMethodField()
+    cancellations = serializers.SerializerMethodField()
+    disputes = serializers.SerializerMethodField()
 
     class Meta(ConsultationListSerializer.Meta):
-        fields = ConsultationListSerializer.Meta.fields + ('answers',)
+        fields = ConsultationListSerializer.Meta.fields + (
+            'answers', 'terms', 'payments', 'cancellations', 'disputes')
+
+    def get_answers(self, obj):
+        grouped = {}
+        for row in obj.answers.all():            
+            entry = grouped.setdefault(row.question_id, {
+                'question': row.question_id, 'question_text': row.question_text_snapshot,
+                'answers': []})
+            entry['answers'].append(row.answer_text)
+        return list(grouped.values())
+
+    def get_terms(self, obj):
+        current, history, awaiting, payable = terms_overview(obj)
+        context = {**self.context, 'consultation': obj}
+        return {'current': TermsSerializer(current, context=context).data if current else None,
+                'history': TermsSerializer(history, many=True, context=context).data,
+                'awaiting': awaiting, 'payable': payable}
+
+    def get_payments(self, obj):
+        request = self.context.get('request')
+        if request is None or request.user.id != obj.customer_id:
+            return None                        
+        rows = sorted(obj.payments.all(), key=lambda p: (p.created_at, p.id), reverse=True)
+        return PaymentRecordSerializer(rows, many=True).data
+
+    def get_cancellations(self, obj):
+        rows = sorted(obj.cancellation_requests.all(), key=lambda r: (r.requested_at, r.id), reverse=True)
+        return CancellationSerializer(rows, many=True, context={'consultation': obj}).data
+
+    def get_disputes(self, obj):
+        return DisputeSerializer(obj.disputes.all(), many=True, context={'consultation': obj}).data
+
+
+class CancelConsultationSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+
+
+class DisputeCreateSerializer(serializers.Serializer):
+    dispute_type = serializers.ChoiceField(choices=['refund_request', 'dispute'])
+    reason = serializers.CharField(min_length=10, max_length=2000)
+
+
+class ReportCreateSerializer(serializers.Serializer):
+    reason = serializers.ChoiceField(choices=list(REPORT_REASONS))
+    details = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+    message = serializers.IntegerField(required=False, min_value=1)     # the message being reported
+
+    def validate(self, attrs):
+        if attrs['reason'] == 'other' and not attrs.get('details', '').strip():
+            raise serializers.ValidationError({'details': 'Please describe the problem.'})
+        return attrs
 
     def get_answers(self, obj):
         grouped = {}
@@ -913,3 +1034,7 @@ class TermsSerializer(serializers.ModelSerializer):
 
 class PayConsultationSerializer(PayOrderSerializer):
     terms_version = serializers.IntegerField(min_value=1)   
+
+class ConsultationResponseSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=['accept', 'decline'])
+    reason = serializers.CharField(max_length=500, required=False, allow_blank=True)
