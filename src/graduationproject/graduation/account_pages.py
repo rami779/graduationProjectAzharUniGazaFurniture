@@ -356,6 +356,8 @@ def site_state(user):
             'login': reverse('api-login'),
             'register': reverse('api-register'),
         },
+        
+        'api': {'login': reverse('session_login'), 'register': reverse('session_register')},
     }
     if user is None or not user.is_authenticated:
         return state

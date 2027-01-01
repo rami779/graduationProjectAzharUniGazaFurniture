@@ -15,44 +15,55 @@ from .filters import (ProductFilter, DesignerFilter, ProductFilter)
 from .models import (AccountDeletionRequest, Address, Cart, CartItem, Category, Color, Material,
                      OrderHeader, Payment, Product, ProductVariant, Review, Shape, DesignerApplication,
                      ApplicationDocument, AuditLog, PortfolioItem, DesignerAvailability, PortfolioMedia,
-                     DesignerStatusHistory, Consultation, ConsultationAnswer, ConsultationFile)
-from .serializers import (CategorySerializer, ColorSerializer, ProductDetailSerializer, 
-                          ProductListSerializer, PlaceOrderSerializer, AddCartItemSerializer, 
-                          CartSerializer, UpdateCartItemSerializer, EmailTokenObtainPairSerializer, 
-                          RegisterSerializer, UserSerializer, AccountDeletionRequestSerializer, 
-                          AddressSerializer, ProfileSerializer, CheckoutRequestSerializer, OrderSerializer, 
-                          PayOrderSerializer, DesignerApplicationCreateSerializer, DesignerApplicationSerializer,
-                          AdminApplicationSerializer, ApplicationDecisionSerializer, DesignerDetailSerializer, 
-                          DesignerListSerializer, DesignerProfileSerializer, OwnAvailabilitySerializer,
-                          OwnPortfolioItemSerializer, PortfolioImageUploadSerializer, AdminDesignerDetailSerializer, 
-                          AdminDesignerListSerializer, AdminPortfolioItemSerializer, ModeratePortfolioSerializer,
-                          ModerateProfileSerializer, ReinstateDesignerSerializer, RemoveMediaSerializer, 
-                          SuspendDesignerSerializer, VerifyDesignerSerializer, ConsultationDetailSerializer, 
-                          ConsultationListSerializer, ConsultationRequestSerializer, IntakeQuestionSerializer,
-                          ConsultationFileSerializer, ConsultationMessageSerializer, SendMessageSerializer, 
-                          UploadFilesSerializer, TermsAcceptSerializer, TermsProposalSerializer,
-                          TermsSerializer, PayConsultationSerializer,
-                          ConsultationResponseSerializer, CancelConsultationSerializer,
-                          DisputeCreateSerializer, DisputeSerializer,
-                          ReportCreateSerializer, LoginSerializer, check_login)
+                     DesignerStatusHistory, Consultation, ConsultationAnswer, ConsultationFile, Dispute)
+
+from .serializers import (
+    CategorySerializer, ColorSerializer, ProductDetailSerializer,
+    ProductListSerializer, PlaceOrderSerializer, AddCartItemSerializer,
+    CartSerializer, UpdateCartItemSerializer, EmailTokenObtainPairSerializer,
+    RegisterSerializer, UserSerializer, AccountDeletionRequestSerializer,
+    AddressSerializer, ProfileSerializer, CheckoutRequestSerializer,
+    OrderSerializer, PayOrderSerializer, DesignerApplicationCreateSerializer,
+    DesignerApplicationSerializer, AdminApplicationSerializer,
+    ApplicationDecisionSerializer, DesignerDetailSerializer,
+    DesignerListSerializer, DesignerProfileSerializer,
+    OwnAvailabilitySerializer, OwnPortfolioItemSerializer,
+    PortfolioImageUploadSerializer, AdminDesignerDetailSerializer,
+    AdminDesignerListSerializer, AdminPortfolioItemSerializer,
+    ModeratePortfolioSerializer, ModerateProfileSerializer,
+    ReinstateDesignerSerializer, RemoveMediaSerializer,
+    SuspendDesignerSerializer, VerifyDesignerSerializer,
+    ConsultationDetailSerializer, ConsultationListSerializer,
+    ConsultationRequestSerializer, IntakeQuestionSerializer,
+    ConsultationFileSerializer, ConsultationMessageSerializer,
+    SendMessageSerializer, UploadFilesSerializer,
+    TermsAcceptSerializer, TermsProposalSerializer, TermsSerializer,
+    PayConsultationSerializer, ConsultationResponseSerializer,
+    CancelConsultationSerializer, DisputeCreateSerializer,
+    DisputeSerializer, ReportCreateSerializer,
+    LoginSerializer, check_login,
+)
+
 from django.http import Http404, FileResponse
 from django.shortcuts import get_object_or_404
+
 from .services import (
     get_request_cart, merge_guest_cart, build_checkout, place_order,
-    CheckoutBlocked, PaymentError, pay_order, retry_order, ApplicationError,
-    submit_designer_application, decide_application, DesignerAdminError,
-    moderate_designer_profile, moderate_portfolio_item, reinstate_designer,
-    remove_portfolio_media, set_designer_verified, suspend_designer,
-    ConsultationError, IntakeAnswersInvalid, active_questions,
-    available_designers, create_consultation_request, CONTACT_NOTICE,
-    MessagingBlocked, MessagingError, add_consultation_files,
-    messaging_state, participant_consultation, send_message, TermsError,
-    accept_terms, propose_terms, terms_overview,
-    consultation_payment_info, pay_consultation,
-    respond_to_consultation, cancel_consultation,
+    CheckoutBlocked, PaymentError, pay_order, retry_order,
+    ApplicationError, submit_designer_application, decide_application,
+    DesignerAdminError, moderate_designer_profile,
+    moderate_portfolio_item, reinstate_designer, remove_portfolio_media,
+    set_designer_verified, suspend_designer, ConsultationError,
+    IntakeAnswersInvalid, active_questions, available_designers,
+    create_consultation_request, CONTACT_NOTICE, MessagingBlocked,
+    MessagingError, add_consultation_files, messaging_state,
+    participant_consultation, send_message, TermsError, accept_terms,
+    propose_terms, terms_overview, consultation_payment_info,
+    pay_consultation, respond_to_consultation, cancel_consultation,
     deliver_consultation, complete_consultation, open_dispute,
-    report_in_consultation
+    report_in_consultation,
 )
+
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
@@ -771,6 +782,30 @@ def consultation_queryset():
     return (Consultation.objects.select_related('customer', 'designer')
             .prefetch_related(Prefetch('answers', queryset=ConsultationAnswer.objects.order_by('id'))))
 
+def consultation_detail_queryset():
+    return consultation_queryset().prefetch_related(
+        'payments', 'cancellation_requests',
+        Prefetch('disputes', queryset=Dispute.objects.prefetch_related('refunds')
+                 .order_by('-created_at', '-id')))
+
+
+def consultation_error_response(error):
+    message = str(error)
+    if message.endswith('not found.'):
+        status = 404
+    elif message.startswith('Only'):
+        status = 403
+    elif message.startswith('A reason'):
+        status = 400
+    else:
+        status = 409
+    return Response({'detail': message}, status=status)
+
+
+def consultation_detail_data(pk, request):
+    consultation = consultation_detail_queryset().get(pk=pk)
+    return ConsultationDetailSerializer(consultation, context={'request': request}).data
+
 
 class IntakeQuestionsView(generics.ListAPIView):
     serializer_class = IntakeQuestionSerializer
@@ -816,6 +851,12 @@ class ConsultationListView(generics.ListAPIView):
             queryset = queryset.filter(Q(customer=user) | Q(designer=user))
         else:
             raise ValidationError({'as': 'Use customer or designer.'})
+
+        response = self.request.query_params.get('response')
+        if response:
+            if response not in Consultation.DesignerResponse.values:
+                raise ValidationError({'response': 'Unknown value.'})
+            queryset = queryset.filter(designer_response=response)
         return queryset.order_by('-created_at', '-id')
 
 
@@ -825,7 +866,7 @@ class ConsultationDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return consultation_queryset().filter(Q(customer=user) | Q(designer=user))   
+        return consultation_detail_queryset().filter(Q(customer=user) | Q(designer=user))   # others: 404
 
 def messaging_error_response(error):
     status = 404 if str(error).endswith('not found.') else 400
@@ -1038,6 +1079,11 @@ class ConsultationPaymentView(APIView):
             },
             status=200 if succeeded else 402
         )
+        return Response({'payment_status': payment.status,
+                         'failure_reason': payment.failure_reason,
+                         'consultation': ConsultationListSerializer(consultation).data,
+                         'payment': consultation_payment_info(consultation)},
+                        status=200 if succeeded else 402)
 
 class ConsultationRespondView(APIView):
     permission_classes = [IsAuthenticated]
@@ -1123,6 +1169,7 @@ class ConsultationReportView(APIView):
             report = report_in_consultation(request.user, pk, data['reason'], data.get('details', ''), data.get('message'))
         except ConsultationError as error:
             return consultation_error_response(error)
+
         return Response({'detail': 'Thank you. Your report was submitted and our team will review it.', 'report_id': report.pk}, status=201)
 
 @method_decorator(ensure_csrf_cookie, name='dispatch')
@@ -1172,3 +1219,5 @@ class SessionLogoutView(APIView):
     def post(self, request):
         logout(request)
         return Response(status=204)
+        return Response({'detail': 'Thank you. Your report was submitted and our team will review it.', 'report_id': report.pk}, status=201)
+    

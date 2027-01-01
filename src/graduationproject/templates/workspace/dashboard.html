@@ -1,0 +1,54 @@
+{% extends 'workspace/base.html' %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<h1 class="visually-hidden">My Dashboard</h1>
+<div class="dw-top">
+  <section class="dw-card dw-me" aria-labelledby="meName">
+    <img class="dw-me__photo" src="{{ photo }}" alt="" width="175" height="210">
+    <div class="dw-me__info">
+      <div class="dw-me__name"><h2 id="meName">{{ designer.get_full_name|default:designer.username }}</h2>
+        {% if designer.is_verified %}{% include 'workspace/icons.html' with name='verified' %}{% endif %}
+        {% if designer.is_profile_published %}<span class="dw-pill dw-pill--green">Published profile</span>{% else %}<span class="dw-pill dw-pill--grey">Draft profile</span>{% endif %}
+      </div>
+      <p class="dw-me__title">{{ designer.professional_title|default:'Add your professional title' }}</p>
+      {% if designer.years_experience is not None %}<p class="dw-me__exp">{% include 'workspace/icons.html' with name='work' %} {{ designer.years_experience }} year{{ designer.years_experience|pluralize }} of experience</p>{% endif %}
+      <div class="dw-me__row"><span>Specialized in</span><ul>{% for item in designer.specializations.all %}<li class="dw-tag">{{ item.name }}</li>{% empty %}<li>—</li>{% endfor %}</ul></div>
+      <div class="dw-me__row"><span>Design Styles</span><ul>{% for name in styles %}<li class="dw-tag dw-tag--green">{{ name }}</li>{% empty %}<li>—</li>{% endfor %}</ul></div>
+    </div>
+    <a class="dw-btn dw-btn--brown dw-me__edit" href="{% url 'workspace_profile' %}">Edit Profile</a>
+  </section>
+
+  <section class="dw-card dw-money" aria-labelledby="moneyTitle">
+    <div class="dw-head"><h2 class="dw-serif" id="moneyTitle">Earnings &amp; Payouts</h2>
+      <a class="dw-link" href="{% url 'workspace_earnings' %}">More details {% include 'workspace/icons.html' with name='arrow' %}</a></div>
+    <dl>
+      <div class="is-green"><dt>Available for payout</dt><dd>{{ earnings.available }} USD</dd></div>
+      <div><dt>Pending</dt><dd>{{ earnings.pending }} USD</dd></div>
+      <div><dt>Net Earnings</dt><dd>{{ earnings.net }} USD</dd></div>
+    </dl>
+  </section>
+</div>
+
+<section class="dw-card dw-news" aria-labelledby="newsTitle">
+  <div class="dw-head"><h2 class="dw-serif dw-serif--big" id="newsTitle">Consultation Notifications</h2>
+    <a class="dw-link" href="{% url 'workspace_consultations' %}">See all Consultations {% include 'workspace/icons.html' with name='arrow' %}</a></div>
+  <ul class="dw-list">
+    {% for row in news %}
+    <li>
+      <div><h3>{{ row.client }} <span class="dw-pill dw-pill--red">{{ row.update }}</span></h3><p>{{ row.about }}</p></div>
+      {% if row.review %}<button class="dw-btn dw-btn--green" type="button" data-review="{{ row.id }}">Review &amp; Respond</button>
+      {% else %}<a class="dw-btn dw-btn--brown" href="{% url 'workspace_consultation' row.id %}{% if row.messages %}#messages{% endif %}">Open workspace</a>{% endif %}
+    </li>
+    {% empty %}
+    <li class="dw-none">You’re all caught up. New requests and messages will appear here.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="dw-card dw-projects" aria-labelledby="projectsTitle">
+  <div class="dw-head"><h2 class="dw-serif dw-serif--big" id="projectsTitle">Portfolio Projects</h2>
+    <a class="dw-link" href="{% url 'workspace_portfolio' %}">Manage Portfolio {% include 'workspace/icons.html' with name='arrow' %}</a></div>
+  {% if projects %}{% include 'workspace/slider.html' %}{% else %}<p class="dw-none">No projects yet. Add your first project from Manage Portfolio.</p>{% endif %}
+</section>
+{% endblock %}
+{% block dialogs %}{% include 'workspace/request_dialogs.html' %}{% endblock %}

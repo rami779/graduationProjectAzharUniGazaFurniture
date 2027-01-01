@@ -1,0 +1,431 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply for a Designer Account | Nestro Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;500;600&family=Inter:wght@400;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/common.css' %}">
+  <link rel="stylesheet" href="{% static 'css/become-designer.css' %}">
+  {% include 'nestro/partials/nestro_config.html' %}
+</head>
+<body data-page="become-designer">
+
+  <site-header search></site-header>
+
+  <main class="bd" id="application">
+    <section class="bd-hero">
+      <div class="bd-hero__inner">
+        <h1 class="bd-hero__title">Apply for a Designer Account</h1>
+        <img class="bd-hero__avatars" src="{% static 'assets/images/designers/hero-avatars.png' %}" width="141" height="52" alt="">
+        <p class="bd-hero__text">Submit your professional details and verification documents to become a Verified Designer. Once approved, unlock designer features, public portfolio publishing, and client consultations on Nestro Home.</p>
+        <div class="bd-progress" role="progressbar" aria-label="Application Steps" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+          <div class="bd-progress__row"><span>Application Steps</span><span id="progressText">0%</span></div>
+          <div class="bd-progress__bar"><span class="bd-progress__fill" id="progressFill"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="bd-body bd-grid" id="stepsView">
+      <aside class="bd-card bd-steps">
+        <h2 class="bd-steps__title">Application Steps</h2>
+        <ol class="bd-steps__list">
+          <li class="bd-step" data-step="0">
+            <span class="bd-step__no"><span>1</span><svg viewBox="0 0 16 16" width="19" height="19" fill="none" aria-hidden="true"><path fill="currentColor" d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06a.733.733 0 0 1 1.047 0l3.052 3.093l5.4-6.425z"/></svg></span>
+            <span class="bd-step__name">Personal Information</span>
+            <span class="bd-step__note">Photo &amp; Contact details</span>
+          </li>
+          <li class="bd-step" data-step="1">
+            <span class="bd-step__no"><span>2</span><svg viewBox="0 0 16 16" width="19" height="19" fill="none" aria-hidden="true"><path fill="currentColor" d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06a.733.733 0 0 1 1.047 0l3.052 3.093l5.4-6.425z"/></svg></span>
+            <span class="bd-step__name">Professional Information</span>
+            <span class="bd-step__note">Title , Styles &amp; Credentials</span>
+          </li>
+          <li class="bd-step" data-step="2">
+            <span class="bd-step__no"><span>3</span><svg viewBox="0 0 16 16" width="19" height="19" fill="none" aria-hidden="true"><path fill="currentColor" d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06a.733.733 0 0 1 1.047 0l3.052 3.093l5.4-6.425z"/></svg></span>
+            <span class="bd-step__name">Portfolio Showcase</span>
+            <span class="bd-step__note">Projects &amp; room galleries</span>
+          </li>
+          <li class="bd-step" data-step="3">
+            <span class="bd-step__no"><span>4</span><svg viewBox="0 0 16 16" width="19" height="19" fill="none" aria-hidden="true"><path fill="currentColor" d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06a.733.733 0 0 1 1.047 0l3.052 3.093l5.4-6.425z"/></svg></span>
+            <span class="bd-step__name">Verification Documents</span>
+            <span class="bd-step__note">6 official credentials</span>
+          </li>
+          <li class="bd-step" data-step="4">
+            <span class="bd-step__no"><span>5</span><svg viewBox="0 0 16 16" width="19" height="19" fill="none" aria-hidden="true"><path fill="currentColor" d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06a.733.733 0 0 1 1.047 0l3.052 3.093l5.4-6.425z"/></svg></span>
+            <span class="bd-step__name">Review &amp; Declaration</span>
+            <span class="bd-step__note">Final check &amp; Submit</span>
+          </li>
+        </ol>
+      </aside>
+
+      <!-- Step 1 -->
+      <form class="bd-card bd-panel" id="panel-personal" data-panel="0" novalidate>
+        <h2 class="bd-title" tabindex="-1">Personal Information</h2>
+        <p class="bd-sub">Provide your professional Photo and contact details so future clients can identify you.</p>
+        <div class="bd-field bd-photo" data-field="photo">
+          <div class="bd-photo__row">
+            <button class="bd-photo__pick bd-add" id="photoPick" type="button" aria-label="Upload profile photo" aria-describedby="photoError"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-width="1.3" d="M12 20v-8m0 0V4m0 8h8m-8 0H4"/></svg></button>
+            <input id="photo" name="photo" type="file" accept="image/*" hidden>
+            <div class="bd-photo__text">
+              <p>Profile Photo * <small>(Editable anytime after approval)</small></p>
+              <p>Clear professional Photo shown on your public designer profile.</p>
+            </div>
+          </div>
+          <p class="bd-error" id="photoError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Profile photo is required</span></p>
+        </div>
+        <div class="bd-row">
+          <div class="bd-field" data-field="fullName">
+            <label class="bd-label" for="fullName">Full name * (pre-filled)</label>
+            <input class="bd-input" id="fullName" name="full_name" type="text" aria-describedby="fullNameError" maxlength="80" autocomplete="name">
+            <p class="bd-error" id="fullNameError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Full name is required</span></p>
+          </div>
+          <div class="bd-field">
+            <label class="bd-label" for="email">Email (pre-filled)</label>
+            <input class="bd-input" id="email" name="email" type="email" readonly aria-describedby="emailHelp">
+            <p class="bd-help" id="emailHelp">Your email address can't be changed.</p>
+          </div>
+        </div>
+        <div class="bd-field" data-field="phone">
+          <label class="bd-label" for="phone">Phone number *</label>
+          <input class="bd-input" id="phone" name="phone" type="text" placeholder="Enter your phone number" aria-describedby="phoneError" maxlength="20" autocomplete="tel" inputmode="tel">
+          <p class="bd-error" id="phoneError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Phone number is required</span></p>
+        </div>
+        <hr class="bd-line">
+        <div class="bd-actions bd-actions--end">
+          <button class="bd-btn bd-btn--next" type="submit">Next : Professional Information<svg viewBox="0 0 17 17" width="17" height="17" fill="none" aria-hidden="true"><path d="M3.4 8.5h10.4M9.2 3.9l4.6 4.6-4.6 4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </form>
+
+      <!-- Step 2 -->
+      <form class="bd-card bd-panel" id="panel-professional" data-panel="1" novalidate hidden>
+        <h2 class="bd-title" tabindex="-1">Professional Information</h2>
+        <p class="bd-sub">Highlight your interior design expertise, specializations, academic background, and certifications.</p>
+        <div class="bd-fields">
+          <div class="bd-row">
+            <div class="bd-field" data-field="jobTitle">
+              <label class="bd-label" for="jobTitle">Professional title *</label>
+              <input class="bd-input" id="jobTitle" name="professional_title" type="text" placeholder="e.g. Senior Interior Architect" aria-describedby="jobTitleError" maxlength="80">
+              <p class="bd-error" id="jobTitleError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Professional title is required</span></p>
+            </div>
+            <div class="bd-field" data-field="years">
+              <label class="bd-label" for="years">Years of experience *</label>
+              <div class="bd-number">
+                <input class="bd-input" id="years" name="years_of_experience" type="number" min="0" max="60" step="1" placeholder="0" aria-describedby="yearsError">
+                <button type="button" tabindex="-1" data-years="1" aria-label="More years"><svg viewBox="0 0 12 8" width="12" height="8" fill="none" aria-hidden="true"><path d="M1.5 6.5L6 2l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button type="button" tabindex="-1" data-years="-1" aria-label="Fewer years"><svg viewBox="0 0 12 8" width="12" height="8" fill="none" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </div>
+              <p class="bd-error" id="yearsError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Years of experience is required</span></p>
+            </div>
+          </div>
+          <div class="bd-field" data-field="specializations">
+            <span class="bd-label" id="specializationsLabel">Specializations *&nbsp; (Multi-select)</span>
+            <div class="bd-select" id="specializations">
+              <div class="bd-control">
+                <button class="bd-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="specializationsLabel specializationsChips" aria-describedby="specializationsError"></button>
+                <span class="bd-value">Choose Specializations</span>
+                <span class="bd-chips" id="specializationsChips" hidden></span>
+                <svg class="bd-chevron" viewBox="0 0 14 9" width="14" height="9" fill="none" aria-hidden="true"><path d="M2 2l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <p class="bd-error" id="specializationsError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Specialization is required</span></p>
+          </div>
+          <div class="bd-field" data-field="styles">
+            <span class="bd-label" id="stylesLabel">Design styles *&nbsp; (Multi-select)</span>
+            <div class="bd-select" id="styles">
+              <div class="bd-control">
+                <button class="bd-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="stylesLabel stylesChips" aria-describedby="stylesError"></button>
+                <span class="bd-value">Choose design styles</span>
+                <span class="bd-chips" id="stylesChips" hidden></span>
+                <svg class="bd-chevron" viewBox="0 0 14 9" width="14" height="9" fill="none" aria-hidden="true"><path d="M2 2l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <p class="bd-error" id="stylesError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Design style is required</span></p>
+          </div>
+          <div class="bd-field" data-field="bio">
+            <label class="bd-label" for="bio">Professional Bio *</label>
+            <textarea class="bd-textarea" id="bio" name="bio" maxlength="1500" placeholder="Describe your self, career and Designs for clients" aria-describedby="bioError"></textarea>
+            <p class="bd-error" id="bioError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Professional Bio is required</span></p>
+          </div>
+          <div class="bd-field" data-field="education">
+            <label class="bd-label" for="education">Education and qualifications *</label>
+            <input class="bd-input" id="education" name="education" type="text" aria-describedby="educationError" maxlength="200">
+            <p class="bd-error" id="educationError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Education and qualifications are required</span></p>
+          </div>
+          <div class="bd-certs" role="group" aria-labelledby="certsLabel">
+            <div class="bd-certs__head">
+              <span class="bd-label" id="certsLabel">Certifications (Name, Issuer, Year)</span>
+              <button class="bd-certs__add" type="button" id="addCert">+ Add new certification</button>
+            </div>
+            <div class="bd-certs__list" id="certs"></div>
+          </div>
+        </div>
+        <hr class="bd-line">
+        <div class="bd-actions">
+          <button class="bd-btn bd-btn--back" type="button" data-back><svg viewBox="0 0 17 17" width="17" height="17" fill="none" aria-hidden="true"><path d="M13.6 8.5H3.2M7.8 3.9L3.2 8.5l4.6 4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+          <button class="bd-btn bd-btn--next" type="submit">Next : Portfolio Showcase<svg viewBox="0 0 17 17" width="17" height="17" fill="none" aria-hidden="true"><path d="M3.4 8.5h10.4M9.2 3.9l4.6 4.6-4.6 4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </form>
+
+      <!-- Step 3 -->
+      <form class="bd-card bd-panel" id="panel-portfolio" data-panel="2" novalidate hidden>
+        <h2 class="bd-title" tabindex="-1">Portfolio Showcase</h2>
+        <p class="bd-sub">Add your completed interior projects with a cover image, 5–30 photos, description (max 80 words), and room specs. ( At least 1 project )</p>
+        <p class="bd-count" id="projectCount" aria-live="polite">0 projects added</p>
+        <div class="bd-field bd-showcase" data-field="projects">
+          <h3 class="bd-showcase__title">Add new Project to your portfolio</h3>
+          <div class="bd-projects" id="projects">
+            <button class="bd-add" id="addProject" type="button" aria-label="Add new project" aria-describedby="projectsError"><svg viewBox="0 0 24 24" width="43" height="43" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-width="1" d="M12 20v-8m0 0V4m0 8h8m-8 0H4"/></svg></button>
+          </div>
+          <p class="bd-error" id="projectsError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Please add at least one showcase project to your portfolio.</span></p>
+        </div>
+        <hr class="bd-line">
+        <div class="bd-actions">
+          <button class="bd-btn bd-btn--back" type="button" data-back><svg viewBox="0 0 17 17" width="17" height="17" fill="none" aria-hidden="true"><path d="M13.6 8.5H3.2M7.8 3.9L3.2 8.5l4.6 4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+          <button class="bd-btn bd-btn--next" type="submit">Next : Verification Documents<svg viewBox="0 0 17 17" width="17" height="17" fill="none" aria-hidden="true"><path d="M3.4 8.5h10.4M9.2 3.9l4.6 4.6-4.6 4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </form>
+
+      <!-- Step 4 -->
+      <form class="bd-card bd-panel" id="panel-documents" data-panel="3" novalidate hidden>
+        <h2 class="bd-title" tabindex="-1">Verification Documents</h2>
+        <p class="bd-sub">Upload all 6 official credentials required to verify your identity, selfie with ID, qualifications, and experience.</p>
+        <p class="bd-private"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path fill="currentColor" d="M17.735 8.687v-.952a5.735 5.735 0 0 0-11.47 0v.952a1.91 1.91 0 0 0-1.913 1.897v9.519A1.91 1.91 0 0 0 6.265 22h11.47a1.91 1.91 0 0 0 1.913-1.897v-9.515a1.91 1.91 0 0 0-1.913-1.901m-1.911 0H8.176v-.952A3.734 3.734 0 0 1 12 3.932a3.734 3.734 0 0 1 3.824 3.803Z"/></svg>Your documents are private and only accessible to authorized reviewers.</p>
+        <div class="bd-docs">
+          <div class="bd-field" data-field="governmentId">
+            <div class="bd-doc bd-doc--short">
+              <div class="bd-doc__head"><span class="bd-doc__no">1 / 6</span><h3 class="bd-doc__title" id="governmentIdTitle">Government-Issued ID / Passport *</h3></div>
+              <p class="bd-doc__text">Valid national ID card or passport copy for identity verification.</p>
+              <button class="bd-doc__btn" type="button" data-doc="governmentId" aria-describedby="governmentIdTitle governmentIdError">Upload file</button>
+              <input id="governmentId" name="governmentId" type="file" accept=".pdf,image/*" data-label="Government-Issued ID / Passport" hidden>
+              <p class="bd-doc__file" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path stroke-linecap="round" d="M4 4v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.342a2 2 0 0 0-.602-1.43l-4.44-4.342A2 2 0 0 0 13.56 2H6a2 2 0 0 0-2 2m5 9h6m-6 4h3"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></g></svg><span></span></p>
+            </div>
+            <p class="bd-error" id="governmentIdError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Government-Issued ID / Passport is required</span></p>
+          </div>
+          <div class="bd-field" data-field="selfie">
+            <div class="bd-doc">
+              <div class="bd-doc__head"><span class="bd-doc__no">2 / 6</span><h3 class="bd-doc__title" id="selfieTitle">Selfie Holding Government-Issued ID *</h3></div>
+              <p class="bd-doc__text">Clear photo of yourself holding your ID next to your face so reviewers can verify your identity.</p>
+              <button class="bd-doc__btn" type="button" data-doc="selfie" aria-describedby="selfieTitle selfieError">Upload file</button>
+              <input id="selfie" name="selfie" type="file" accept="image/*" data-label="Selfie Holding Government-Issued ID" hidden>
+              <p class="bd-doc__file" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path stroke-linecap="round" d="M4 4v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.342a2 2 0 0 0-.602-1.43l-4.44-4.342A2 2 0 0 0 13.56 2H6a2 2 0 0 0-2 2m5 9h6m-6 4h3"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></g></svg><span></span></p>
+            </div>
+            <p class="bd-error" id="selfieError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Selfie Holding Government-Issued ID is required</span></p>
+          </div>
+          <div class="bd-field" data-field="qualification">
+            <div class="bd-doc">
+              <div class="bd-doc__head"><span class="bd-doc__no">3 / 6</span><h3 class="bd-doc__title" id="qualificationTitle">Proof of Qualification *</h3></div>
+              <p class="bd-doc__text">University degree, diploma, or accredited interior design certificate.</p>
+              <button class="bd-doc__btn" type="button" data-doc="qualification" aria-describedby="qualificationTitle qualificationError">Upload file</button>
+              <input id="qualification" name="qualification" type="file" accept=".pdf,image/*" data-label="Proof of Qualification" hidden>
+              <p class="bd-doc__file" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path stroke-linecap="round" d="M4 4v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.342a2 2 0 0 0-.602-1.43l-4.44-4.342A2 2 0 0 0 13.56 2H6a2 2 0 0 0-2 2m5 9h6m-6 4h3"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></g></svg><span></span></p>
+            </div>
+            <p class="bd-error" id="qualificationError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Proof of Qualification is required</span></p>
+          </div>
+          <div class="bd-field" data-field="membership">
+            <div class="bd-doc">
+              <div class="bd-doc__head"><span class="bd-doc__no">4 / 6</span><h3 class="bd-doc__title" id="membershipTitle">Professional Registration or Membership *</h3></div>
+              <p class="bd-doc__text">Syndicate registration, engineering/design association license, or practicing permit.</p>
+              <button class="bd-doc__btn" type="button" data-doc="membership" aria-describedby="membershipTitle membershipError">Upload file</button>
+              <input id="membership" name="membership" type="file" accept=".pdf,image/*" data-label="Professional Registration or Membership" hidden>
+              <p class="bd-doc__file" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path stroke-linecap="round" d="M4 4v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.342a2 2 0 0 0-.602-1.43l-4.44-4.342A2 2 0 0 0 13.56 2H6a2 2 0 0 0-2 2m5 9h6m-6 4h3"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></g></svg><span></span></p>
+            </div>
+            <p class="bd-error" id="membershipError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Professional Registration or Membership is required</span></p>
+          </div>
+          <div class="bd-field" data-field="experience">
+            <div class="bd-doc">
+              <div class="bd-doc__head"><span class="bd-doc__no">5 / 6</span><h3 class="bd-doc__title" id="experienceTitle">Proof of Experience *</h3></div>
+              <p class="bd-doc__text">Employment certificates, client contracts, or studio practice documentation.</p>
+              <button class="bd-doc__btn" type="button" data-doc="experience" aria-describedby="experienceTitle experienceError">Upload file</button>
+              <input id="experience" name="experience" type="file" accept=".pdf,image/*" data-label="Proof of Experience" hidden>
+              <p class="bd-doc__file" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path stroke-linecap="round" d="M4 4v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.342a2 2 0 0 0-.602-1.43l-4.44-4.342A2 2 0 0 0 13.56 2H6a2 2 0 0 0-2 2m5 9h6m-6 4h3"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></g></svg><span></span></p>
+            </div>
+            <p class="bd-error" id="experienceError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Proof of Experience is required</span></p>
+          </div>
+          <div class="bd-field" data-field="portfolioPdf">
+            <div class="bd-doc">
+              <div class="bd-doc__head"><span class="bd-doc__no">6 / 6</span><h3 class="bd-doc__title" id="portfolioPdfTitle">Curated Design Portfolio *</h3></div>
+              <p class="bd-doc__text">Comprehensive PDF portfolio showcasing completed residential or commercial spaces.</p>
+              <button class="bd-doc__btn" type="button" data-doc="portfolioPdf" aria-describedby="portfolioPdfTitle portfolioPdfError">Upload file</button>
+              <input id="portfolioPdf" name="portfolioPdf" type="file" accept=".pdf" data-label="Curated Design Portfolio" hidden>
+              <p class="bd-doc__file" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path stroke-linecap="round" d="M4 4v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.342a2 2 0 0 0-.602-1.43l-4.44-4.342A2 2 0 0 0 13.56 2H6a2 2 0 0 0-2 2m5 9h6m-6 4h3"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></g></svg><span></span></p>
+            </div>
+            <p class="bd-error" id="portfolioPdfError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Curated Design Portfolio is required</span></p>
+          </div>
+        </div>
+        <hr class="bd-line">
+        <div class="bd-actions">
+          <button class="bd-btn bd-btn--back" type="button" data-back><svg viewBox="0 0 17 17" width="17" height="17" fill="none" aria-hidden="true"><path d="M13.6 8.5H3.2M7.8 3.9L3.2 8.5l4.6 4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+          <button class="bd-btn bd-btn--next" type="submit">Next : Review &amp; Declaration<svg viewBox="0 0 17 17" width="17" height="17" fill="none" aria-hidden="true"><path d="M3.4 8.5h10.4M9.2 3.9l4.6 4.6-4.6 4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </form>
+
+      <!-- Step 5 -->
+      <form class="bd-card bd-panel" id="panel-review" data-panel="4" novalidate hidden>
+        <h2 class="bd-title" tabindex="-1">Review &amp; Declaration</h2>
+        <p class="bd-sub">Verify all sections of your designer application before submitting to the Nestro Review Team.</p>
+        <div class="bd-reviews">
+          <section class="bd-review bd-review--tall">
+            <h3>1. Personal Information</h3>
+            <div class="bd-review__person">
+              <img id="rPhoto" alt="Your profile photo">
+              <div>
+                <p class="bd-review__name" id="rName"></p>
+                <p class="bd-review__contact" id="rEmailRow"><svg viewBox="0 0 24 24" width="29" height="29" fill="none" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="m22 6.86l-10 5.775L2 6.86v-.11A2.755 2.755 0 0 1 4.75 4h14.5A2.755 2.755 0 0 1 22 6.75zM2 8.59l10 5.775v.005l10-5.775v8.65a2.755 2.755 0 0 1-2.75 2.75H4.75A2.755 2.755 0 0 1 2 17.245z"/></svg><span id="rEmail"></span></p>
+                <p class="bd-review__contact"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" aria-hidden="true"><path fill="currentColor" d="M18.41 22h.37c.31-.01.6-.17.78-.43l2.27-3.27c.15-.22.21-.49.16-.76a1 1 0 0 0-.43-.65l-4.91-3.27c-.41-.27-.96-.21-1.29.15l-1.88 2.03c-.76-.45-2.03-1.26-3.03-2.26s-1.81-2.27-2.26-3.02l2.03-1.88c.36-.33.43-.88.15-1.29L7.1 2.44c-.15-.22-.38-.38-.64-.43c-.27-.05-.54 0-.76.16L2.43 4.43c-.26.18-.42.47-.43.78c-.03.71-.16 7.04 4.79 11.98c4.46 4.46 10.04 4.8 11.62 4.8Z"/></svg><span id="rPhone"></span></p>
+              </div>
+            </div>
+            <button class="bd-review__edit" type="button" data-edit="0" aria-label="Edit personal information">Edit</button>
+          </section>
+          <section class="bd-review bd-review--tall">
+            <h3>2. Professional Information</h3>
+            <div class="bd-review__facts">
+              <div><b>Professional title :</b> <span id="rTitle"></span></div>
+              <div><b>Experience :</b> <span id="rYears"></span></div>
+              <div><b>Specializations :</b> <span id="rSpecs"></span></div>
+              <div><b>Design styles :</b> <span id="rStyles"></span></div>
+            </div>
+            <button class="bd-review__edit" type="button" data-edit="1" aria-label="Edit professional information">Edit</button>
+          </section>
+          <section class="bd-review">
+            <h3>3. Portfolio showcase</h3>
+            <p class="bd-review__sum" id="rProjects"></p>
+            <button class="bd-review__edit" type="button" data-edit="2" aria-label="Edit portfolio showcase">Edit</button>
+          </section>
+          <section class="bd-review">
+            <h3>4. Verification documents</h3>
+            <p class="bd-review__sum"><span id="rDocs"></span> / 6 &nbsp; Required Documents Attached</p>
+            <button class="bd-review__edit" type="button" data-edit="3" aria-label="Edit verification documents">Edit</button>
+          </section>
+        </div>
+        <hr class="bd-line">
+        <div class="bd-actions">
+          <button class="bd-btn bd-btn--back" type="button" data-back><svg viewBox="0 0 17 17" width="17" height="17" fill="none" aria-hidden="true"><path d="M13.6 8.5H3.2M7.8 3.9L3.2 8.5l4.6 4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+          <button class="bd-btn bd-btn--submit" type="submit" data-opens-toast>Submit application</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Step 3: add / edit a project -->
+    <div class="bd-body bd-body--project" id="projectView" hidden>
+      <button class="bd-leave" type="button" data-leave-project aria-label="Back to Portfolio Showcase"><svg viewBox="0 0 24 24" width="33" height="33" fill="none" aria-hidden="true"><path fill="currentColor" d="M21 11H6.414l5.293-5.293l-1.414-1.414L2.586 12l7.707 7.707l1.414-1.414L6.414 13H21z"/></svg></button>
+      <form class="bd-card bd-project-form" id="projectForm" novalidate>
+        <h2 class="bd-title" id="projectTitle" tabindex="-1">Add a Project to Your Portfolio</h2>
+        <hr class="bd-line">
+        <div class="bd-field bd-field--box" data-field="pCover">
+          <span class="bd-label">Project cover *</span>
+          <div class="bd-box bd-cover">
+            <button class="bd-add" id="coverPick" type="button" aria-label="Upload project cover" aria-describedby="pCoverError"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-width="1.3" d="M12 20v-8m0 0V4m0 8h8m-8 0H4"/></svg></button>
+          </div>
+          <input id="pCover" type="file" accept="image/*" hidden>
+          <p class="bd-error" id="pCoverError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Please upload or select a cover image for the project.</span></p>
+        </div>
+        <div class="bd-field bd-field--box" data-field="pPhotos">
+          <span class="bd-label">Project photos * (5-30 photos )</span>
+          <div class="bd-gallery">
+            <div class="bd-box bd-gallery__box">
+              <div class="bd-gallery__track" id="gallery">
+                <button class="bd-add" id="photosPick" type="button" aria-label="Upload project photos" aria-describedby="pPhotosError"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-width="1.3" d="M12 20v-8m0 0V4m0 8h8m-8 0H4"/></svg></button>
+              </div>
+            </div>
+            <button class="bd-gallery__nav bd-gallery__nav--prev" id="galleryPrev" type="button" aria-label="Previous photos" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M16 4l-8 8 8 8" stroke="currentColor" stroke-width="2.8"/></svg></button>
+            <button class="bd-gallery__nav bd-gallery__nav--next" id="galleryNext" type="button" aria-label="Next photos" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M8 4l8 8-8 8" stroke="currentColor" stroke-width="2.8"/></svg></button>
+          </div>
+          <input id="pPhotos" type="file" accept="image/*" multiple hidden>
+          <p class="bd-error" id="pPhotosError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Project gallery must contain between 5 and 30 photos (currently 0).</span></p>
+        </div>
+        <div class="bd-field" data-field="pName">
+          <label class="bd-label" for="pName">Project name *</label>
+          <input class="bd-input" id="pName" name="project_name" type="text" placeholder="Enter project name" aria-describedby="pNameError" maxlength="80">
+          <p class="bd-error" id="pNameError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Please enter the project name</span></p>
+        </div>
+        <div class="bd-field" data-field="pDescription">
+          <label class="bd-label" for="pDescription">Project description *&nbsp; (Max 80 words)</label>
+          <textarea class="bd-textarea" id="pDescription" name="project_description" placeholder="describe your project" aria-describedby="pDescriptionError"></textarea>
+          <p class="bd-error" id="pDescriptionError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Please enter project description</span></p>
+        </div>
+        <div class="bd-row">
+          <div class="bd-field" data-field="pSpace">
+            <label class="bd-label" for="pSpace">Space type *</label>
+            <input class="bd-input" id="pSpace" name="project_space_type" type="text" placeholder="e.g. Living room" aria-describedby="pSpaceError" maxlength="60">
+            <p class="bd-error" id="pSpaceError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Please enter space type</span></p>
+          </div>
+          <div class="bd-field" data-field="pStyle">
+            <label class="bd-label" for="pStyle">Design Style *</label>
+            <input class="bd-input" id="pStyle" name="project_design_style" type="text" aria-describedby="pStyleError" maxlength="80">
+            <p class="bd-error" id="pStyleError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Please enter design style</span></p>
+          </div>
+        </div>
+        <div class="bd-row">
+          <div class="bd-field" data-field="pArea">
+            <label class="bd-label" for="pArea">Area *</label>
+            <input class="bd-input" id="pArea" name="project_area" type="text" aria-describedby="pAreaError" maxlength="20">
+            <p class="bd-error" id="pAreaError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Please enter space area</span></p>
+          </div>
+          <div class="bd-field" data-field="pYear">
+            <label class="bd-label" for="pYear">Completion year *</label>
+            <input class="bd-input" id="pYear" name="project_year" type="text" aria-describedby="pYearError" maxlength="4" inputmode="numeric">
+            <p class="bd-error" id="pYearError" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v4.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".95" fill="#fff"/></svg><span>Please enter completion year</span></p>
+          </div>
+        </div>
+        <hr class="bd-line">
+        <div class="bd-actions">
+          <button class="bd-btn bd-btn--back" type="button" data-leave-project><svg viewBox="0 0 17 17" width="17" height="17" fill="none" aria-hidden="true"><path d="M13.6 8.5H3.2M7.8 3.9L3.2 8.5l4.6 4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+          <button class="bd-btn bd-btn--next bd-btn--plain" type="submit" id="projectSave">Add this Project</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- After "Submit application" -->
+  <main class="bd bd-sent" id="sentView" hidden>
+    <section class="bd-card bd-sent__card">
+      <span class="bd-sent__icon"><svg viewBox="0 0 24 24" width="49" height="49" fill="none" aria-hidden="true"><path fill="currentColor" d="M10.63 14.1a7 7 0 0 1 9.27-3.47a7 7 0 0 1 3.47 9.27A6.98 6.98 0 0 1 17 24c-2.7 0-5.17-1.56-6.33-4H1v-2c.06-1.14.84-2.07 2.34-2.82S6.72 14.04 9 14c.57 0 1.11.05 1.63.1M9 4c1.12.03 2.06.42 2.81 1.17S12.93 6.86 12.93 8s-.37 2.08-1.12 2.83s-1.69 1.12-2.81 1.12s-2.06-.37-2.81-1.12S5.07 9.14 5.07 8s.37-2.08 1.12-2.83S7.88 4.03 9 4m8 18a5 5 0 0 0 5-5a5 5 0 0 0-5-5a5 5 0 0 0-5 5a5 5 0 0 0 5 5m-1-8h1.5v2.82l2.44 1.41l-.75 1.3L16 17.69z"/></svg></span>
+      <p class="bd-sent__time" id="sentTime">Sent just now</p>
+      <h1 class="bd-sent__title" id="sentTitle" tabindex="-1">We're reviewing your application. Check back here for updates.</h1>
+      <p class="bd-sent__text">Our verification team is reviewing your identity document, qualifications, syndicate membership, experience proof, and portfolio. Because Nestro does not rely on automated emails for status updates, you can track progress directly on this page.</p>
+      <a class="bd-btn bd-sent__btn" id="sentHome" href="{% url 'home' %}">Back to homepage</a>
+    </section>
+  </main>
+
+  <!-- The application was not approved -->
+  <main class="bd bd-sent bd-sent--rejected" id="rejectedView" hidden>
+    <section class="bd-card bd-sent__card">
+      <span class="bd-sent__icon"><svg viewBox="0 0 2048 2048" width="57" height="57" fill="none" aria-hidden="true"><path fill="currentColor" d="m1050 1088l371 371l-90 90l-371-371l-371 371l-90-90l371-371l-371-371l90-90l371 371l371-371l90 90z"/></svg></span>
+      <h1 class="bd-sent__title">Your application was not approved at this time</h1>
+      <div class="bd-reason" id="rejectedBox">
+        <h2 class="bd-reason__title">Rejection reason</h2>
+        <p class="bd-reason__text" id="rejectedReason"></p>
+      </div>
+      <button class="bd-btn bd-sent__btn bd-sent__btn--reapply" type="button" id="reapply">Reapply</button>
+    </section>
+  </main>
+
+  <site-footer></site-footer>
+
+  <div class="bd-modal" id="deleteModal" hidden>
+    <div class="bd-modal__box" role="dialog" aria-modal="true" aria-labelledby="deleteTitle" aria-describedby="deleteText">
+      <button class="bd-modal__close" type="button" data-close aria-label="Close"><svg viewBox="0 0 512 512" width="27" height="27" fill="none" aria-hidden="true"><path fill="currentColor" d="M420.48 121.813L390.187 91.52L256 225.92L121.813 91.52L91.52 121.813L225.92 256L91.52 390.187l30.293 30.293L256 286.08l134.187 134.4l30.293-30.293L286.08 256z"/></svg></button>
+      <h2 class="bd-modal__title" id="deleteTitle">Delete project ?</h2>
+      <p class="bd-modal__text" id="deleteText">Are you sure you want to delete this project completely from your portfolio ?</p>
+      <button class="bd-btn bd-modal__delete" type="button" id="confirmDelete">Delete project</button>
+    </div>
+  </div>
+
+  <div class="toast" id="sendErrorToast" role="alert" hidden>
+    <span>Something went wrong. Please try again.</span>
+  </div>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  <script src="{% static 'js/layout.js' %}"></script>
+  {{ application_data|json_script:"application-data" }}
+  {{ design_styles|json_script:"design-styles" }}
+  <script>
+    window.NESTRO_APPLICATION = JSON.parse(document.getElementById("application-data").textContent);
+    window.NESTRO_CONFIG.designStyles = JSON.parse(document.getElementById("design-styles").textContent);
+  </script>
+  <script src="{% static 'js/become-designer.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+/* Nestro Home — "Congratulations" pop-up on the home page */
+.approved {
+  position: fixed; inset: 0; z-index: 200; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start;
+  padding: 130px 20px 20px; overflow-y: auto; background: rgba(0, 0, 0, 0.69); animation: approved-fade 0.2s ease-out;
+}
+.approved__box {
+  display: flex; flex-direction: column; align-items: center; width: 753px; max-width: 100%; min-height: 558px; padding: 39px 40px 69px;
+  border-radius: var(--radius-card); background: var(--color-white); color: var(--color-green); text-align: center;
+}
+.approved__box:focus { outline: none; }
+.approved__icon { flex: none; display: grid; place-items: center; width: 146px; height: 146px; border-radius: 50%; background: #e0ffe1; }
+.approved__title { width: 628px; max-width: 100%; margin: 30px 0 0; font-family: var(--font-serif); font-size: 30px; font-weight: 600; line-height: 39px; }
+.approved__text { width: 572px; max-width: 100%; margin: 33px 0 0; font-size: 16px; line-height: 24px; }
+.approved__btn {
+  display: grid; place-items: center; width: 213px; height: 47px; margin-top: 44px; border-radius: var(--radius-card);
+  background: var(--color-green); color: var(--color-white); font-size: 16px; font-weight: 600; line-height: 24px; transition: background-color 0.2s ease;
+}
+.approved__btn:hover { background: #244d1d; }
+.approved-open { overflow: hidden; }
+@keyframes approved-fade { from { opacity: 0; } }
+@media (max-height: 720px) { .approved { padding-top: 40px; } }
+@media (max-width: 760px) {
+  .approved { padding: 32px 16px 16px; }
+  .approved__box { min-height: 0; padding: 28px 20px 32px; }
+  .approved__icon { width: 112px; height: 112px; }
+  .approved__icon svg { width: 62px; height: 62px; }
+  .approved__title { font-size: 24px; line-height: 32px; }
+  .approved__text { margin-top: 20px; }
+  .approved__btn { margin-top: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .approved { animation: none; } }

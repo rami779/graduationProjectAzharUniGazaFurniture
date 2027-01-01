@@ -1,0 +1,8 @@
+<div class="dw-modal" id="unsavedModal" hidden>
+  <div class="dw-modal__box" role="dialog" aria-modal="true" aria-labelledby="unsavedTitle">
+    <button class="dw-modal__close" type="button" data-close aria-label="Close">{% include 'workspace/icons.html' with name='close' %}</button>
+    <h2 id="unsavedTitle">Unsaved Changes</h2>
+    <p>You have unsaved changes. If you leave now, your recent edits will not be saved.</p>
+    <div class="dw-modal__actions dw-modal__actions--wide"><button class="dw-btn dw-btn--line" type="button" data-close>Stay &amp; keep editing</button><button class="dw-btn dw-btn--brown" type="button" id="leaveYes">Leave without changes</button></div>
+  </div>
+</div>

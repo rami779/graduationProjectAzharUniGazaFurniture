@@ -1,15 +1,23 @@
-{% load static %}
+{% load static nestro %}
+{% nestro_state as state %}{{ state|json_script:"nestroState" }}
 <script>
   window.NESTRO_CONFIG = {
     staticUrl: "{% static '' %}",
     csrfToken: "{{ csrf_token }}",
-    {% if user.is_authenticated %}role: "{% if user.designer_status == 'approved' %}designer{% else %}customer{% endif %}",{% endif %}
+    {% if user.is_authenticated and user.designer_status == 'approved' %}currentDesignerId: "{{ user.pk|stringformat:'d' }}",{% endif %}
+    {% if user.is_authenticated %}userId: "{{ user.pk|stringformat:'d' }}",
+    {% with application=user.designer_applications.last %}{% if application %}application: {
+      id: "{{ application.pk|stringformat:'d' }}",
+      status: "{% if application.status == 'pending_review' %}pending{% else %}{{ application.status }}{% endif %}",
+      sentAt: "{{ application.submitted_at|date:'c' }}",
+      reason: "{{ application.rejection_reason|escapejs }}"
+    },{% endif %}{% endwith %}{% endif %}
     links: {
       home: "{% url 'home' %}",
       shop: "{% url 'shop' %}",
       product: "{% url 'product' 0 %}".replace("/0/", "/{id}/"),
       consultation: "{% url 'consultation' %}",
-            consultationRequest: "{% url 'consultation_request' %}",
+      consultationRequest: "{% url 'consultation_request' %}",
       waitingRoom: "{% url 'waiting_room' %}",
       consultationWorkspace: "{% url 'consultation_workspace' %}",
       designers: "{% url 'designers' %}",
@@ -53,6 +61,29 @@
       accountSuspended: "{% url 'account_suspended' %}",
       product: "{% url 'product' 0 %}".replace("/0/", "/{id}/"),
     },
-    api: {}
+    api: {
+      products: "{% url 'api_shop_products' %}"
+    }
   };
+  /* The logged-in user, from the database (graduation/account_pages.py): role, cart, alerts, API addresses */
+  (function (cfg) {
+    var state = JSON.parse(document.getElementById("nestroState").textContent);
+    Object.keys(state).forEach(function (key) {
+      if (key === "api") Object.assign(cfg.api, state.api);
+      else if (key !== "cart") cfg[key] = state[key];
+    });
+    try {
+      var owner = localStorage.getItem("nestro.cartOwner") || "";
+      if (state.userId) {
+        /* "cartDirty": the last change has not reached the server yet, layout.js sends it again */
+        if (owner !== state.userId || !localStorage.getItem("nestro.cartDirty")) {
+          localStorage.setItem("nestroCart", JSON.stringify(state.cart));
+          localStorage.removeItem("nestro.cartDirty");
+        }
+        localStorage.setItem("nestro.cartOwner", state.userId);
+      } else if (owner) {
+        ["nestroCart", "nestro.cartOwner", "nestro.cartDirty"].forEach(function (key) { localStorage.removeItem(key); });
+      }
+    } catch (e) { /* storage blocked */ }
+  })(window.NESTRO_CONFIG);
 </script>

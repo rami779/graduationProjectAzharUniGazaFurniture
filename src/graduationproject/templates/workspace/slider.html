@@ -1,0 +1,24 @@
+{% comment %} Project cards with arrows. manage=True adds Edit and Delete. {% endcomment %}
+<div class="dw-slider" data-slider>
+  <button class="dw-slider__arrow" type="button" data-prev aria-label="Previous projects">{% include 'workspace/icons.html' with name='prev' %}</button>
+  <ul class="dw-slider__track">
+    {% for project in projects %}
+    <li class="dw-project">
+      <a href="{{ project.preview }}">
+        <img src="{{ project.image }}" alt="" width="252" height="196">
+        <h3>{{ project.title }}</h3>
+      </a>
+      {% if project.status == 'draft' %}<span class="dw-project__tag">Draft</span>{% elif project.status == 'removed' %}<span class="dw-project__tag dw-project__tag--red">Removed by admin</span>{% endif %}
+      {% if manage %}
+      <div class="dw-project__tools">
+        {% if project.status != 'removed' %}
+        <button type="button" data-edit="{{ project.id }}" aria-label="Edit {{ project.title }}">{% include 'workspace/icons.html' with name='edit' %}</button>
+        <button type="button" class="is-red" data-delete="{{ project.id }}" aria-label="Delete {{ project.title }}">{% include 'workspace/icons.html' with name='trash' %}</button>
+        {% endif %}
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <button class="dw-slider__arrow" type="button" data-next aria-label="Next projects">{% include 'workspace/icons.html' with name='next' %}</button>
+</div>

@@ -143,8 +143,34 @@
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
   }
 
+  /* Django (window.NESTRO_CONFIG.api.login / register): real accounts and a real session */
+  var API = NC.api || {};
+  function postJson(url, body) {
+    return fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": NC.csrfToken || "" },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        data.ok = res.ok;
+        if (!res.ok && !data.reason) data.reason = "server";
+        return data;
+      });
+    });
+  }
+
   var MockAuth = {
     login: function (email, password) {
+      if (API.login) {
+        return postJson(API.login, { email: String(email).trim(), password: password, cart: storage.get("nestroCart") || [] })
+          .then(function (data) {
+            if (data.reason === "suspended") {
+              storage.set("nestro.suspension", { reason: "Please contact our support team to know the reason." });
+            }
+            return data;
+          });
+      }
       var normalized = String(email).trim().toLowerCase();
       return delay(NETWORK_DELAY_MS).then(function () {
         if (normalized === SIMULATE_FAILURE_EMAIL) {
@@ -160,12 +186,15 @@
         }
         var session = { email: user.email, name: user.name, role: user.role, loggedInAt: new Date().toISOString(), mock: true };
         storage.set(SESSION_KEY, session);
+        /* the red dot belongs to the last account: count it again for this one */
+        storage.remove("nestroConsultationAlerts");
         /* tell the shared header who is logged in (layout.js reads "nestroRole") */
         try { window.localStorage.setItem("nestroRole", user.role); } catch (e) {  }
         return { ok: true, user: session };
       });
     },
     register: function (data) {
+      if (API.register) return postJson(API.register, { name: data.name.trim(), email: String(data.email).trim(), password: data.password });
       var normalized = String(data.email).trim().toLowerCase();
       return delay(NETWORK_DELAY_MS).then(function () {
         if (normalized === SIMULATE_FAILURE_EMAIL) {

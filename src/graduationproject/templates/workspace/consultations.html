@@ -1,0 +1,29 @@
+{% extends 'workspace/base.html' %}
+{% block title %}Consultations{% endblock %}
+{% block content %}
+<section class="dw-card dw-news dw-news--all" aria-labelledby="listTitle">
+  <div class="dw-head"><h1 class="dw-serif dw-serif--big" id="listTitle">Consultations</h1>
+    <div class="dw-filter" role="group" aria-label="Show">
+      <button type="button" data-filter="" aria-pressed="true">All</button>
+      <button type="button" data-filter="new" aria-pressed="false">New requests</button>
+      <button type="button" data-filter="active" aria-pressed="false">Active</button>
+      <button type="button" data-filter="completed" aria-pressed="false">Completed</button>
+      <button type="button" data-filter="closed" aria-pressed="false">Cancelled</button>
+    </div></div>
+  <ul class="dw-list" id="consultationList">
+    {% for row in rows %}
+    <li data-group="{{ row.group }}">
+      <div>
+        <h2>{{ row.client }} {% if row.update %}<span class="dw-pill dw-pill--red">{{ row.update }}</span>{% endif %}
+          {% if row.state != 'request' %}{% for text, color in row.pills %}<span class="dw-pill dw-pill--{{ color }}">{{ text }}</span>{% endfor %}{% endif %}</h2>
+        <p>{{ row.about }}</p><p class="dw-small">#{{ row.ref }} • {{ row.date|date:'j M Y' }}</p>
+      </div>
+      {% if row.review %}<button class="dw-btn dw-btn--green" type="button" data-review="{{ row.id }}">Review &amp; Respond</button>
+      {% else %}<a class="dw-btn dw-btn--brown" href="{% url 'workspace_consultation' row.id %}">Open workspace</a>{% endif %}
+    </li>
+    {% endfor %}
+    <li class="dw-none" id="consultationNone"{% if rows %} hidden{% endif %}>No consultations to show yet.</li>
+  </ul>
+</section>
+{% endblock %}
+{% block dialogs %}{% include 'workspace/request_dialogs.html' %}{% endblock %}

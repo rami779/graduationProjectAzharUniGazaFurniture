@@ -77,6 +77,10 @@
         var q = "(\\?[\\w=&%.\\-]*)?";
         var safeNext = new RegExp("^[\\w-]+\\.html" + q + "$").test(next) ||
           new RegExp("^\\/(?!\\/)[\\w\\-\\/]*" + q + "$").test(next) ? next : home;
+        if (window.NESTRO_CONFIG && NESTRO_CONFIG.api && NESTRO_CONFIG.api.login) {   /* Django knows the role */
+          window.location.href = safeNext;
+          return;
+        }
         window.location.href = safeNext + (safeNext.indexOf("?") > -1 ? "&" : "?") + "role=" + encodeURIComponent(result.user.role);
         return;
       }
@@ -87,6 +91,8 @@
         F.setError(passwordField, MESSAGES.passwordWrong);
         passwordInput.focus();
         passwordInput.select();
+      } else if (result.reason === "locked") {
+        F.setError(passwordField, result.message);
       } else if (result.reason === "suspended") {
         window.location.href = N.ROUTES.accountSuspended;
       } else {

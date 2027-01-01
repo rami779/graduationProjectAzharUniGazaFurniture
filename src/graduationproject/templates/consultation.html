@@ -22,7 +22,7 @@
         <h1 class="consult-hero__title" id="consult-title">Choose the interior designer who fits your space.</h1>
         <p class="consult-hero__text">Browse approved designers, explore their portfolios, and send a request for your project. Sending a request is for free !</p>
         <div class="consult-hero__actions">
-          <a class="consult-btn consult-btn--brown" href="#" data-needs-login>Get a Consultation</a>
+          <a class="consult-btn consult-btn--brown" href="{% url 'designers' %}" data-needs-login>Get a Consultation</a>
           <a class="consult-btn consult-btn--outline" href="{% url 'my_consultations' %}" data-only-for="customer designer" hidden>My Consultations</a>
         </div>
       </div>
@@ -184,7 +184,7 @@
           </div>
 
           <div class="consult-cta__actions">
-            <a class="consult-btn consult-btn--brown consult-cta__btn" href="#" data-needs-login>Find a Designer</a>
+            <a class="consult-btn consult-btn--brown consult-cta__btn" href="{% url 'designers' %}" data-needs-login>Find a Designer</a>
           </div>
         </div>
 

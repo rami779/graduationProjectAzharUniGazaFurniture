@@ -1,0 +1,27 @@
+{% comment %} Review a new request, then accept it or decline it with a reason. {% endcomment %}
+{{ reviews|json_script:"dwReviews" }}
+<div class="dw-modal" id="reviewModal" hidden>
+  <div class="dw-modal__box dw-modal__box--wide" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+    <button class="dw-modal__close" type="button" data-close aria-label="Close">{% include 'workspace/icons.html' with name='close' %}</button>
+    <h2 id="reviewTitle"></h2>
+    <dl class="dw-rows" id="reviewRows"></dl>
+    <p class="dw-form-error" role="alert" hidden></p>
+    <div class="dw-modal__actions">
+      <button class="dw-btn dw-btn--red-line" type="button" id="reviewDecline">Decline</button>
+      <button class="dw-btn dw-btn--green" type="button" id="reviewAccept">Accept request</button>
+    </div>
+  </div>
+</div>
+<div class="dw-modal" id="declineModal" hidden>
+  <form class="dw-modal__box" role="dialog" aria-modal="true" aria-labelledby="declineTitle" id="declineForm" novalidate>
+    <button class="dw-modal__close" type="button" data-close aria-label="Close">{% include 'workspace/icons.html' with name='close' %}</button>
+    <h2 id="declineTitle"></h2>
+    <p>This rejection reason will be saved and shown directly to the client.</p>
+    <textarea class="dw-input dw-modal__text" name="reason" maxlength="500" placeholder="Rejection reason" aria-label="Rejection reason"></textarea>
+    <p class="dw-form-error" role="alert" hidden></p>
+    <div class="dw-modal__actions">
+      <button class="dw-btn dw-btn--red-line" type="button" id="declineBack">Back</button>
+      <button class="dw-btn dw-btn--red" type="submit">Confirm decline</button>
+    </div>
+  </form>
+</div>

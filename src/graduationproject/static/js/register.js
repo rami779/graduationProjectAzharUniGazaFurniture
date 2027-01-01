@@ -111,6 +111,12 @@
       if (result.reason === "exists") {
         F.setError(emailField, MESSAGES.emailExists);
         emailInput.focus();
+      } else if (result.reason === "email") {
+        F.setError(emailField, result.message);
+        emailInput.focus();
+      } else if (result.reason === "password") {
+        F.setError(passwordField, result.message);
+        passwordInput.focus();
       } else {
         N.showToast("toast-register-failure");
       }
